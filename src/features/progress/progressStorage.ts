@@ -1,74 +1,95 @@
-import type { DailyStepRecord } from './types.ts'
+import { DEFAULT_DAILY_STEP_GOAL, MAX_EVOLUTION_STAGE } from './evolutionConfig.ts'
+import { isValidDateKey } from './stepRecords.ts'
+import type { EvolutionRoute, ProgressData, WeightRecord } from './types.ts'
 
-export function calculateStatistics(
-  records: DailyStepRecord[],
-  goal: number
-) {
-  const sortedRecords = [...records].sort(
-    (a, b) => a.date.localeCompare(b.date)
+const STORAGE_KEY = 'diet-app.progress.v1'
+
+export function createDefaultProgressData(): ProgressData {
+  return {
+    dailyStepGoal: DEFAULT_DAILY_STEP_GOAL,
+    targetWeightKg: null,
+    weightRecords: [],
+    evolutionStage: 1,
+    evolutionRoute: null,
+  }
+}
+
+function isEvolutionRoute(value: unknown): value is EvolutionRoute {
+  return value === 'distance' || value === 'consistency'
+}
+
+function isWeightRecord(value: unknown): value is WeightRecord {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+
+  const record = value as Partial<WeightRecord>
+  return (
+    isValidDateKey(record.date) &&
+    typeof record.weightKg === 'number' &&
+    Number.isFinite(record.weightKg) &&
+    record.weightKg >= 1 &&
+    record.weightKg <= 500
   )
+}
 
-  const recordedDays = sortedRecords.length
+function isProgressData(value: unknown): value is ProgressData {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
 
-  const totalSteps = sortedRecords.reduce(
-    (total, record) => total + record.steps,
-    0
+  const data = value as Partial<ProgressData>
+  const hasLegacyEvolutionState =
+    data.evolutionStage === undefined && data.evolutionRoute === undefined
+  const hasValidEvolutionState =
+    data.evolutionStage === null && data.evolutionRoute === null ||
+    typeof data.evolutionStage === 'number' &&
+      Number.isSafeInteger(data.evolutionStage) &&
+      data.evolutionStage >= 1 &&
+      data.evolutionStage <= MAX_EVOLUTION_STAGE &&
+      (data.evolutionRoute === null || isEvolutionRoute(data.evolutionRoute))
+  return (
+    typeof data.dailyStepGoal === 'number' &&
+    Number.isSafeInteger(data.dailyStepGoal) &&
+    data.dailyStepGoal >= 1 &&
+    data.dailyStepGoal <= 1_000_000 &&
+    (data.targetWeightKg === null ||
+      (typeof data.targetWeightKg === 'number' &&
+        Number.isFinite(data.targetWeightKg) &&
+        data.targetWeightKg >= 1 &&
+        data.targetWeightKg <= 500)) &&
+    Array.isArray(data.weightRecords) &&
+    data.weightRecords.every(isWeightRecord) &&
+    (hasLegacyEvolutionState || hasValidEvolutionState)
   )
+}
 
-  const averageSteps =
-    recordedDays > 0
-      ? Math.round(totalSteps / recordedDays)
-      : 0
+export function loadProgressData(): ProgressData {
+  const storedData = window.localStorage.getItem(STORAGE_KEY)
+  if (storedData === null) {
+    return createDefaultProgressData()
+  }
 
-  const maxSteps = sortedRecords.reduce(
-    (max, record) => Math.max(max, record.steps),
-    0
-  )
+  let parsedData: unknown
+  try {
+    parsedData = JSON.parse(storedData)
+  } catch (error) {
+    throw new Error('保存データを読み込めません。データ形式を確認してください。', {
+      cause: error,
+    })
+  }
 
-  const achievedDays = sortedRecords.filter(
-    (record) => record.steps >= goal
-  ).length
-
-  const achievementRate =
-    recordedDays > 0
-      ? Math.round(
-          (achievedDays / recordedDays) * 100
-        )
-      : 0
-
-  let longestStreak = 0
-  let currentStreak = 0
-  let previousDate: number | null = null
-
-  for (const record of sortedRecords) {
-    const currentDate = Date.parse(
-      `${record.date}T00:00:00Z`
-    )
-
-    if (
-      previousDate !== null &&
-      currentDate - previousDate === 86400000
-    ) {
-      currentStreak += 1
-    } else {
-      currentStreak = 1
-    }
-
-    longestStreak = Math.max(
-      longestStreak,
-      currentStreak
-    )
-
-    previousDate = currentDate
+  if (!isProgressData(parsedData)) {
+    throw new Error('保存データの形式が正しくありません。データを確認してください。')
   }
 
   return {
-    totalSteps,
-    averageSteps,
-    maxSteps,
-    recordedDays,
-    achievedDays,
-    achievementRate,
-    longestStreak,
+    ...parsedData,
+    evolutionStage: parsedData.evolutionStage ?? null,
+    evolutionRoute: parsedData.evolutionRoute ?? null,
   }
+}
+
+export function saveProgressData(data: ProgressData): void {
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
 }

@@ -48,7 +48,7 @@ function Navigation({ currentPage, mobile = false }: { currentPage: AppPage; mob
 function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage)
   const [user, setUser] = useState<User | null>(null)
-  const [authReady, setAuthReady] = useState(false)
+  const [authReady, setAuthReady] = useState(!auth)
   const [logoutError, setLogoutError] = useState('')
 
   useEffect(() => {
@@ -64,7 +64,6 @@ function App() {
 
   useEffect(() => {
     if (!auth) {
-      setAuthReady(true)
       return
     }
 
