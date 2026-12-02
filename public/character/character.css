@@ -215,6 +215,8 @@ body.show-guide .pivot-dot { display: block; }
 .btn.active { background: linear-gradient(180deg, #ffd776, #f2b233); box-shadow: 0 4px 0 #c98b12, 0 8px 14px rgba(200,140,20,.28); color: #5a3c00; }
 .btn-special { background: linear-gradient(180deg, #b9a0f0, #8d6fd8); box-shadow: 0 4px 0 #6a4cb4, 0 8px 14px rgba(110,80,190,.25); }
 .btn-special.active { background: linear-gradient(180deg, #ffd776, #f2b233); }
+.btn-special.is-available { background: linear-gradient(180deg, #ffd776, #f2b233); color: #5a3c00; box-shadow: 0 4px 0 #c98b12, 0 8px 14px rgba(200,140,20,.28); }
+.btn:disabled { cursor: not-allowed; filter: grayscale(.45); opacity: .58; box-shadow: none; }
 .btn:focus-visible { outline: 3px solid #1b4f95; outline-offset: 2px; }
 
 .extras { display: flex; gap: 16px; justify-content: center; align-items: center; margin-top: 16px; flex-wrap: wrap; }
@@ -225,6 +227,86 @@ body.show-guide .pivot-dot { display: block; }
 @media (prefers-reduced-motion: reduce) {
   /* 動きを抑えたい設定の人でも操作は可能。演出のみ控えめにする */
   #glow, #flash { transition: none; }
+}
+
+body.compact-mode {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body.compact-mode .app {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+body.compact-mode .title,
+body.compact-mode #status,
+body.compact-mode .controls,
+body.compact-mode .extras,
+body.compact-mode .hint {
+  display: none;
+}
+
+body.compact-mode #stage {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+body.embed-mode {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body.embed-mode .app {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+body.embed-mode .title,
+body.embed-mode .extras,
+body.embed-mode .hint {
+  display: none;
+}
+
+body.embed-mode #stage {
+  width: 100%;
+  min-height: 160px;
+  max-height: 540px;
+  flex: 1 1 0;
+  aspect-ratio: auto;
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+body.embed-mode #status {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: .8rem;
+}
+
+body.embed-mode .controls {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+body.embed-mode .controls .btn {
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: .72rem;
 }
 
 /* 進化後専用パーツは初期状態で非表示 */

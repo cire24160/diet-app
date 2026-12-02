@@ -3,6 +3,21 @@ export interface DailyStepRecord {
   steps: number
 }
 
+export interface WeightRecord {
+  date: string
+  weightKg: number
+}
+
+export interface ProgressData {
+  dailyStepGoal: number
+  targetWeightKg: number | null
+  weightRecords: WeightRecord[]
+  evolutionStage: number | null
+  evolutionRoute: EvolutionRoute | null
+}
+
+export type AppPage = 'home' | 'records' | 'character' | 'settings'
+
 export type EvolutionRoute = 'distance' | 'consistency'
 
 export interface StepRecordSummary {
@@ -19,6 +34,25 @@ export interface EvolutionResult {
   routeLabel: string
   totalSteps: number
   streakDays: number
+}
+
+export interface EvolutionRequirementProgress {
+  route: EvolutionRoute
+  routeLabel: string
+  criterion: 'totalSteps' | 'streakDays'
+  current: number
+  required: number
+  remaining: number
+}
+
+export interface EvolutionStatus {
+  currentStage: number
+  availableStage: number
+  nextStage: number | null
+  canEvolve: boolean
+  eligibleRoute: EvolutionRoute
+  eligibility: EvolutionResult
+  requirements: EvolutionRequirementProgress[]
 }
 
 export interface WeeklyStepDay {

@@ -1,0 +1,66 @@
+.step-tracker-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.step-tracker-summary > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-tracker-summary strong {
+  color: var(--progress-ink);
+  font-size: clamp(20px, 3vw, 28px);
+}
+
+.step-tracker-form {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.step-tracker-form label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--progress-muted);
+  font-size: 13px;
+}
+
+.step-tracker-form input {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--progress-border);
+  border-radius: 8px;
+  color: var(--progress-ink);
+  font: inherit;
+}
+
+.step-tracker-message,
+.step-tracker-source {
+  margin: 12px 0 0;
+  color: var(--progress-muted);
+  font-size: 12px;
+}
+
+.step-tracker-source {
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .step-tracker-summary {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .step-tracker-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

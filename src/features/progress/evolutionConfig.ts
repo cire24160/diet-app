@@ -12,7 +12,7 @@ interface EvolutionRouteDefinition {
   stages: readonly EvolutionStage[]
 }
 
-export const DEFAULT_DAILY_STEP_GOAL = 8_000
+export const DEFAULT_DAILY_STEP_GOAL = 7_000
 
 export const EVOLUTION_ROUTES: Record<EvolutionRoute, EvolutionRouteDefinition> = {
   distance: {
@@ -20,8 +20,8 @@ export const EVOLUTION_ROUTES: Record<EvolutionRoute, EvolutionRouteDefinition> 
     criterion: 'totalSteps',
     stages: [
       { stage: 1, label: 'たまご', requirement: 0 },
-      { stage: 2, label: '若葉', requirement: 100_000 },
-      { stage: 3, label: '大樹', requirement: 500_000 },
+      { stage: 2, label: '若葉', requirement: 50_000 },
+      { stage: 3, label: '大樹', requirement: 200_000 },
     ],
   },
   consistency: {
@@ -34,3 +34,9 @@ export const EVOLUTION_ROUTES: Record<EvolutionRoute, EvolutionRouteDefinition> 
     ],
   },
 }
+
+export const MAX_EVOLUTION_STAGE = Math.max(
+  ...Object.values(EVOLUTION_ROUTES).flatMap((route) =>
+    route.stages.map(({ stage }) => stage),
+  ),
+)

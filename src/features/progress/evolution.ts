@@ -1,7 +1,17 @@
-import { EVOLUTION_ROUTES, DEFAULT_DAILY_STEP_GOAL } from './evolutionConfig.ts'
+import {
+  EVOLUTION_ROUTES,
+  DEFAULT_DAILY_STEP_GOAL,
+  MAX_EVOLUTION_STAGE,
+} from './evolutionConfig.ts'
 import { calculateStreakDays } from './streak.ts'
 import { aggregateStepRecords, getLocalDateKey } from './stepRecords.ts'
-import type { DailyStepRecord, EvolutionResult, EvolutionRoute } from './types.ts'
+import type {
+  DailyStepRecord,
+  EvolutionRequirementProgress,
+  EvolutionResult,
+  EvolutionRoute,
+  EvolutionStatus,
+} from './types.ts'
 
 export function determineEvolution(
   records: readonly DailyStepRecord[],
@@ -40,4 +50,58 @@ export function determineEvolution(
     totalSteps,
     streakDays,
   }
+}
+
+export function getEvolutionStatus(
+  records: readonly DailyStepRecord[],
+  currentStage: number,
+  goal = DEFAULT_DAILY_STEP_GOAL,
+  today = getLocalDateKey(),
+): EvolutionStatus {
+  if (!Number.isSafeInteger(currentStage) || currentStage < 1 || currentStage > MAX_EVOLUTION_STAGE) {
+    throw new RangeError(`進化段階は1〜${MAX_EVOLUTION_STAGE}の整数にしてください。`)
+  }
+
+  const eligibility = determineEvolution(records, goal, today)
+  const nextStage = currentStage < MAX_EVOLUTION_STAGE ? currentStage + 1 : null
+  const requirements: EvolutionRequirementProgress[] = nextStage === null
+    ? []
+    : (Object.keys(EVOLUTION_ROUTES) as EvolutionRoute[]).flatMap((route) => {
+        const definition = EVOLUTION_ROUTES[route]
+        const stage = definition.stages.find((candidate) => candidate.stage === nextStage)
+        if (!stage) {
+          return []
+        }
+
+        const current = definition.criterion === 'totalSteps'
+          ? eligibility.totalSteps
+          : eligibility.streakDays
+        return [{
+          route,
+          routeLabel: definition.label,
+          criterion: definition.criterion,
+          current,
+          required: stage.requirement,
+          remaining: Math.max(0, stage.requirement - current),
+        }]
+      })
+
+  return {
+    currentStage,
+    availableStage: eligibility.stage,
+    nextStage,
+    canEvolve: eligibility.stage > currentStage,
+    eligibleRoute: eligibility.route,
+    eligibility,
+    requirements,
+  }
+}
+
+export function getEvolutionStageLabel(stage: number, route: EvolutionRoute | null): string {
+  const definition = EVOLUTION_ROUTES[route ?? 'distance']
+  const matchingStage = definition.stages.find((candidate) => candidate.stage === stage)
+  if (!matchingStage) {
+    throw new RangeError(`進化ルート「${route}」に第${stage}段階がありません。`)
+  }
+  return matchingStage.label
 }
