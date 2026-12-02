@@ -1,4 +1,3 @@
-
 import type { AppData } from '../types'
 
 type HomeProps = {
@@ -13,6 +12,7 @@ function formatDate(date: Date) {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
+
   return `${year}-${month}-${day}`
 }
 
@@ -30,13 +30,7 @@ function calculateStreak(
   stepHistory: AppData['stepHistory']
 ) {
   const recordedDates = getRecordedDates(stepHistory)
-  const today = new Date()
-
-  const currentDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
-  )
+  const currentDate = new Date()
 
   if (!recordedDates.has(formatDate(currentDate))) {
     currentDate.setDate(currentDate.getDate() - 1)
@@ -100,9 +94,10 @@ function createWeeklyCalendar(
 
     calendar.push({
       date: dateString,
-      day: weekdays[date.getDay()],
-      dayNumber: date.getDate(),
+      day: date.getDate(),
+      weekday: weekdays[date.getDay()],
       recorded: recordedDates.has(dateString),
+      isToday: i === 0,
     })
   }
 
@@ -116,376 +111,272 @@ function Home({
   onSettingsClick,
   onTestGrowth,
 }: HomeProps) {
-  const character =
-    data.level >= 10
-      ? '🐥'
-      : data.level >= 5
-        ? '🐣'
-        : '🥚'
 
-  const characterName =
-    data.level >= 10
-      ? '成長したひよこ'
-      : data.level >= 5
-        ? 'ひよこ'
-        : 'たまご'
+  const stepHistory = data.stepHistory ?? []
 
-  const todayString = formatDate(new Date())
+  const today = formatDate(new Date())
 
-  const todayRecord = data.stepHistory.find(
-    (record) => record.date === todayString
+  const todaySteps =
+    stepHistory.find((record) => record.date === today)
+      ?.steps ?? 0
+
+  const goalSteps = 7000
+
+  const progress = Math.min(
+    Math.round((todaySteps / goalSteps) * 100),
+    100
   )
 
-  const todaySteps = todayRecord?.steps ?? 0
+  const streak = calculateStreak(stepHistory)
 
-  const achievementRate =
-    data.goalSteps > 0
-      ? Math.floor(
-          (todaySteps / data.goalSteps) * 100
-        )
-      : 0
+  const longestStreak =
+    calculateLongestStreak(stepHistory)
 
-  const progressWidth = Math.min(achievementRate, 100)
+  const calendar =
+    createWeeklyCalendar(stepHistory)
 
-  const remainingSteps = Math.max(
-    data.goalSteps - todaySteps,
+  const totalSteps = stepHistory.reduce(
+    (total, record) => total + record.steps,
     0
   )
 
-  const streak = calculateStreak(data.stepHistory)
+  const recordedDays =
+    getRecordedDates(stepHistory).size
 
-  const longestStreak = calculateLongestStreak(
-    data.stepHistory
-  )
+  const cardStyle = {
+    backgroundColor: '#ffffff',
+    padding: '20px',
+    borderRadius: '16px',
+    marginBottom: '16px',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  }
 
-  const totalActiveDays = getRecordedDates(
-    data.stepHistory
-  ).size
-
-  const weeklyCalendar = createWeeklyCalendar(
-    data.stepHistory
-  )
-
-  const badges = [
-    {
-      emoji: '🌱',
-      name: 'はじめの一歩',
-      condition: '1日以上運動',
-      unlocked: totalActiveDays >= 1,
-    },
-    {
-      emoji: '🥉',
-      name: '継続ビギナー',
-      condition: '3日連続運動',
-      unlocked: longestStreak >= 3,
-    },
-    {
-      emoji: '🥈',
-      name: '習慣マスター',
-      condition: '7日連続運動',
-      unlocked: longestStreak >= 7,
-    },
-    {
-      emoji: '🥇',
-      name: '運動の達人',
-      condition: '30日連続運動',
-      unlocked: longestStreak >= 30,
-    },
-  ]
-
-  const unlockedCount = badges.filter(
-    (badge) => badge.unlocked
-  ).length
-
-  const missions = [
-    {
-      id: 'steps5000',
-      emoji: '🚶',
-      name: '5,000歩チャレンジ',
-      target: 5000,
-      reward: 20,
-    },
-    {
-      id: 'steps8000',
-      emoji: '🏆',
-      name: '8,000歩チャレンジ',
-      target: 8000,
-      reward: 50,
-    },
-  ]
+  const buttonStyle = {
+    padding: '14px',
+    border: 'none',
+    borderRadius: '10px',
+    backgroundColor: '#315b8a',
+    color: '#ffffff',
+    fontSize: '15px',
+    fontWeight: 'bold' as const,
+    cursor: 'pointer',
+    width: '100%',
+  }
 
   return (
-    <div className="card">
+    <div style={{ padding: '16px' }}>
+
       <h2>🏠 ホーム</h2>
 
-      {/* キャラクター */}
-      <div style={{
-        textAlign: 'center',
-        padding: '20px',
-        backgroundColor: '#fff3e4',
-        borderRadius: '15px',
-        marginBottom: '20px',
-      }}>
-        <div style={{ fontSize: '90px' }}>
-          {character}
-        </div>
+      {/* 今日の歩数 */}
 
-        <h3>🌱 {characterName}</h3>
-        <h2>Lv. {data.level}</h2>
-        <p>経験値：{data.exp} / 100 EXP</p>
+      <div style={cardStyle}>
 
-        <div style={{
-          width: '100%',
-          height: '15px',
-          backgroundColor: '#ffe0b2',
-          borderRadius: '10px',
-          overflow: 'hidden',
-        }}>
-          <div style={{
-            width: `${Math.min(data.exp, 100)}%`,
-            height: '100%',
-            backgroundColor: '#f59b45',
-          }} />
-        </div>
-      </div>
+        <h3>🚶 今日の歩数</h3>
 
-      {/* 連続運動記録 */}
-      <div style={{
-        backgroundColor: '#fff3e4',
-        padding: '20px',
-        borderRadius: '15px',
-        marginBottom: '20px',
-        textAlign: 'center',
-      }}>
-        <h3>🔥 連続運動記録</h3>
-        <h1 style={{ color: '#f59b45' }}>
-          {streak}日連続！
+        <h1 style={{ color: '#315b8a' }}>
+          {todaySteps.toLocaleString()} 歩
         </h1>
-        <p>🏆 最長記録：{longestStreak}日</p>
 
-        {streak === 0 ? (
-          <p>今日から運動を始めよう！</p>
-        ) : streak >= 7 ? (
-          <p>🏆 1週間以上継続！すごい！</p>
-        ) : streak >= 3 ? (
-          <p>✨ いい調子！このまま続けよう！</p>
-        ) : (
-          <p>🌱 明日も続けてみよう！</p>
-        )}
-      </div>
+        <p>
+          目標：{goalSteps.toLocaleString()} 歩
+        </p>
 
-      {/* 7日間カレンダー */}
-      <div style={{
-        backgroundColor: '#fff8ef',
-        padding: '20px',
-        borderRadius: '15px',
-        marginBottom: '20px',
-      }}>
-        <h3>📅 7日間の運動カレンダー</h3>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-          gap: '5px',
-        }}>
-          {weeklyCalendar.map((item) => (
-            <div key={item.date} style={{
-              backgroundColor: item.recorded
-                ? '#f59b45'
-                : '#eeeeee',
-              borderRadius: '10px',
-              padding: '10px 2px',
-              textAlign: 'center',
-              color: item.recorded ? '#fff' : '#666',
-            }}>
-              <div style={{ fontSize: '12px' }}>
-                {item.day}
-              </div>
-              <div style={{
-                fontSize: '16px',
-                fontWeight: 'bold',
-                margin: '5px 0',
-              }}>
-                {item.dayNumber}
-              </div>
-              <div style={{ fontSize: '18px' }}>
-                {item.recorded ? '✓' : '−'}
-              </div>
-            </div>
-          ))}
+        <div
+          style={{
+            height: '16px',
+            backgroundColor: '#eeeeee',
+            borderRadius: '10px',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              width: `${progress}%`,
+              height: '100%',
+              backgroundColor: '#f2c75c',
+              transition: 'width 0.3s',
+            }}
+          />
         </div>
+
+        <p>目標達成率：{progress}%</p>
+
+        {todaySteps >= goalSteps ? (
+          <p style={{ color: '#2e8b57' }}>
+            🎉 今日の目標を達成しました！
+          </p>
+        ) : (
+          <p>
+            あと
+            {(goalSteps - todaySteps).toLocaleString()}
+            歩で目標達成！
+          </p>
+        )}
+
+        <button
+          style={buttonStyle}
+          onClick={onRecordClick}
+        >
+          歩数を記録する
+        </button>
+
       </div>
 
-      {/* デイリーミッション */}
-      <div style={{
-        backgroundColor: '#fff8ef',
-        padding: '20px',
-        borderRadius: '15px',
-        marginBottom: '20px',
-      }}>
-        <h3>🎯 デイリーミッション</h3>
-        <p>毎日チャレンジしてEXPを獲得しよう！</p>
+      {/* 継続記録 */}
 
-        {missions.map((mission) => {
-          const achieved = todaySteps >= mission.target
+      <div style={cardStyle}>
 
-          const claimed = data.missionRewards.some(
-            (record) =>
-              record.date === todayString &&
-              record.missionId === mission.id
-          )
+        <h3>🔥 継続記録</h3>
 
-          const progress = Math.min(
-            (todaySteps / mission.target) * 100,
-            100
-          )
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '12px',
+          }}
+        >
 
-          return (
-            <div key={mission.id} style={{
+          <div
+            style={{
               backgroundColor: '#fff3e4',
               padding: '15px',
               borderRadius: '12px',
-              marginBottom: '12px',
-            }}>
-              <h4>
-                {mission.emoji} {mission.name}
-              </h4>
+              textAlign: 'center',
+            }}
+          >
+            <p>現在の連続記録</p>
 
-              <p>
-                {mission.target.toLocaleString()}歩で
-                ＋{mission.reward}EXP
-              </p>
+            <h1 style={{ color: '#f59b45' }}>
+              {streak}日
+            </h1>
+          </div>
 
-              <div style={{
-                width: '100%',
-                height: '14px',
-                backgroundColor: '#ffe0b2',
-                borderRadius: '10px',
-                overflow: 'hidden',
-              }}>
-                <div style={{
-                  width: `${progress}%`,
-                  height: '100%',
-                  backgroundColor: '#f59b45',
-                }} />
-              </div>
-
-              <p>
-                {todaySteps.toLocaleString()} /
-                {mission.target.toLocaleString()}歩
-              </p>
-
-              {claimed ? (
-                <p style={{ color: '#2e8b57' }}>
-                  🎉 達成！報酬獲得済み
-                </p>
-              ) : achieved ? (
-                <p>達成！歩数を保存して報酬を獲得しよう</p>
-              ) : (
-                <p>あと{(
-                  mission.target - todaySteps
-                ).toLocaleString()}歩！</p>
-              )}
-            </div>
-          )
-        })}
-      </div>
-
-      {/* 実績バッジ */}
-      <div style={{
-        backgroundColor: '#fff8ef',
-        padding: '20px',
-        borderRadius: '15px',
-        marginBottom: '20px',
-      }}>
-        <h3>🏅 実績・称号コレクション</h3>
-        <p>
-          獲得済み：{unlockedCount} / {badges.length}
-        </p>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          gap: '10px',
-        }}>
-          {badges.map((badge) => (
-            <div key={badge.name} style={{
-              backgroundColor: badge.unlocked
-                ? '#fff3e4'
-                : '#eeeeee',
-              padding: '15px 8px',
+          <div
+            style={{
+              backgroundColor: '#e8f7e8',
+              padding: '15px',
               borderRadius: '12px',
               textAlign: 'center',
-            }}>
-              <div style={{ fontSize: '40px' }}>
-                {badge.unlocked ? badge.emoji : '🔒'}
-              </div>
-              <h4>{badge.name}</h4>
-              <p>{badge.condition}</p>
-              <p>
-                {badge.unlocked ? '獲得済み！' : '未獲得'}
-              </p>
+            }}
+          >
+            <p>最高連続記録</p>
+
+            <h1 style={{ color: '#2e8b57' }}>
+              {longestStreak}日
+            </h1>
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* 週間カレンダー */}
+
+      <div style={cardStyle}>
+
+        <h3>📅 直近7日間の記録</h3>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+            gap: '5px',
+          }}
+        >
+
+          {calendar.map((day) => (
+
+            <div
+              key={day.date}
+              style={{
+                textAlign: 'center',
+                padding: '10px 2px',
+                borderRadius: '10px',
+                backgroundColor: day.recorded
+                  ? '#d8f3dc'
+                  : '#f2f2f2',
+                border: day.isToday
+                  ? '2px solid #315b8a'
+                  : '2px solid transparent',
+              }}
+            >
+
+              <small>{day.weekday}</small>
+
+              <p>{day.day}</p>
+
+              <span>
+                {day.recorded ? '✅' : '－'}
+              </span>
+
             </div>
+
           ))}
-        </div>
-      </div>
 
-      {/* 今日の歩数 */}
-      <div style={{
-        backgroundColor: '#fff8ef',
-        padding: '20px',
-        borderRadius: '12px',
-        marginBottom: '20px',
-      }}>
-        <h3>🚶 今日の歩数</h3>
-        <h2>{todaySteps.toLocaleString()}歩</h2>
-        <p>
-          🎯 目標：{data.goalSteps.toLocaleString()}歩
+        </div>
+
+        <p style={{ fontSize: '13px' }}>
+          歩数を記録した日にチェックが付きます。
         </p>
-        <p>達成率：{achievementRate}%</p>
 
-        <div style={{
-          width: '100%',
-          height: '20px',
-          backgroundColor: '#ffe0b2',
-          borderRadius: '10px',
-          overflow: 'hidden',
-        }}>
-          <div style={{
-            width: `${progressWidth}%`,
-            height: '100%',
-            backgroundColor: '#f59b45',
-          }} />
-        </div>
-
-        {achievementRate >= 100 ? (
-          <p>🎉 今日の目標達成！おめでとう！</p>
-        ) : (
-          <p>
-            あと{remainingSteps.toLocaleString()}歩で目標達成！
-          </p>
-        )}
       </div>
 
-      {/* メニュー */}
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-      }}>
-        <button onClick={onRecordClick}>
-          🚶 歩数を記録する
+      {/* 累計データ */}
+
+      <div style={cardStyle}>
+
+        <h3>🏆 これまでの運動記録</h3>
+
+        <p>累計歩数</p>
+
+        <h1 style={{ color: '#315b8a' }}>
+          {totalSteps.toLocaleString()} 歩
+        </h1>
+
+        <p>
+          記録した日数：{recordedDays}日
+        </p>
+
+        <button
+          style={buttonStyle}
+          onClick={onHistoryClick}
+        >
+          運動履歴を見る
         </button>
-        <button onClick={onHistoryClick}>
-          📊 運動履歴を見る
-        </button>
-        <button onClick={onSettingsClick}>
-          ⚙️ 設定
-        </button>
-        <button onClick={onTestGrowth}>
-          🧪 テスト成長（確認用）
-        </button>
+
       </div>
+
+      {/* 設定画面 */}
+
+      <div style={cardStyle}>
+
+        <h3>⚙️ アプリ設定</h3>
+
+        <button
+          style={buttonStyle}
+          onClick={onSettingsClick}
+        >
+          設定画面を開く
+        </button>
+
+      </div>
+
+      {/* 開発用ボタン */}
+
+      <div style={cardStyle}>
+
+        <h3>🛠️ 開発用テスト</h3>
+
+        <button
+          style={buttonStyle}
+          onClick={onTestGrowth}
+        >
+          キャラクター成長テスト
+        </button>
+
+      </div>
+
     </div>
   )
 }

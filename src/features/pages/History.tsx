@@ -1,4 +1,3 @@
-
 import type { StepRecord } from '../types'
 import {
   BarChart,
@@ -8,6 +7,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  ReferenceLine,
 } from 'recharts'
 
 type HistoryProps = {
@@ -15,46 +15,42 @@ type HistoryProps = {
   goalSteps: number
 }
 
+function formatDate(date: Date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
 function History({ stepHistory, goalSteps }: HistoryProps) {
-  // 日付の新しい順に並べる
   const sortedHistory = [...stepHistory].sort(
     (a, b) => b.date.localeCompare(a.date)
   )
 
-  // 今日を含む直近7日間の開始日
   const today = new Date()
-  const startDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate() - 6
+
+  const dates = Array.from({ length: 7 }, (_, i) =>
+    formatDate(
+      new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() - 6 + i
+      )
+    )
   )
 
-  const formatDate = (date: Date) => {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-    return `${year}-${month}-${day}`
-  }
-
-  const startDateString = formatDate(startDate)
-  const todayString = formatDate(today)
-
-  // 直近7日間の記録を取り出す
   const recentHistory = sortedHistory.filter(
-    (record) =>
-      record.date >= startDateString &&
-      record.date <= todayString
+    (record) => dates.includes(record.date)
   )
 
-  // グラフ用のデータ
-  const chartData = [...recentHistory]
-    .reverse()
-    .map((record) => ({
-      date: record.date.slice(5).replace('-', '/'),
-      steps: record.steps,
-    }))
+  const chartData = dates.map((date) => ({
+    date: date.slice(5).replace('-', '/'),
+    steps:
+      recentHistory.find((record) => record.date === date)
+        ?.steps ?? null,
+  }))
 
-  // 平均歩数を計算
   const totalSteps = recentHistory.reduce(
     (total, record) => total + record.steps,
     0
@@ -65,10 +61,17 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
       ? Math.round(totalSteps / recentHistory.length)
       : 0
 
-  // 目標を達成した日数を計算
   const achievedDays = recentHistory.filter(
     (record) => record.steps >= goalSteps
   ).length
+
+  const summaryStyle = {
+    flex: 1,
+    backgroundColor: '#fff3e4',
+    padding: '15px',
+    borderRadius: '12px',
+    textAlign: 'center' as const,
+  }
 
   return (
     <div className="card">
@@ -82,37 +85,23 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
           marginBottom: '20px',
         }}
       >
-        {/* 平均歩数 */}
-        <div
-          style={{
-            flex: 1,
-            backgroundColor: '#fff3e4',
-            padding: '15px',
-            borderRadius: '12px',
-            textAlign: 'center',
-          }}
-        >
+        <div style={summaryStyle}>
           <p>🚶 平均歩数</p>
+
           <h2 style={{ color: '#f59b45' }}>
             {averageSteps.toLocaleString()}歩
           </h2>
+
           <small>直近7日間の記録がある日</small>
         </div>
 
-        {/* 目標達成日数 */}
-        <div
-          style={{
-            flex: 1,
-            backgroundColor: '#fff3e4',
-            padding: '15px',
-            borderRadius: '12px',
-            textAlign: 'center',
-          }}
-        >
+        <div style={summaryStyle}>
           <p>🏆 目標達成日数</p>
+
           <h2 style={{ color: '#f59b45' }}>
             {achievedDays}日
           </h2>
+
           <small>直近7日間</small>
         </div>
       </div>
@@ -122,29 +111,47 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
         {goalSteps.toLocaleString()}歩
       </p>
 
-      {recentHistory.length === 0 ? (
-        <p>直近7日間の運動記録がありません。</p>
-      ) : (
-        <>
-          <h3>📈 直近7日間の歩数グラフ</h3>
+      <h3>📈 直近7日間の歩数グラフ</h3>
 
-          <div style={{ width: '100%', height: '300px' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Bar
-                  dataKey="steps"
-                  fill="#f59b45"
-                  name="歩数"
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </>
+      {recentHistory.length === 0 && (
+        <p>直近7日間の運動記録がありません。</p>
       )}
+
+      <div style={{ width: '100%', height: '300px' }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={chartData}>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+            />
+
+            <XAxis dataKey="date" />
+
+            <YAxis allowDecimals={false} />
+
+            <Tooltip cursor={false} />
+
+            <ReferenceLine
+              y={goalSteps}
+              stroke="#2e8b57"
+              strokeDasharray="5 4"
+              ifOverflow="extendDomain"
+            />
+
+            <Bar
+              dataKey="steps"
+              fill="#f59b45"
+              name="歩数"
+              maxBarSize={45}
+              radius={[5, 5, 0, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <p style={{ color: '#2e8b57' }}>
+        緑の点線：目標歩数
+      </p>
 
       <h3>📅 日付ごとの記録</h3>
 
