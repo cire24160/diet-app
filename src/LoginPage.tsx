@@ -1,0 +1,142 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import {
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+} from 'firebase/auth'
+import { auth } from './firebase'
+import './LoginPage.css'
+
+type Mode = 'login' | 'register' | 'reset'
+
+function getAuthErrorMessage(error: unknown, mode: Mode): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code: unknown }).code)
+      : ''
+
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'このメールアドレスはすでに登録されています。ログインしてください。'
+    case 'auth/invalid-email':
+      return 'メールアドレスの形式を確認してください。'
+    case 'auth/weak-password':
+      return 'パスワードは6文字以上で入力してください。'
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'メールアドレスまたはパスワードが正しくありません。'
+    case 'auth/too-many-requests':
+      return '試行回数が多すぎます。しばらく待ってからお試しください。'
+    default:
+      return mode === 'reset'
+        ? '再設定メールを送信できませんでした。メールアドレスを確認してください。'
+        : '処理に失敗しました。時間をおいてもう一度お試しください。'
+  }
+}
+
+export function LoginPage() {
+  const [mode, setMode] = useState<Mode>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setMessage('')
+
+    if (!auth) {
+      setMessage('Firebaseの設定がありません。.env.local を確認してください。')
+      return
+    }
+
+    setBusy(true)
+    try {
+      const normalizedEmail = email.trim()
+      if (mode === 'register') {
+        await createUserWithEmailAndPassword(auth, normalizedEmail, password)
+      } else if (mode === 'login') {
+        await signInWithEmailAndPassword(auth, normalizedEmail, password)
+      } else {
+        await sendPasswordResetEmail(auth, normalizedEmail)
+        setMessage('パスワード再設定メールを送信しました。メールを確認してください。')
+      }
+    } catch (error) {
+      setMessage(getAuthErrorMessage(error, mode))
+      if (mode === 'login') setPassword('')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function changeMode(nextMode: Mode) {
+    setMode(nextMode)
+    setMessage('')
+    setPassword('')
+  }
+
+  const title = mode === 'register'
+    ? 'アカウント作成'
+    : mode === 'reset'
+      ? 'パスワード再設定'
+      : 'ログイン'
+
+  return (
+    <main className="login-page">
+      <section className="login-card" aria-labelledby="login-title">
+        <div className="login-brand-mark" aria-hidden="true">歩</div>
+        <p className="login-eyebrow">WELLNESS JOURNAL</p>
+        <h1 id="login-title">{title}</h1>
+        <p className="login-description">毎日の記録を続けて、目標までの歩みを残しましょう。</p>
+
+        <form className="login-form" onSubmit={handleSubmit}>
+          <label htmlFor="login-email">メールアドレス</label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+
+          {mode !== 'reset' && (
+            <>
+              <label htmlFor="login-password">パスワード</label>
+              <input
+                id="login-password"
+                type="password"
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                required
+                minLength={6}
+                maxLength={128}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </>
+          )}
+
+          {message && <p className="login-message" role="status">{message}</p>}
+
+          <button className="login-submit" type="submit" disabled={busy}>
+            {busy ? '処理中…' : title}
+          </button>
+        </form>
+
+        <div className="login-links">
+          {mode === 'login' ? (
+            <>
+              <button type="button" onClick={() => changeMode('register')}>アカウントを作成</button>
+              <button type="button" onClick={() => changeMode('reset')}>パスワードを忘れた場合</button>
+            </>
+          ) : (
+            <button type="button" onClick={() => changeMode('login')}>ログインに戻る</button>
+          )}
+        </div>
+      </section>
+    </main>
+  )
+}
