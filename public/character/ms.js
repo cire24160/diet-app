@@ -79,6 +79,9 @@
   ];
 
   var stage = 1;                 // いまの進化段階
+  var evolutionAvailable = false;
+  var evolutionRequestPending = false;
+  var evolutionButton = document.querySelector('[data-state="evolve"]');
   var stageScaleNow = 1;         // 画面に出している大きさ（なめらかに追従）
   var evolveSwapped = false;     // 進化中に画像を差し替え済みか
   var EVOLVE_SWAP_T = 1.68;      // 差し替えるタイミング（フラッシュのピーク・秒）
@@ -345,11 +348,30 @@
     el.status.textContent = 'いまの動き：' + STATE_LABEL[state] + '（第' + stage + '段階）';
   }
 
+  function updateEvolutionButton() {
+    if (!evolutionButton) return;
+    var canEvolve = evolutionAvailable && stage < MAX_STAGE && !evolutionRequestPending;
+    evolutionButton.disabled = !canEvolve;
+    evolutionButton.classList.toggle('is-available', canEvolve);
+    evolutionButton.textContent = evolutionRequestPending
+      ? '進化を確認中…'
+      : stage >= MAX_STAGE
+        ? '進化完了'
+        : canEvolve
+          ? '進化可能！'
+          : '進化';
+  }
+
   // force=true は内部用（進化が終わって待機に戻すとき）
   function setState(next, force) {
     if (!POSES[next]) return;
     if (state === 'evolve' && !force) return;              // 進化中は他の操作を受け付けない
-    if (next === 'evolve' && stage >= MAX_STAGE) next = 'happy';  // 最終段階なら喜ぶだけ
+    if (next === 'evolve' && stage >= MAX_STAGE) next = 'happy';
+    if (next === 'evolve') {
+      if (!evolutionAvailable || stage >= MAX_STAGE || evolutionRequestPending) return;
+      evolutionRequestPending = true;
+      updateEvolutionButton();
+    }
     state = next;
     stateStart = nowSec();
     var btns = document.querySelectorAll('.controls .btn');
@@ -507,7 +529,16 @@
     var t = tNow - stateStart;           // この動きを始めてからの時間
 
     // 進化は時間が来たら待機にもどる
-    if (state === 'evolve' && t > EVOLVE_DURATION) { setState('idle', true); t = 0; }
+    if (state === 'evolve' && t > EVOLVE_DURATION) {
+      if (evolutionRequestPending) {
+        window.parent.postMessage(
+          { type: 'yasetchi:evolution-request' },
+          window.location.origin,
+        );
+      }
+      setState('idle', true);
+      t = 0;
+    }
 
     // フラッシュのピークで見た目を差し替える（1回だけ）
     if (state === 'evolve' && !evolveSwapped && t >= EVOLVE_SWAP_T) {
@@ -550,7 +581,11 @@
   function fitCharacter() {
     var w = el.stage.clientWidth, h = el.stage.clientHeight;
     // 進化で大きくなる分、少し余裕を持たせています（0.72 → 0.62）
-    var s = Math.min(w * 0.80 / CHAR_W, h * 0.62 / CHAR_H);
+    var compact = document.body.classList.contains('compact-mode') ||
+      document.body.classList.contains('embed-mode');
+    var s = compact
+      ? Math.min(w * 0.94 / CHAR_W, h * 0.90 / CHAR_H)
+      : Math.min(w * 0.80 / CHAR_W, h * 0.62 / CHAR_H);
     el.wrap.style.width = (CHAR_W * s) + 'px';
     el.wrap.style.height = (CHAR_H * s) + 'px';
     el.character.style.transform = 'scale(' + s + ')';
@@ -583,6 +618,16 @@
   // 9. 起動（画像の読み込みを待ってから開始）
   // ---------------------------------------------------------------
   function start() {
+    var query = new URLSearchParams(window.location.search);
+    if (query.get('compact') === '1') {
+      document.documentElement.style.height = '100%';
+      document.body.classList.add('compact-mode');
+    }
+    if (query.get('embed') === '1') {
+      document.documentElement.style.height = '100%';
+      document.body.classList.add('embed-mode');
+    }
+
     // 光の元の背景色を覚えておく（段階1に戻すときに使う）
     DEFAULT_GLOW = el.glow.style.background || '';
 
@@ -593,18 +638,42 @@
     Array.prototype.forEach.call(btns, function (b) {
       b.addEventListener('click', function () { setState(b.getAttribute('data-state')); });
     });
+    window.addEventListener('message', function (event) {
+      if (event.source !== window.parent || event.origin !== window.location.origin) return;
+      if (event.data && event.data.type === 'yasetchi:evolution-availability' &&
+          typeof event.data.available === 'boolean') {
+        evolutionAvailable = event.data.available;
+        updateEvolutionButton();
+        return;
+      }
+      if (event.data && event.data.type === 'yasetchi:evolution-result' &&
+          event.data.accepted === false) {
+        evolutionRequestPending = false;
+        updateEvolutionButton();
+        return;
+      }
+      if (!event.data || event.data.type !== 'yasetchi:reaction') return;
+      if (event.data.state === 'happy' || event.data.state === 'jump') {
+        setState(event.data.state);
+      }
+    });
     $('blink-btn').addEventListener('click', doBlink);
     $('guide-toggle').addEventListener('change', function (e) {
       document.body.classList.toggle('show-guide', e.target.checked);
     });
-    var order = ['idle', 'walk', 'run', 'jump', 'wave', 'happy', 'evolve'];
+    var order = ['idle', 'walk', 'run', 'jump', 'wave', 'happy'];
     window.addEventListener('keydown', function (e) {
       var n = parseInt(e.key, 10);
       if (n >= 1 && n <= order.length) setState(order[n - 1]);
     });
 
-    applyStage(1);
-    stageScaleNow = STAGES[1].scale;
+    var requestedStage = Number(query.get('stage'));
+    var initialStage = Number.isInteger(requestedStage)
+      ? Math.max(1, Math.min(MAX_STAGE, requestedStage))
+      : 1;
+    applyStage(initialStage);
+    updateEvolutionButton();
+    stageScaleNow = STAGES[initialStage].scale;
     updateStatusText();
 
     setFace('open', 'normal');

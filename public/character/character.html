@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ちびキャラ 運動育成デモ</title>
+  <title>一緒に歩くキャラクター</title>
   <link rel="stylesheet" href="character.css">
 </head>
 <body>
   <main class="app">
-    <h1 class="title">ちびキャラ 運動育成デモ</h1>
+    <h1 class="title">一緒に歩くキャラクター</h1>
 
     <!-- ===== ステージ（キャラクターが動く場所） ===== -->
     <section id="stage" aria-label="キャラクターステージ">
@@ -59,7 +59,7 @@
       <button type="button" data-state="jump"  class="btn">ジャンプ</button>
       <button type="button" data-state="wave"  class="btn">手を振る</button>
       <button type="button" data-state="happy" class="btn">喜ぶ</button>
-      <button type="button" data-state="evolve" class="btn btn-special">進化</button>
+      <button type="button" data-state="evolve" class="btn btn-special" disabled>進化</button>
     </nav>
 
     <div class="extras">
@@ -67,7 +67,7 @@
       <label class="check"><input type="checkbox" id="guide-toggle"> パーツ枠と基準点を表示</label>
     </div>
 
-    <p class="hint">キーボード：1〜7 でもアニメーションを切り替えられます（1=待機 … 7=進化）</p>
+    <p class="hint">キーボード：1〜6 でもアニメーションを切り替えられます（1=待機 … 6=喜ぶ）</p>
   </main>
 
   <script src="ms.js"></script>

@@ -11,6 +11,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <StepHistory />
+    <StepHistory page="records" />
   </StrictMode>,
 )

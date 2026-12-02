@@ -39,12 +39,13 @@ function isValidRecord(record: unknown): record is DailyStepRecord {
     isValidDateKey(candidate.date) &&
     typeof candidate.steps === 'number' &&
     Number.isSafeInteger(candidate.steps) &&
-    candidate.steps >= 0
+    candidate.steps >= 0 &&
+    candidate.steps <= 1_000_000
   )
 }
 
 export function aggregateStepRecords(
-  records: readonly DailyStepRecord[],
+  records: readonly unknown[],
 ): StepRecordSummary {
   const stepsByDate = new Map<string, number>()
   let ignoredRecordCount = 0
