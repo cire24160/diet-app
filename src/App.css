@@ -109,6 +109,13 @@
   display: none;
 }
 
+.local-mode-label {
+  margin-left: auto;
+  color: #74839a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 @media (max-width: 900px) {
   .app-shell {
     box-sizing: border-box;

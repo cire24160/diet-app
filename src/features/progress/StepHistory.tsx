@@ -2,13 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { StepTracker } from '../../components/StepTracker.tsx'
 import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus } from './evolution.ts'
-import { createDefaultProgressData, loadProgressData, saveProgressData } from './progressStorage.ts'
+import { createDefaultProgressData } from './progressStorage.ts'
+import { loadUserData, saveUserProgressData, upsertUserStepRecord } from './cloudDataStorage.ts'
 import { getLocalDateKey, isValidDateKey } from './stepRecords.ts'
-import { loadStepRecordSummary, upsertStepRecord } from './stepRecordStorage.ts'
 import type { AppPage, ProgressData, StepRecordSummary } from './types.ts'
 import type { StepData } from '../../types/health.ts'
 import { summarizeWeek } from './weeklySummary.ts'
-import { updateStepsManually } from '../../services/healthService.ts'
 import './StepHistory.css'
 import { summarizeTrend } from './trendSummary.ts'
 import type { TrendPeriod, TrendPoint } from './trendSummary.ts'
@@ -92,7 +91,7 @@ function getWeightChartGeometry(points: readonly TrendPoint[]) {
   return { positions, segments }
 }
 
-export function StepHistory({ page }: { page: AppPage }) {
+export function StepHistory({ page, userId }: { page: AppPage; userId: string | null }) {
   const characterFrameRef = useRef<HTMLIFrameElement | null>(null)
   const characterFrameReady = useRef(false)
   const pendingCharacterReaction = useRef<CharacterReaction | null>(null)
@@ -141,66 +140,16 @@ export function StepHistory({ page }: { page: AppPage }) {
     )
     pendingCharacterReaction.current = null
   }, [])
-  const [initialState] = useState(() => {
-    let data = createDefaultProgressData()
-    let stepRecordSummary: StepRecordSummary = {
-      dailyRecords: [],
-      totalSteps: 0,
-      ignoredRecordCount: 0,
-      duplicateDateCount: 0,
-    }
-    const errors: string[] = []
-    let stepRecordsLoaded = false
-
-    try {
-      data = loadProgressData()
-    } catch (error) {
-      console.error('目標・体重データを読み込めませんでした。', error)
-      errors.push('目標・体重データを読み込めませんでした。')
-    }
-
-    try {
-      stepRecordSummary = loadStepRecordSummary()
-      stepRecordsLoaded = true
-    } catch (error) {
-      console.error('歩数記録を読み込めませんでした。', error)
-      errors.push('歩数記録を読み込めませんでした。')
-    }
-
-    if (data.evolutionStage === null && stepRecordsLoaded) {
-      const previousEvolution = determineEvolution(
-        stepRecordSummary.dailyRecords,
-        data.dailyStepGoal,
-      )
-      data = {
-        ...data,
-        evolutionStage: previousEvolution.stage,
-        evolutionRoute: previousEvolution.stage > 1 ? previousEvolution.route : null,
-      }
-
-      try {
-        saveProgressData(data)
-      } catch (error) {
-        console.error('既存のキャラクター成長状態を保存できませんでした。', error)
-        errors.push('既存のキャラクター成長状態を保存できませんでした。')
-      }
-    }
-
-    return {
-      data,
-      stepRecordSummary,
-      error: errors.length > 0
-        ? `${errors.join(' ')} ブラウザーの保存データを確認してください。`
-        : '',
-    }
+  const [progressData, setProgressData] = useState(createDefaultProgressData)
+  const [stepRecordSummary, setStepRecordSummary] = useState<StepRecordSummary>({
+    dailyRecords: [],
+    totalSteps: 0,
+    ignoredRecordCount: 0,
+    duplicateDateCount: 0,
   })
-  const [progressData, setProgressData] = useState(initialState.data)
-  const [stepRecordSummary, setStepRecordSummary] = useState(initialState.stepRecordSummary)
   const stepRecords = stepRecordSummary.dailyRecords
-  const [stepGoalInput, setStepGoalInput] = useState(String(initialState.data.dailyStepGoal))
-  const [weightGoalInput, setWeightGoalInput] = useState(
-    initialState.data.targetWeightKg === null ? '' : String(initialState.data.targetWeightKg),
-  )
+  const [stepGoalInput, setStepGoalInput] = useState(() => String(createDefaultProgressData().dailyStepGoal))
+  const [weightGoalInput, setWeightGoalInput] = useState('')
   const [recordDate, setRecordDate] = useState(getLocalDateKey())
   const [recordWeight, setRecordWeight] = useState('')
   const [stepRecordDate, setStepRecordDate] = useState(getLocalDateKey())
@@ -211,8 +160,57 @@ export function StepHistory({ page }: { page: AppPage }) {
   const [showWeightHistory, setShowWeightHistory] = useState(false)
   const [showAllStepRecords, setShowAllStepRecords] = useState(false)
   const [showAllWeightRecords, setShowAllWeightRecords] = useState(false)
-  const [storageError, setStorageError] = useState(initialState.error)
+  const [storageError, setStorageError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
+  const [dataLoading, setDataLoading] = useState(() => Boolean(userId))
+
+  useEffect(() => {
+    if (!userId) return
+    const uid = userId
+    let cancelled = false
+
+    async function loadData() {
+      setDataLoading(true)
+      try {
+        const loaded = await loadUserData(uid)
+        let data = loaded.progressData
+        const needsEvolutionSave = data.evolutionStage === null
+        if (needsEvolutionSave) {
+          const previousEvolution = determineEvolution(loaded.stepRecordSummary.dailyRecords, data.dailyStepGoal)
+          data = {
+            ...data,
+            evolutionStage: previousEvolution.stage,
+            evolutionRoute: previousEvolution.stage > 1 ? previousEvolution.route : null,
+          }
+        }
+
+        if (cancelled) return
+        setProgressData(data)
+        setStepRecordSummary(loaded.stepRecordSummary)
+        setStepGoalInput(String(data.dailyStepGoal))
+        setWeightGoalInput(data.targetWeightKg === null ? '' : String(data.targetWeightKg))
+        setStorageError('')
+        if (needsEvolutionSave) {
+          try {
+            await saveUserProgressData(uid, data)
+          } catch (error) {
+            console.error('キャラクターの成長状態を保存できませんでした。', error)
+            if (!cancelled) setStorageError('キャラクターの成長状態を保存できませんでした。')
+          }
+        }
+      } catch (error) {
+        console.error('記録を読み込めませんでした。', error)
+        if (!cancelled) {
+          setStorageError('Firebaseから記録を読み込めません。Firestoreのデータベースとルールを確認してください。')
+        }
+      } finally {
+        if (!cancelled) setDataLoading(false)
+      }
+    }
+
+    void loadData()
+    return () => { cancelled = true }
+  }, [userId])
   const goal = progressData.dailyStepGoal
   const recordSummary = stepRecordSummary
   const currentStage = progressData.evolutionStage ?? 1
@@ -363,35 +361,43 @@ export function StepHistory({ page }: { page: AppPage }) {
     : sortedStepRecords.slice(0, 3)
   const latestWeight = sortedWeightRecords[0]
 
-  const handleStepsChange = useCallback((stepData: StepData, wasRecorded = false) => {
+  const handleStepsChange = useCallback(async (stepData: StepData) => {
+    if (!userId) throw new Error('プレビューでは記録を保存できません。')
     try {
-      const nextSummary = upsertStepRecord({ date: stepData.date, steps: stepData.steps })
+      const nextSummary = await upsertUserStepRecord(userId, {
+        date: stepData.date,
+        steps: stepData.steps,
+      })
       setStepRecordSummary(nextSummary)
       setStorageError('')
-      if (wasRecorded) {
-        sendCharacterReaction(stepData.steps >= goal ? 'jump' : 'happy')
-      }
+      sendCharacterReaction(stepData.steps >= goal ? 'jump' : 'happy')
     } catch (error) {
       console.error('歩数記録を保存できませんでした。', error)
-      setStorageError('歩数記録を保存できませんでした。ブラウザーの保存設定を確認してください。')
+      setStorageError('歩数記録をFirebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
       setStatusMessage('')
+      throw error
     }
-  }, [goal, sendCharacterReaction])
+  }, [goal, sendCharacterReaction, userId])
 
   const persistProgressData = useCallback((nextData: ProgressData, message: string): boolean => {
-    try {
-      saveProgressData(nextData)
-      setProgressData(nextData)
-      setStorageError('')
-      setStatusMessage(message)
-      return true
-    } catch (error) {
-      console.error('データを保存できませんでした。', error)
-      setStorageError('データを保存できませんでした。ブラウザーの保存設定を確認してください。')
+    if (!userId) {
+      setStorageError('プレビュー画面ではFirebase保存を利用できません。')
       setStatusMessage('')
       return false
     }
-  }, [])
+    setProgressData(nextData)
+    setStorageError('')
+    setStatusMessage('Firebaseに保存中…')
+    void saveUserProgressData(userId, nextData).then(() => {
+      setStorageError('')
+      setStatusMessage(message)
+    }).catch((error: unknown) => {
+      console.error('データをFirebaseに保存できませんでした。', error)
+      setStorageError('Firebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
+      setStatusMessage('')
+    })
+    return true
+  }, [userId])
 
   useEffect(() => {
     characterEvolutionAvailable.current = evolution.canEvolve
@@ -499,7 +505,7 @@ export function StepHistory({ page }: { page: AppPage }) {
     }
   }
 
-  function handleSaveStepRecord(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveStepRecord(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const steps = Number(stepRecordInput)
 
@@ -515,19 +521,22 @@ export function StepHistory({ page }: { page: AppPage }) {
       return
     }
 
+    if (!userId) {
+      setStorageError('プレビュー画面ではFirebase保存を利用できません。')
+      setStatusMessage('')
+      return
+    }
+
     try {
-      const nextSummary = upsertStepRecord({ date: stepRecordDate, steps })
-      if (stepRecordDate === todayDate) {
-        updateStepsManually(steps)
-      }
+      const nextSummary = await upsertUserStepRecord(userId, { date: stepRecordDate, steps })
       setStepRecordSummary(nextSummary)
       sendCharacterReaction(steps >= goal ? 'jump' : 'happy')
       setStepRecordInput('')
       setStorageError('')
-      setStatusMessage('歩数を保存しました。同じ日付の記録は更新されます。')
+      setStatusMessage('歩数をFirebaseに保存しました。同じ日付の記録は更新されます。')
     } catch (error) {
       console.error('歩数記録を保存できませんでした。', error)
-      setStorageError('歩数を保存できませんでした。ブラウザーの保存設定を確認してください。')
+      setStorageError('歩数記録をFirebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
       setStatusMessage('')
     }
   }
@@ -535,6 +544,10 @@ export function StepHistory({ page }: { page: AppPage }) {
   function handleDeleteWeightRecord(date: string) {
     const weightRecords = progressData.weightRecords.filter((record) => record.date !== date)
     persistProgressData({ ...progressData, weightRecords }, '体重記録を削除しました。')
+  }
+
+  if (dataLoading) {
+    return <main className="progress-page">記録を読み込んでいます…</main>
   }
 
   return (
@@ -796,7 +809,7 @@ export function StepHistory({ page }: { page: AppPage }) {
                   <h2 id="today-steps-title">歩数を記録</h2>
                 </div>
               </div>
-              <StepTracker dailyGoal={goal} onStepsChange={handleStepsChange} />
+              <StepTracker dailyGoal={goal} todaySteps={todaySteps} onStepsChange={handleStepsChange} />
             </section>
 
             <section className="panel home-missions-panel" aria-labelledby="home-missions-title">

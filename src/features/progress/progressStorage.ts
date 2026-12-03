@@ -19,10 +19,7 @@ function isEvolutionRoute(value: unknown): value is EvolutionRoute {
 }
 
 function isWeightRecord(value: unknown): value is WeightRecord {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
+  if (typeof value !== 'object' || value === null) return false
   const record = value as Partial<WeightRecord>
   return (
     isValidDateKey(record.date) &&
@@ -34,10 +31,7 @@ function isWeightRecord(value: unknown): value is WeightRecord {
 }
 
 function isProgressData(value: unknown): value is ProgressData {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
+  if (typeof value !== 'object' || value === null) return false
   const data = value as Partial<ProgressData>
   const hasLegacyEvolutionState =
     data.evolutionStage === undefined && data.evolutionRoute === undefined
@@ -48,6 +42,7 @@ function isProgressData(value: unknown): value is ProgressData {
       data.evolutionStage >= 1 &&
       data.evolutionStage <= MAX_EVOLUTION_STAGE &&
       (data.evolutionRoute === null || isEvolutionRoute(data.evolutionRoute))
+
   return (
     typeof data.dailyStepGoal === 'number' &&
     Number.isSafeInteger(data.dailyStepGoal) &&
@@ -64,11 +59,22 @@ function isProgressData(value: unknown): value is ProgressData {
   )
 }
 
+export function normalizeProgressData(value: unknown): ProgressData {
+  if (!isProgressData(value)) {
+    throw new Error('保存データの形式が正しくありません。データを確認してください。')
+  }
+
+  return {
+    ...value,
+    evolutionStage: value.evolutionStage ?? null,
+    evolutionRoute: value.evolutionRoute ?? null,
+  }
+}
+
+/** Reads the previous browser-only data for one-time migration to Firestore. */
 export function loadProgressData(): ProgressData {
   const storedData = window.localStorage.getItem(STORAGE_KEY)
-  if (storedData === null) {
-    return createDefaultProgressData()
-  }
+  if (storedData === null) return createDefaultProgressData()
 
   let parsedData: unknown
   try {
@@ -79,17 +85,13 @@ export function loadProgressData(): ProgressData {
     })
   }
 
-  if (!isProgressData(parsedData)) {
-    throw new Error('保存データの形式が正しくありません。データを確認してください。')
-  }
-
-  return {
-    ...parsedData,
-    evolutionStage: parsedData.evolutionStage ?? null,
-    evolutionRoute: parsedData.evolutionRoute ?? null,
-  }
+  return normalizeProgressData(parsedData)
 }
 
 export function saveProgressData(data: ProgressData): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+}
+
+export function clearLegacyProgressData(): void {
+  window.localStorage.removeItem(STORAGE_KEY)
 }

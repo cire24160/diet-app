@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
-import { auth } from './firebase'
-import { LoginPage } from './LoginPage'
+import { auth } from './firebase.ts'
+import { LoginPage } from './LoginPage.tsx'
 import { StepHistory } from './features/progress/StepHistory.tsx'
 import type { AppPage } from './features/progress/types.ts'
 import './App.css'
@@ -48,25 +48,18 @@ function Navigation({ currentPage, mobile = false }: { currentPage: AppPage; mob
 function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage)
   const [user, setUser] = useState<User | null>(null)
-  const [authReady, setAuthReady] = useState(!auth)
+  const [authReady, setAuthReady] = useState(() => !auth)
   const [logoutError, setLogoutError] = useState('')
 
   useEffect(() => {
     const updatePage = () => setCurrentPage(getCurrentPage())
-
-    if (!window.location.hash) {
-      window.history.replaceState(null, '', '#/home')
-    }
-
+    if (!window.location.hash) window.history.replaceState(null, '', '#/home')
     window.addEventListener('hashchange', updatePage)
     return () => window.removeEventListener('hashchange', updatePage)
   }, [])
 
   useEffect(() => {
-    if (!auth) {
-      return
-    }
-
+    if (!auth) return
     return onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser)
       setAuthReady(true)
@@ -75,7 +68,6 @@ function App() {
 
   async function handleLogout() {
     if (!auth) return
-
     try {
       await signOut(auth)
       setLogoutError('')
@@ -84,13 +76,8 @@ function App() {
     }
   }
 
-  if (!authReady) {
-    return <main className="auth-loading">ログイン状態を確認中…</main>
-  }
-
-  if (!user) {
-    return <LoginPage />
-  }
+  if (!authReady) return <main className="auth-loading">ログイン状態を確認中…</main>
+  if (!auth || !user) return <LoginPage />
 
   const currentLabel = NAV_ITEMS.find((item) => item.page === currentPage)?.label ?? 'ホーム'
   const userEmail = user.email ?? 'ログイン中'
@@ -127,7 +114,7 @@ function App() {
             ログアウト
           </button>
         </header>
-        <StepHistory page={currentPage} />
+        <StepHistory key={user.uid} page={currentPage} userId={user.uid} />
       </div>
 
       <Navigation currentPage={currentPage} mobile />

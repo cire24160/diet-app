@@ -44,6 +44,42 @@ export default defineConfig([
 
 ```
 
+## やせっちを起動する
+
+```powershell
+npm install
+npm.cmd run dev
+```
+
+Firebaseを設定しなくてもアプリを利用できます。この場合、記録は利用中のブラウザー内に保存され、他の端末やユーザーとは同期されません。ログインとクラウド同期を使う場合は、以下のFirebase設定が必要です。
+
+## Firebaseの初期設定
+
+Firebase設定は各開発者のPCに必要です。`.env.local`はGitに登録されないため、リポジトリをclone/pullしただけでは設定されません。
+
+1. Firebase ConsoleでWebアプリを作成し、「プロジェクトの設定」からWebアプリの設定値を確認します。
+2. プロジェクトのルートで`.env.example`を`.env.local`にコピーします。
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+3. `.env.local`の6項目をFirebase Webアプリの値で置き換えます。設定値はチーム内の安全な方法で共有し、`.env.local`自体はコミットしないでください。
+4. Firebase Consoleの「Authentication」でメール/パスワード認証を有効にします。
+5. Firestore Databaseを作成し、ルールにリポジトリの`firestore.rules`の内容を設定・公開します。このルールはログインユーザーが自分のUID配下のデータだけを読書きできるようにします。
+6. Authenticationの「承認済みドメイン」に利用するホスト名を追加します。ローカル利用では`localhost`と、利用する場合は`127.0.0.1`を追加してください。
+7. 設定値やFirebase Consoleの設定を変更したあとは、Viteを再起動します。
+
+Firebase設定やルールが未完了だとログインやクラウド保存を利用できませんが、ブラウザー内のローカル利用は可能です。`auth/unauthorized-domain`は承認済みドメイン、Firestoreの`permission-denied`は公開済みルールを確認してください。
+
+## 確認コマンド
+
+```powershell
+npm.cmd run build
+npm.cmd run lint
+node.exe --test src\features\progress\progress.test.mjs
+```
+
 You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js

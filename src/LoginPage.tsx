@@ -29,6 +29,10 @@ function getAuthErrorMessage(error: unknown, mode: Mode): string {
       return 'メールアドレスまたはパスワードが正しくありません。'
     case 'auth/too-many-requests':
       return '試行回数が多すぎます。しばらく待ってからお試しください。'
+    case 'auth/operation-not-allowed':
+      return 'Firebase Consoleでメール/パスワード認証を有効にしてください。'
+    case 'auth/unauthorized-domain':
+      return 'Firebase Consoleの認証済みドメインに、このアプリのドメインを追加してください。'
     default:
       return mode === 'reset'
         ? '再設定メールを送信できませんでした。メールアドレスを確認してください。'
