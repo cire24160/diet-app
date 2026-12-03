@@ -37,6 +37,37 @@ const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; descriptio
   },
 }
 
+function waitForFirestore<T>(operation: Promise<T>): Promise<T> {
+  let timerId: number | undefined
+  const timeout = new Promise<T>((_, reject) => {
+    timerId = window.setTimeout(() => {
+      reject(Object.assign(new Error('Firestore request timed out.'), { code: 'firestore-timeout' }))
+    }, 15_000)
+  })
+
+  return Promise.race([operation, timeout]).finally(() => {
+    if (timerId !== undefined) window.clearTimeout(timerId)
+  })
+}
+
+function getDataLoadErrorMessage(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code: unknown }).code)
+      : ''
+
+  if (code === 'permission-denied') {
+    return 'Firestoreの読み取りが拒否されました。Firestoreのルールを公開したか確認してください。'
+  }
+  if (code === 'not-found' || code === 'failed-precondition') {
+    return 'Firestore Databaseが未作成か、接続先プロジェクトが違います。Firebase Consoleを確認してください。'
+  }
+  if (code === 'unavailable' || code === 'deadline-exceeded' || code === 'firestore-timeout') {
+    return 'Firestoreから応答がありません。ネットワークとFirestore Databaseの状態を確認してください。'
+  }
+  return 'Firebaseから記録を読み込めません。Firestore Database、ルール、プロジェクト設定を確認してください。'
+}
+
 function formatDate(date: string): string {
   const [year, month, day] = date.split('-').map(Number)
   return new Date(year, month - 1, day).toLocaleDateString('ja-JP', {
@@ -172,7 +203,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     async function loadData() {
       setDataLoading(true)
       try {
-        const loaded = await loadUserData(uid)
+        const loaded = await waitForFirestore(loadUserData(uid))
         let data = loaded.progressData
         const needsEvolutionSave = data.evolutionStage === null
         if (needsEvolutionSave) {
@@ -192,7 +223,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         setStorageError('')
         if (needsEvolutionSave) {
           try {
-            await saveUserProgressData(uid, data)
+            await waitForFirestore(saveUserProgressData(uid, data))
           } catch (error) {
             console.error('キャラクターの成長状態を保存できませんでした。', error)
             if (!cancelled) setStorageError('キャラクターの成長状態を保存できませんでした。')
@@ -201,7 +232,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       } catch (error) {
         console.error('記録を読み込めませんでした。', error)
         if (!cancelled) {
-          setStorageError('Firebaseから記録を読み込めません。Firestoreのデータベースとルールを確認してください。')
+          setStorageError(getDataLoadErrorMessage(error))
         }
       } finally {
         if (!cancelled) setDataLoading(false)
