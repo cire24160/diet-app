@@ -90,10 +90,13 @@ export function LoginPage() {
   return (
     <main className="login-page">
       <section className="login-card" aria-labelledby="login-title">
-        <div className="login-brand-mark" aria-hidden="true">歩</div>
+        <div className="login-brand" aria-label="やせっち">
+          <span className="login-brand-mark" aria-hidden="true">🌱</span>
+          <span className="login-brand-name">やせっち</span>
+        </div>
         <p className="login-eyebrow">WELLNESS JOURNAL</p>
         <h1 id="login-title">{title}</h1>
-        <p className="login-description">毎日の記録を続けて、目標までの歩みを残しましょう。</p>
+        <p className="login-description">毎日の歩みを、やせっちと一緒に。</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
           <label htmlFor="login-email">メールアドレス</label>
