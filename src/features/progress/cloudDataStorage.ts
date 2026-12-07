@@ -69,24 +69,26 @@ async function writeStepRecords(uid: string, records: readonly DailyStepRecord[]
 }
 
 /** Loads this user's Firestore records and migrates browser-only data once. */
-export async function loadUserData(uid: string): Promise<{
+export async function loadUserData(uid: string, allowUnclaimedLegacyImport = false): Promise<{
   progressData: ProgressData
   stepRecordSummary: StepRecordSummary
+  hasUnclaimedLegacyData: boolean
 }> {
   const ownerUid = window.localStorage.getItem(LEGACY_OWNER_KEY)
-  const mayImportLegacyData = ownerUid === null || ownerUid === uid
-  const hasLegacyProgress = mayImportLegacyData &&
-    window.localStorage.getItem('diet-app.progress.v1') !== null
-  const hasLegacySteps = mayImportLegacyData &&
-    window.localStorage.getItem('diet-app.step-records.v1') !== null
-  const hasLegacyTodaySteps = mayImportLegacyData &&
-    window.localStorage.getItem('diet_app_step_data') !== null
-  const shouldMigrate = hasLegacyProgress || hasLegacySteps || hasLegacyTodaySteps
+  const hasLegacyProgress = window.localStorage.getItem('diet-app.progress.v1') !== null
+  const hasLegacySteps = window.localStorage.getItem('diet-app.step-records.v1') !== null
+  const hasLegacyTodaySteps = window.localStorage.getItem('diet_app_step_data') !== null
+  const hasAnyLegacyData = hasLegacyProgress || hasLegacySteps || hasLegacyTodaySteps
+  const hasUnclaimedLegacyData = ownerUid === null && hasAnyLegacyData
+  const mayImportLegacyData = ownerUid === uid ||
+    (hasUnclaimedLegacyData && allowUnclaimedLegacyImport)
+  const mayReadLegacyTodaySteps = mayImportLegacyData && hasLegacyTodaySteps
+  const shouldMigrate = mayImportLegacyData && hasAnyLegacyData
 
   const [progressSnapshot, stepSnapshots, legacyTodaySteps] = await Promise.all([
     getDoc(progressDocument(uid)),
     getDocs(stepCollection(uid)),
-    mayImportLegacyData ? getTodaySteps() : Promise.resolve(null),
+    mayReadLegacyTodaySteps ? getTodaySteps() : Promise.resolve(null),
   ])
   const cloudProgress = progressSnapshot.exists()
     ? normalizeProgressData(progressSnapshot.data())
@@ -105,7 +107,9 @@ export async function loadUserData(uid: string): Promise<{
   const progressData = mergeProgressData(cloudProgress, localProgress)
   const stepRecordSummary = mergeStepRecords(cloudSummary.dailyRecords, localStepRecords)
 
-  if (!cloudProgress || shouldMigrate) await setDoc(progressDocument(uid), progressData)
+  if ((!cloudProgress && !hasUnclaimedLegacyData) || shouldMigrate) {
+    await setDoc(progressDocument(uid), progressData)
+  }
   if (shouldMigrate) {
     await writeStepRecords(uid, stepRecordSummary.dailyRecords)
     clearLegacyProgressData()
@@ -114,7 +118,11 @@ export async function loadUserData(uid: string): Promise<{
   }
   if (mayImportLegacyData) window.localStorage.setItem(LEGACY_OWNER_KEY, uid)
 
-  return { progressData, stepRecordSummary }
+  return {
+    progressData,
+    stepRecordSummary,
+    hasUnclaimedLegacyData: hasUnclaimedLegacyData && !allowUnclaimedLegacyImport,
+  }
 }
 
 export async function saveUserProgressData(uid: string, data: ProgressData): Promise<void> {

@@ -1,7 +1,8 @@
 .app-shell {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
+  background: #eef6f7;
 }
 
 .app-sidebar {
@@ -11,77 +12,76 @@
   box-sizing: border-box;
   height: 100vh;
   flex-direction: column;
-  padding: 28px 18px 22px;
-  border-right: 1px solid #243b57;
-  background: linear-gradient(180deg, #172940 0%, #1d3552 100%);
+  padding: 26px 16px 20px;
+  border-right: 1px solid #e0eae3;
+  background: #f8fbf5;
 }
 
 .app-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  color: #f3f7fc;
+  gap: 10px;
+  color: var(--yasecchi-ink);
   text-decoration: none;
 }
 
 .app-brand > span:last-child {
   display: grid;
-  gap: 2px;
+  gap: 3px;
 }
 
 .app-brand strong {
-  font-size: 15px;
-  font-weight: 750;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 .app-brand small {
-  color: #9eafc3;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
+  color: var(--yasecchi-muted);
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .brand-mark {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #f3d37d, #eab753);
-  color: #473512;
-  font-size: 20px;
-  font-weight: 800;
+  border: 1px solid #d6e8c9;
+  border-radius: 14px;
+  background: #e8f3dc;
+  font-size: 21px;
 }
 
 .app-navigation {
   display: grid;
-  gap: 7px;
-  margin-top: 40px;
+  gap: 5px;
+  margin-top: 34px;
 }
 
 .navigation-link {
   display: flex;
-  min-height: 46px;
+  min-height: 44px;
   align-items: center;
-  gap: 12px;
-  padding: 0 13px;
-  border-radius: 11px;
-  color: #c4d0df;
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: #58718a;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
 .navigation-link:hover {
-  background: #263f5e;
-  color: #fff;
+  background: #edf4e9;
+  color: #355e43;
 }
 
 .navigation-link[aria-current='page'] {
-  background: linear-gradient(110deg, #f3d37d, #eab753);
-  color: #25364e;
+  background: #e5f0dc;
+  color: #355e43;
+  font-weight: 750;
 }
 
 .navigation-icon {
@@ -89,13 +89,14 @@
   width: 22px;
   height: 22px;
   place-items: center;
-  font-size: 19px;
+  color: #6c9b67;
+  font-size: 18px;
   line-height: 1;
 }
 
 .sidebar-note {
   margin: auto 8px 0;
-  color: #9eafc3;
+  color: #72877b;
   font-size: 11px;
   line-height: 1.7;
 }
@@ -109,9 +110,26 @@
   display: none;
 }
 
+.app-account-email {
+  color: var(--yasecchi-muted);
+}
+
+.app-account .app-logout-button {
+  border-color: #d5e2d8;
+  color: #45634f;
+}
+
+.app-account .app-logout-button:hover {
+  background: #edf4e9;
+}
+
+.app-logout-error {
+  color: #a33d36;
+}
+
 .local-mode-label {
   margin-left: auto;
-  color: #74839a;
+  color: var(--yasecchi-muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -135,21 +153,24 @@
     min-height: 60px;
     align-items: center;
     padding: 0 18px;
-    border-bottom: 1px solid #e6ece7;
-    background: rgb(255 255 255 / 94%);
-    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e0eae3;
+    background: rgb(250 252 247 / 96%);
+    backdrop-filter: blur(10px);
   }
 
   .mobile-header .app-brand {
     gap: 9px;
-    color: #26352f;
   }
 
   .mobile-header .brand-mark {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: 11px;
     font-size: 18px;
+  }
+
+  .mobile-header .app-brand > strong {
+    font-size: 14px;
   }
 
   .mobile-navigation {
@@ -162,11 +183,11 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
     margin: 0;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-    border-top: 1px solid #e6ece7;
-    background: rgb(255 255 255 / 96%);
-    box-shadow: 0 -5px 20px rgb(38 53 47 / 5%);
-    backdrop-filter: blur(12px);
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e0eae3;
+    background: rgb(250 252 247 / 97%);
+    box-shadow: 0 -4px 14px rgb(41 73 87 / 5%);
+    backdrop-filter: blur(10px);
   }
 
   .mobile-navigation .navigation-link {
@@ -175,7 +196,7 @@
     justify-content: center;
     gap: 3px;
     padding: 4px 2px;
-    border-radius: 9px;
+    border-radius: 10px;
     font-size: 10px;
   }
 

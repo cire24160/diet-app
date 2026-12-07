@@ -8,6 +8,7 @@ import { getLocalDateKey, isValidDateKey } from './stepRecords.ts'
 import type { AppPage, ProgressData, StepRecordSummary } from './types.ts'
 import type { StepData } from '../../types/health.ts'
 import { summarizeWeek } from './weeklySummary.ts'
+import { calculateRecordStreakDays } from './streak.ts'
 import './StepHistory.css'
 import { summarizeTrend } from './trendSummary.ts'
 import type { TrendPeriod, TrendPoint } from './trendSummary.ts'
@@ -21,7 +22,7 @@ const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; descriptio
     description: '',
   },
   records: {
-    eyebrow: 'YOUR RECORDS',
+    eyebrow: 'これまでの記録',
     title: '記録',
     description: '歩数と体重の変化を振り返りましょう。',
   },
@@ -31,7 +32,7 @@ const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; descriptio
     description: '',
   },
   settings: {
-    eyebrow: 'SETTINGS',
+    eyebrow: '目標の設定',
     title: '目標設定',
     description: '自分のペースに合わせて目標を設定しましょう。',
   },
@@ -124,6 +125,7 @@ function getWeightChartGeometry(points: readonly TrendPoint[]) {
 
 export function StepHistory({ page, userId }: { page: AppPage; userId: string | null }) {
   const characterFrameRef = useRef<HTMLIFrameElement | null>(null)
+  const progressSaveInFlight = useRef(false)
   const characterFrameReady = useRef(false)
   const pendingCharacterReaction = useRef<CharacterReaction | null>(null)
   const characterEvolutionAvailable = useRef(false)
@@ -193,6 +195,8 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const [showAllWeightRecords, setShowAllWeightRecords] = useState(false)
   const [storageError, setStorageError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
+  const [hasUnclaimedLegacyData, setHasUnclaimedLegacyData] = useState(false)
+  const [isImportingLegacyData, setIsImportingLegacyData] = useState(false)
   const [dataLoading, setDataLoading] = useState(() => Boolean(userId))
 
   useEffect(() => {
@@ -218,6 +222,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         if (cancelled) return
         setProgressData(data)
         setStepRecordSummary(loaded.stepRecordSummary)
+        setHasUnclaimedLegacyData(loaded.hasUnclaimedLegacyData)
         setStepGoalInput(String(data.dailyStepGoal))
         setWeightGoalInput(data.targetWeightKg === null ? '' : String(data.targetWeightKg))
         setStorageError('')
@@ -310,6 +315,15 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const todaySteps =
     recordSummary.dailyRecords.find((record) => record.date === todayDate)?.steps ?? 0
   const hasStepRecordToday = recordSummary.dailyRecords.some((record) => record.date === todayDate)
+  const recordStreakDays = calculateRecordStreakDays(stepRecords, todayDate)
+  const weeklyRecordedDays = recordSummary.dailyRecords.filter(
+    ({ date }) => date >= weeklySummary.weekStart && date <= todayDate,
+  ).length
+  const recordStreakCaption = hasStepRecordToday
+    ? '今日も記録できています'
+    : recordStreakDays > 0
+      ? `今日の記録で${recordStreakDays + 1}日目`
+      : '今日から始められます'
   const stepProgress = Math.min((todaySteps / goal) * 100, 100)
   const nextGrowthRequirement = [...evolution.requirements].sort((left, right) => {
     const leftProgress = left.current / left.required
@@ -332,9 +346,9 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     : todaySteps >= goal
       ? '目標達成！今日はたくさん歩けたね。'
       : todaySteps > 0
-        ? `いい調子！あと${(goal - todaySteps).toLocaleString('ja-JP')}歩で今日の目標だよ。`
+        ? `今日も記録ありがとう。目標まであと${(goal - todaySteps).toLocaleString('ja-JP')}歩。自分のペースでいこう！`
         : hasStepRecordToday
-          ? '記録できたね。今日も自分のペースでいこう！'
+          ? '今日は記録できたね。休む日も大切。自分のペースでいこう！'
           : '今日の歩数を記録して、一緒に冒険を始めよう！'
   const homeMissions = [
     {
@@ -410,24 +424,34 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     }
   }, [goal, sendCharacterReaction, userId])
 
-  const persistProgressData = useCallback((nextData: ProgressData, message: string): boolean => {
+  const persistProgressData = useCallback(async (nextData: ProgressData, message: string): Promise<boolean> => {
     if (!userId) {
       setStorageError('プレビュー画面ではFirebase保存を利用できません。')
       setStatusMessage('')
       return false
     }
-    setProgressData(nextData)
+    if (progressSaveInFlight.current) {
+      setStorageError('前の保存が完了してから、もう一度お試しください。')
+      setStatusMessage('')
+      return false
+    }
+    progressSaveInFlight.current = true
     setStorageError('')
     setStatusMessage('Firebaseに保存中…')
-    void saveUserProgressData(userId, nextData).then(() => {
+    try {
+      await saveUserProgressData(userId, nextData)
+      setProgressData(nextData)
       setStorageError('')
       setStatusMessage(message)
-    }).catch((error: unknown) => {
+      return true
+    } catch (error: unknown) {
       console.error('データをFirebaseに保存できませんでした。', error)
       setStorageError('Firebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
       setStatusMessage('')
-    })
-    return true
+      return false
+    } finally {
+      progressSaveInFlight.current = false
+    }
   }, [userId])
 
   useEffect(() => {
@@ -452,7 +476,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         return false
       }
 
-      return persistProgressData(
+      void persistProgressData(
         {
           ...progressData,
           evolutionStage: nextEvolutionStage,
@@ -460,6 +484,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         },
         'キャラクターが進化しました。',
       )
+      return true
     }
 
     function handleCharacterMessage(event: MessageEvent) {
@@ -485,7 +510,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     return () => window.removeEventListener('message', handleCharacterMessage)
   }, [canEvolve, eligibleEvolutionRoute, nextEvolutionStage, persistProgressData, progressData])
 
-  function handleSaveGoals(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveGoals(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const dailyStepGoal = Number(stepGoalInput)
     const targetWeightKg = weightGoalInput.trim() === '' ? null : Number(weightGoalInput)
@@ -502,13 +527,13 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       return
     }
 
-    persistProgressData(
+    await persistProgressData(
       { ...progressData, dailyStepGoal, targetWeightKg },
       '目標を保存しました。',
     )
   }
 
-  function handleAddWeightRecord(event: FormEvent<HTMLFormElement>) {
+  async function handleAddWeightRecord(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const weightKg = Number(recordWeight)
 
@@ -526,12 +551,10 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       { date: recordDate, weightKg },
     ].sort((left, right) => left.date.localeCompare(right.date))
 
-    if (
-      persistProgressData(
-        { ...progressData, weightRecords },
-        replacesExistingRecord ? '同じ日付の体重記録を更新しました。' : '体重を記録しました。',
-      )
-    ) {
+    if (await persistProgressData(
+      { ...progressData, weightRecords },
+      replacesExistingRecord ? '同じ日付の体重記録を更新しました。' : '体重を記録しました。',
+    )) {
       setRecordWeight('')
     }
   }
@@ -572,9 +595,42 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     }
   }
 
-  function handleDeleteWeightRecord(date: string) {
+  async function handleDeleteWeightRecord(date: string) {
     const weightRecords = progressData.weightRecords.filter((record) => record.date !== date)
-    persistProgressData({ ...progressData, weightRecords }, '体重記録を削除しました。')
+    await persistProgressData({ ...progressData, weightRecords }, '体重記録を削除しました。')
+  }
+
+  async function handleImportLegacyData() {
+    if (!userId || isImportingLegacyData) return
+    setIsImportingLegacyData(true)
+    setStorageError('')
+    setStatusMessage('このブラウザーの記録をFirebaseへ移行中…')
+    try {
+      const loaded = await waitForFirestore(loadUserData(userId, true))
+      let data = loaded.progressData
+      if (data.evolutionStage === null) {
+        const previousEvolution = determineEvolution(loaded.stepRecordSummary.dailyRecords, data.dailyStepGoal)
+        data = {
+          ...data,
+          evolutionStage: previousEvolution.stage,
+          evolutionRoute: previousEvolution.stage > 1 ? previousEvolution.route : null,
+        }
+        await waitForFirestore(saveUserProgressData(userId, data))
+      }
+      setProgressData(data)
+      setStepRecordSummary(loaded.stepRecordSummary)
+      setStepGoalInput(String(data.dailyStepGoal))
+      setWeightGoalInput(data.targetWeightKg === null ? '' : String(data.targetWeightKg))
+      setHasUnclaimedLegacyData(false)
+      setStorageError('')
+      setStatusMessage('記録をFirebaseへ移行しました。')
+    } catch (error) {
+      console.error('以前の記録を移行できませんでした。', error)
+      setStorageError('記録を移行できませんでした。通信状態を確認して、もう一度お試しください。')
+      setStatusMessage('')
+    } finally {
+      setIsImportingLegacyData(false)
+    }
   }
 
   if (dataLoading) {
@@ -642,6 +698,17 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         </form>
       )}
 
+      {hasUnclaimedLegacyData && (
+        <section className="legacy-import-notice" aria-labelledby="legacy-import-title">
+          <div>
+            <h2 id="legacy-import-title">このブラウザーに以前の記録があります</h2>
+            <p>以前のアカウントの記録か確認できないため、自動では取り込みません。自分の記録であることを確認してから移行してください。</p>
+          </div>
+          <button type="button" onClick={() => void handleImportLegacyData()} disabled={isImportingLegacyData}>
+            {isImportingLegacyData ? '移行中…' : '自分の記録として移行する'}
+          </button>
+        </section>
+      )}
       {storageError && <p className="feedback-message error-message" role="alert">{storageError}</p>}
       {statusMessage && <p className="feedback-message" role="status">{statusMessage}</p>}
       {page === 'records' && (
@@ -807,6 +874,13 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
               <p className="home-character-message" role="status">
                 <span>やせっち</span>
                 {characterMessage}
+                <small className="home-record-streak">
+                  {hasStepRecordToday
+                    ? `記録 ${recordStreakDays}日目`
+                    : recordStreakDays > 0
+                      ? `ここまで${recordStreakDays}日続いたよ。今日は自分のペースで。`
+                      : '記録はいつでも今日から始められるよ'}
+                </small>
               </p>
               <a className="home-character-button" href="#/character">
                 キャラクター画面 <span aria-hidden="true">→</span>
@@ -836,7 +910,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
             >
               <div className="panel-heading">
                 <div>
-                  <p className="eyebrow">TODAY'S STEPS</p>
+                  <p className="eyebrow">今日の歩数</p>
                   <h2 id="today-steps-title">歩数を記録</h2>
                 </div>
               </div>
@@ -846,9 +920,39 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
             <section className="panel home-missions-panel" aria-labelledby="home-missions-title">
               <div className="panel-heading">
                 <div>
-                  <p className="eyebrow">TODAY'S MISSIONS</p>
+                  <p className="eyebrow">今日の目標</p>
                   <h2 id="home-missions-title">今日のミッション</h2>
                 </div>
+              <div className="home-weekly-pace">
+                <div className="home-weekly-pace-heading">
+                  <span>今週</span>
+                  <strong>{weeklyRecordedDays}日</strong>
+                </div>
+                <ol className="home-weekly-checkins" aria-label={`今週の記録 ${weeklyRecordedDays}日`}>
+                  {weeklySummary.days.map(({ date, weekday }) => {
+                    const hasRecord = date <= todayDate &&
+                      recordSummary.dailyRecords.some((record) => record.date === date)
+                    const isToday = date === todayDate
+
+                    return (
+                      <li
+                        className={[
+                          'home-weekly-day',
+                          hasRecord ? 'is-recorded' : '',
+                          isToday ? 'is-today' : '',
+                        ].filter(Boolean).join(' ')}
+                        aria-label={`${weekday}曜日${hasRecord ? '記録あり' : '記録なし'}${isToday ? '、今日' : ''}`}
+                        key={date}
+                      >
+                        <span>{weekday}</span>
+                        <span className="home-weekly-marker" aria-hidden="true">
+                          {hasRecord ? '✓' : '·'}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </div>
               </div>
               {evolution.canEvolve && (
                 <a className="home-evolution-notice" href="#/character">
@@ -917,20 +1021,20 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                 <span className="card-caption">これまでに歩いた歩数</span>
               </article>
               <article className="summary-card">
-                <span className="card-label">連続達成</span>
+                <span className="card-label">記録を続けた日</span>
                 <strong>
-                  {evolution.eligibility.streakDays}
+                  {recordStreakDays}
                   <small> 日</small>
                 </strong>
-                <span className="card-caption">今日まで続いている日数</span>
+                <span className="card-caption">{recordStreakCaption}</span>
               </article>
               <article className="summary-card">
-                <span className="card-label">今週の目標達成</span>
+                <span className="card-label">今週の記録</span>
                 <strong>
-                  {weeklySummary.achievedDays}
-                  <small> / 7 日</small>
+                  {weeklyRecordedDays}
+                  <small> 日</small>
                 </strong>
-                <span className="card-caption">月曜日から日曜日</span>
+                <span className="card-caption">歩数目標達成 {weeklySummary.achievedDays} 日</span>
               </article>
               <article className={evolution.canEvolve ? 'summary-card growth-summary-card is-ready' : 'summary-card growth-summary-card'}>
                 <span className="card-label">次の成長</span>

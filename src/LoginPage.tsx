@@ -94,9 +94,15 @@ export function LoginPage() {
           <span className="login-brand-mark" aria-hidden="true">🌱</span>
           <span className="login-brand-name">やせっち</span>
         </div>
-        <p className="login-eyebrow">WELLNESS JOURNAL</p>
+        <p className="login-eyebrow">歩数と体重の記録</p>
         <h1 id="login-title">{title}</h1>
         <p className="login-description">毎日の歩みを、やせっちと一緒に。</p>
+
+        {!auth && (
+          <p className="login-message" role="status">
+            Firebaseの設定がありません。管理者に.env.localの設定を依頼してください。
+          </p>
+        )}
 
         <form className="login-form" onSubmit={handleSubmit}>
           <label htmlFor="login-email">メールアドレス</label>
@@ -128,7 +134,7 @@ export function LoginPage() {
 
           {message && <p className="login-message" role="status">{message}</p>}
 
-          <button className="login-submit" type="submit" disabled={busy}>
+          <button className="login-submit" type="submit" disabled={busy || !auth}>
             {busy ? '処理中…' : title}
           </button>
         </form>

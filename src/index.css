@@ -1,11 +1,20 @@
 :root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: #23354d;
-  background: #f3f6fb;
+  font-family: 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  color: #284564;
+  background: #eef6f7;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  --yasecchi-ink: #284564;
+  --yasecchi-muted: #71849a;
+  --yasecchi-leaf: #609a59;
+  --yasecchi-leaf-dark: #477d4c;
+  --yasecchi-leaf-pale: #edf5e5;
+  --yasecchi-sky: #e8f5fa;
+  --yasecchi-border: #dfe9e6;
+  --yasecchi-paper: #fffefa;
 }
 
 #root {
@@ -13,7 +22,24 @@
 }
 
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  margin: 0;
+  background: #eef6f7;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #76b76d;
+  outline-offset: 3px;
 }

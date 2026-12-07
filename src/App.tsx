@@ -86,10 +86,10 @@ function App() {
     <div className="app-shell">
       <aside className="app-sidebar">
         <a className="app-brand" href="#/home">
-          <span className="brand-mark" aria-hidden="true">歩</span>
+          <span className="brand-mark" aria-hidden="true">🌱</span>
           <span>
-            <strong>歩みの記録</strong>
-            <small>WELLNESS JOURNAL</small>
+            <strong>やせっち</strong>
+            <small>歩数と体重の記録</small>
           </span>
         </a>
         <Navigation currentPage={currentPage} />
@@ -106,7 +106,7 @@ function App() {
       <div className="app-main">
         <header className="mobile-header">
           <a className="app-brand" href="#/home">
-            <span className="brand-mark" aria-hidden="true">歩</span>
+            <span className="brand-mark" aria-hidden="true">🌱</span>
             <strong>{currentLabel}</strong>
           </a>
           <span className="mobile-account-email" title={userEmail}>{userEmail}</span>

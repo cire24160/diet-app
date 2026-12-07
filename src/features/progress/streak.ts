@@ -29,3 +29,26 @@ export function calculateStreakDays(
 
   return streakDays
 }
+
+/** Counts consecutive days with a saved step record, independently of the step goal. */
+export function calculateRecordStreakDays(
+  records: readonly DailyStepRecord[],
+  today = getLocalDateKey(),
+): number {
+  if (!isValidDateKey(today)) {
+    throw new RangeError(`今日の日付の形式が正しくありません: ${today}`)
+  }
+
+  const recordedDates = new Set(
+    aggregateStepRecords(records).dailyRecords.map(({ date }) => date),
+  )
+  let date = recordedDates.has(today) ? today : addDays(today, -1)
+  let streakDays = 0
+
+  while (recordedDates.has(date)) {
+    streakDays += 1
+    date = addDays(date, -1)
+  }
+
+  return streakDays
+}
