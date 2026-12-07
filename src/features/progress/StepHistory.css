@@ -1760,3 +1760,46 @@
     font-size: 9px;
   }
 }
+/* ホーム画面のスクロール修正 */
+
+.progress-page.home-page {
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0;
+  overflow: visible !important;
+  padding-bottom: 24px;
+}
+
+.home-page > * {
+  flex-shrink: 0;
+}
+
+.home-page .home-dashboard {
+  height: auto !important;
+  max-height: none !important;
+  grid-template-rows: auto !important;
+  overflow: visible !important;
+}
+
+.home-page .home-character-card {
+  height: auto;
+  min-height: 240px;
+}
+
+.home-page .home-side-panel {
+  height: auto;
+  grid-template-rows: auto !important;
+  overflow: visible !important;
+}
+
+.home-page .home-details[open] {
+  position: static !important;
+}
+
+.home-page .panel {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}

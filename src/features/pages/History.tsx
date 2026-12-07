@@ -1,4 +1,3 @@
-import type { StepRecord } from '../types'
 import {
   BarChart,
   Bar,
@@ -10,6 +9,11 @@ import {
   ReferenceLine,
 } from 'recharts'
 
+type StepRecord = {
+  date: string
+  steps: number
+}
+
 type HistoryProps = {
   stepHistory: StepRecord[]
   goalSteps: number
@@ -17,27 +21,36 @@ type HistoryProps = {
 
 function formatDate(date: Date) {
   const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(
+    date.getMonth() + 1
+  ).padStart(2, '0')
+  const day = String(
+    date.getDate()
+  ).padStart(2, '0')
 
   return `${year}-${month}-${day}`
 }
 
-function History({ stepHistory, goalSteps }: HistoryProps) {
+function History({
+  stepHistory,
+  goalSteps,
+}: HistoryProps) {
   const sortedHistory = [...stepHistory].sort(
     (a, b) => b.date.localeCompare(a.date)
   )
 
   const today = new Date()
 
-  const dates = Array.from({ length: 7 }, (_, i) =>
-    formatDate(
-      new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate() - 6 + i
+  const dates = Array.from(
+    { length: 7 },
+    (_, i) =>
+      formatDate(
+        new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate() - 6 + i
+        )
       )
-    )
   )
 
   const recentHistory = sortedHistory.filter(
@@ -47,8 +60,9 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
   const chartData = dates.map((date) => ({
     date: date.slice(5).replace('-', '/'),
     steps:
-      recentHistory.find((record) => record.date === date)
-        ?.steps ?? null,
+      recentHistory.find(
+        (record) => record.date === date
+      )?.steps ?? null,
   }))
 
   const totalSteps = recentHistory.reduce(
@@ -58,7 +72,9 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
 
   const averageSteps =
     recentHistory.length > 0
-      ? Math.round(totalSteps / recentHistory.length)
+      ? Math.round(
+          totalSteps / recentHistory.length
+        )
       : 0
 
   const achievedDays = recentHistory.filter(
@@ -87,21 +103,17 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
       >
         <div style={summaryStyle}>
           <p>🚶 平均歩数</p>
-
           <h2 style={{ color: '#f59b45' }}>
             {averageSteps.toLocaleString()}歩
           </h2>
-
           <small>直近7日間の記録がある日</small>
         </div>
 
         <div style={summaryStyle}>
           <p>🏆 目標達成日数</p>
-
           <h2 style={{ color: '#f59b45' }}>
             {achievedDays}日
           </h2>
-
           <small>直近7日間</small>
         </div>
       </div>
@@ -117,8 +129,16 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
         <p>直近7日間の運動記録がありません。</p>
       )}
 
-      <div style={{ width: '100%', height: '300px' }}>
-        <ResponsiveContainer width="100%" height="100%">
+      <div
+        style={{
+          width: '100%',
+          height: '300px',
+        }}
+      >
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+        >
           <BarChart data={chartData}>
             <CartesianGrid
               strokeDasharray="3 3"
@@ -159,7 +179,8 @@ function History({ stepHistory, goalSteps }: HistoryProps) {
         <p>まだ運動記録がありません。</p>
       ) : (
         sortedHistory.map((record) => {
-          const isAchieved = record.steps >= goalSteps
+          const isAchieved =
+            record.steps >= goalSteps
 
           return (
             <div
