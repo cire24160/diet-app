@@ -720,6 +720,11 @@
   font-size: 11px;
 }
 
+.evolution-requirement.is-bonus {
+  border-style: dashed;
+  background: #fffbea;
+}
+
 .evolution-requirement-reward {
   margin: 0;
   color: var(--progress-ink);

@@ -15,7 +15,7 @@ export function createDefaultProgressData(): ProgressData {
 }
 
 function isEvolutionRoute(value: unknown): value is EvolutionRoute {
-  return value === 'distance' || value === 'consistency'
+  return value === 'distance' || value === 'consistency' || value === 'weight'
 }
 
 function isWeightRecord(value: unknown): value is WeightRecord {

@@ -30,3 +30,31 @@ export function calculateStreakDays(
 
   return streakDays
 }
+
+/** これまでの記録の中で、目標歩数を一番長く連続で達成した日数 */
+export function calculateLongestStreakDays(
+  records: readonly DailyStepRecord[],
+  goal = DEFAULT_DAILY_STEP_GOAL,
+): number {
+  if (!Number.isSafeInteger(goal) || goal <= 0) {
+    throw new RangeError('目標歩数は1以上の整数にしてください。')
+  }
+
+  let longest = 0
+  let current = 0
+  let previousDate: string | null = null
+
+  for (const { date, steps } of aggregateStepRecords(records).dailyRecords) {
+    if (steps < goal) {
+      current = 0
+    } else {
+      current = previousDate !== null && addDays(previousDate, 1) === date && current > 0
+        ? current + 1
+        : 1
+      longest = Math.max(longest, current)
+    }
+    previousDate = date
+  }
+
+  return longest
+}

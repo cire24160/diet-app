@@ -5,7 +5,7 @@ import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus } from '
 import { createDefaultProgressData } from './progressStorage.ts'
 import { loadUserData, saveUserProgressData, upsertUserStepRecord } from './cloudDataStorage.ts'
 import { getLocalDateKey, isValidDateKey } from './stepRecords.ts'
-import type { AppPage, ProgressData, StepRecordSummary } from './types.ts'
+import type { AppPage, EvolutionCriterion, ProgressData, StepRecordSummary } from './types.ts'
 import type { StepData } from '../../types/health.ts'
 import { summarizeWeek } from './weeklySummary.ts'
 import './StepHistory.css'
@@ -74,6 +74,12 @@ function formatDate(date: string): string {
     month: 'numeric',
     day: 'numeric',
   })
+}
+
+function getRequirementUnit(criterion: EvolutionCriterion): string {
+  if (criterion === 'totalSteps') return '歩'
+  if (criterion === 'weightProgress' || criterion === 'weightGoal') return '%'
+  return '日'
 }
 
 const TREND_PERIOD_OPTIONS: { value: TrendPeriod; label: string; rangeLabel: string }[] = [
@@ -207,11 +213,16 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         let data = loaded.progressData
         const needsEvolutionSave = data.evolutionStage === null
         if (needsEvolutionSave) {
-          const previousEvolution = determineEvolution(loaded.stepRecordSummary.dailyRecords, data.dailyStepGoal)
+          const previousEvolution = determineEvolution(
+            loaded.stepRecordSummary.dailyRecords,
+            data.dailyStepGoal,
+            undefined,
+            data,
+          )
           data = {
             ...data,
             evolutionStage: previousEvolution.stage,
-            evolutionRoute: previousEvolution.stage > 1 ? previousEvolution.route : null,
+            evolutionRoute: previousEvolution.route,
           }
         }
 
@@ -245,16 +256,32 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const goal = progressData.dailyStepGoal
   const recordSummary = stepRecordSummary
   const currentStage = progressData.evolutionStage ?? 1
-  const evolution = getEvolutionStatus(stepRecords, currentStage, goal)
+  const evolution = getEvolutionStatus({
+    records: stepRecords,
+    currentStage,
+    currentRoute: progressData.evolutionRoute,
+    goal,
+    weight: progressData,
+  })
   const canEvolve = evolution.canEvolve
-  const eligibleEvolutionRoute = evolution.eligibleRoute
+  const nextEvolutionRoute = evolution.nextRoute
   const nextEvolutionStage = evolution.nextStage
-  const currentStageLabel = getEvolutionStageLabel(currentStage, progressData.evolutionRoute)
-  const eligibleCriterionLabel = eligibleEvolutionRoute === 'distance' ? '累計歩数' : '連続達成'
-  const nextEvolutionLabel = canEvolve && nextEvolutionStage !== null
-    ? getEvolutionStageLabel(nextEvolutionStage, eligibleEvolutionRoute)
-    : null
-  const streakExplanation =`1日${goal.toLocaleString('ja-JP')}歩以上を毎日続けた日数です。今日の目標を達成すると今日の分が加わります。届かなかった日が1日でもあると、翌日に0日に戻ります。`
+  const currentStageLabel = getEvolutionStageLabel(
+    currentStage,
+    progressData.evolutionRoute,
+    evolution.eligibility.masterAchieved,
+  )
+  const eligibleCriterionLabel = evolution.achievedCriterionLabel
+  const nextEvolutionLabel = evolution.nextStageLabel
+  const weightGoal = evolution.eligibility.weightGoal
+  const weightGoalNote = weightGoal.status === 'no-target'
+    ? '目標設定で目標体重を入れると、この条件が使えます。'
+    : weightGoal.status === 'no-record'
+      ? '体重を記録すると、この条件が使えます。最初の記録がスタートの体重になります。'
+      : weightGoal.status === 'target-not-below-start'
+        ? `目標体重を最初の記録（${weightGoal.startWeightKg?.toLocaleString('ja-JP')}kg）より低くすると、この条件が使えます。`
+        : `スタート ${weightGoal.startWeightKg?.toLocaleString('ja-JP')}kg → いちばん軽い記録 ${weightGoal.bestWeightKg?.toLocaleString('ja-JP')}kg → 目標 ${weightGoal.targetWeightKg?.toLocaleString('ja-JP')}kg`
+  const streakExplanation = `1日${goal.toLocaleString('ja-JP')}歩以上を毎日続けた日数です。今日の目標を達成すると今日の分が加わります。届かなかった日が1日でもあると、翌日に0日に戻ります。`
   const weeklySummary = summarizeWeek(stepRecords, goal)
   const todayDate = getLocalDateKey()
   const trendPoints = summarizeTrend(
@@ -316,7 +343,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     recordSummary.dailyRecords.find((record) => record.date === todayDate)?.steps ?? 0
   const hasStepRecordToday = recordSummary.dailyRecords.some((record) => record.date === todayDate)
   const stepProgress = Math.min((todaySteps / goal) * 100, 100)
-  const nextGrowthRequirement = [...evolution.requirements].sort((left, right) => {
+  const nextGrowthRequirement = evolution.requirements.filter((requirement) => !requirement.bonus).sort((left, right) => {
     const leftProgress = left.current / left.required
     const rightProgress = right.current / right.required
     return rightProgress - leftProgress
@@ -326,11 +353,10 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     : nextGrowthRequirement
       ? Math.min((nextGrowthRequirement.current / nextGrowthRequirement.required) * 100, 100)
       : 0
-  const growthUnit = nextGrowthRequirement?.criterion === 'totalSteps' ? '歩' : '日'
   const nextGrowthDescription = evolution.canEvolve
     ? `${eligibleCriterionLabel}の条件を達成！「${nextEvolutionLabel}」に進化できます`
     : nextGrowthRequirement
-      ? `${nextGrowthRequirement.routeLabel}・あと${nextGrowthRequirement.remaining.toLocaleString('ja-JP')}${growthUnit}`
+      ? `${nextGrowthRequirement.criterionLabel}・あと${nextGrowthRequirement.remaining.toLocaleString('ja-JP')}${getRequirementUnit(nextGrowthRequirement.criterion)}`
       : 'すべての進化を達成しました。'
   const characterMessage = evolution.canEvolve
     ? `進化の準備ができたよ！第${evolution.nextStage}段階に進もう。`
@@ -461,7 +487,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         {
           ...progressData,
           evolutionStage: nextEvolutionStage,
-          evolutionRoute: eligibleEvolutionRoute,
+          evolutionRoute: nextEvolutionRoute,
         },
         `${eligibleCriterionLabel}の条件を達成して「${nextEvolutionLabel}」に進化しました！`,
       )
@@ -491,8 +517,8 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   }, [
     canEvolve,
     eligibleCriterionLabel,
-    eligibleEvolutionRoute,
     nextEvolutionLabel,
+    nextEvolutionRoute,
     nextEvolutionStage,
     persistProgressData,
     progressData,
@@ -979,39 +1005,64 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                 ? `進化可能！${eligibleCriterionLabel}の条件を達成したので「${nextEvolutionLabel}」に進化できます。`
                 : evolution.nextStage === null
                   ? 'すべての進化を達成しました。'
-                  : `第${evolution.nextStage}段階への条件（どちらか1つを達成で進化。達成した条件によって称号が変わります）`}
+                  : evolution.nextStage === 2
+                    ? '第2段階への条件（どれか1つを達成で進化。達成した条件によって称号が変わります）'
+                    : '最終形態への条件（目標体重以下の記録が1回でもあれば進化）'}
             </p>
             {evolution.requirements.length > 0 && (
               <ul className="evolution-requirements">
                 {evolution.requirements.map((requirement) => {
-                  const unit = requirement.criterion === 'totalSteps' ? '歩' : '日'
-                  const label = requirement.criterion === 'totalSteps' ? '累計歩数' : '連続達成'
+                  const unit = getRequirementUnit(requirement.criterion)
+                  const isWeightCriterion =
+                    requirement.criterion === 'weightProgress' || requirement.criterion === 'weightGoal'
                   const progress = requirement.required === 0
                     ? 100
                     : Math.min((requirement.current / requirement.required) * 100, 100)
+                  const remainingKg = weightGoal.bestWeightKg !== null && weightGoal.targetWeightKg !== null
+                    ? Math.max(0, weightGoal.bestWeightKg - weightGoal.targetWeightKg)
+                    : null
+                  const remainingText = requirement.remaining === 0
+                    ? '達成済み'
+                    : requirement.criterion === 'weightGoal' && weightGoal.status === 'ready' && remainingKg !== null
+                      ? `目標まであと ${Number(remainingKg.toFixed(1)).toLocaleString('ja-JP')} kg`
+                      : `あと ${requirement.remaining.toLocaleString('ja-JP')} ${unit}`
 
                   return (
-                    <li className="evolution-requirement" key={requirement.route}>
+                    <li
+                      className={requirement.bonus ? 'evolution-requirement is-bonus' : 'evolution-requirement'}
+                      key={requirement.key}
+                    >
                       <div className="evolution-requirement-heading">
-                        <span>{label}</span>
+                        <span>{requirement.criterionLabel}</span>
                         <strong>
                           {requirement.current.toLocaleString('ja-JP')} / {requirement.required.toLocaleString('ja-JP')} {unit}
                         </strong>
                       </div>
                       <p className="evolution-requirement-reward">
-                        達成すると「{requirement.stageLabel}」に進化
+                        {requirement.bonus
+                          ? `ボーナス：累計歩数と最長連続達成の両方を達成していると「${requirement.stageLabel}」に`
+                          : `達成すると「${requirement.stageLabel}」に進化`}
                       </p>
                       {requirement.criterion === 'streakDays' && (
                         <p className="evolution-requirement-note">{streakExplanation}</p>
                       )}
+                      {requirement.criterion === 'longestStreakDays' && (
+                        <p className="evolution-requirement-note">
+                          1日{goal.toLocaleString('ja-JP')}歩以上を、これまでで一番長く続けた日数です。途切れても記録は残ります。
+                        </p>
+                      )}
+                      {isWeightCriterion && (
+                        <p className="evolution-requirement-note">
+                          {requirement.criterion === 'weightProgress'
+                            ? '最初に記録した体重から目標体重までの差のうち、どれだけ減らせたかの割合です。半分まで来たら進化できます。'
+                            : '目標体重以下の記録が1回でもあれば達成です。'}
+                          {' '}{weightGoalNote}
+                        </p>
+                      )}
                       <div className="evolution-progress-track" aria-hidden="true">
                         <span style={{ width: `${progress}%` }} />
                       </div>
-                      <small>
-                        {requirement.remaining === 0
-                          ? '達成済み'
-                          : `あと ${requirement.remaining.toLocaleString('ja-JP')} ${unit}`}
-                      </small>
+                      <small>{remainingText}</small>
                     </li>
                   )
                 })}

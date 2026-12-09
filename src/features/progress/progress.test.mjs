@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { determineEvolution, getEvolutionStatus } from './evolution.ts'
-import { calculateStreakDays } from './streak.ts'
+import { calculateLongestStreakDays, calculateStreakDays } from './streak.ts'
 import { aggregateStepRecords } from './stepRecords.ts'
 import { summarizeWeek } from './weeklySummary.ts'
 import { loadProgressData, saveProgressData } from './progressStorage.ts'
@@ -255,54 +255,141 @@ test('recalculates evolution from corrected records and selects the best qualifi
   assert.equal(distanceStageTwo.route, 'distance')
   assert.equal(distanceStageTwo.stage, 2)
 
-  const belowDistanceStageThree = determineEvolution(
-    [{ date: '2026-10-28', steps: 199_999 }],
-    8_000,
-    '2026-10-28',
-  )
-  assert.equal(belowDistanceStageThree.stage, 2)
-
-  const distanceStageThree = determineEvolution(
+  // 歩数だけでは最終形態にならない
+  const manySteps = determineEvolution(
     [{ date: '2026-10-28', steps: 200_000 }],
     8_000,
     '2026-10-28',
   )
-  assert.equal(distanceStageThree.stage, 3)
+  assert.equal(manySteps.stage, 2)
+})
+
+test('uses weight progress for stage two and reaching the target weight once for the final stage', () => {
+  const today = '2026-10-28'
+  const weight = (weightRecords, targetWeightKg = 60) => ({ weightRecords, targetWeightKg })
+
+  // 70kg → 目標60kg：65kgで半分
+  const halfway = determineEvolution([], 8_000, today, weight([
+    { date: '2026-10-01', weightKg: 70 },
+    { date: '2026-10-20', weightKg: 65 },
+  ]))
+  assert.equal(halfway.weightGoal.progressPercent, 50)
+  assert.equal(halfway.route, 'weight')
+  assert.equal(halfway.stage, 2)
+
+  const notHalfway = determineEvolution([], 8_000, today, weight([
+    { date: '2026-10-01', weightKg: 70 },
+    { date: '2026-10-20', weightKg: 65.1 },
+  ]))
+  assert.equal(notHalfway.stage, 1)
+
+  // 1回でも目標以下なら、その後に戻っても最終形態
+  const reachedOnce = determineEvolution([], 8_000, today, weight([
+    { date: '2026-10-01', weightKg: 70 },
+    { date: '2026-10-20', weightKg: 59.9 },
+    { date: '2026-10-27', weightKg: 61 },
+  ]))
+  assert.equal(reachedOnce.weightGoal.reached, true)
+  assert.equal(reachedOnce.stage, 3)
+
+  // 目標が最初の体重以上だと体重の条件は使えない
+  const targetTooHigh = determineEvolution([], 8_000, today, weight([
+    { date: '2026-10-01', weightKg: 58 },
+  ]))
+  assert.equal(targetTooHigh.weightGoal.status, 'target-not-below-start')
+  assert.equal(targetTooHigh.stage, 1)
+
+  assert.equal(determineEvolution([], 8_000, today, weight([], null)).weightGoal.status, 'no-target')
 })
 
 test('reports next-stage requirements and only unlocks the next manual evolution', () => {
-  const belowStageTwo = getEvolutionStatus(
-    [{ date: '2026-10-28', steps: 49_999 }],
-    1,
-    8_000,
-    '2026-10-28',
-  )
+  const today = '2026-10-28'
+  const belowStageTwo = getEvolutionStatus({
+    records: [{ date: today, steps: 49_999 }],
+    currentStage: 1,
+    currentRoute: null,
+    goal: 8_000,
+    today,
+  })
   assert.equal(belowStageTwo.canEvolve, false)
   assert.equal(belowStageTwo.nextStage, 2)
+  assert.equal(belowStageTwo.requirements.length, 3)
   assert.equal(belowStageTwo.requirements[0].remaining, 1)
 
-  const stageTwoAvailable = getEvolutionStatus(
-    [{ date: '2026-10-28', steps: 50_000 }],
-    1,
-    8_000,
-    '2026-10-28',
-  )
+  const stageTwoAvailable = getEvolutionStatus({
+    records: [{ date: today, steps: 50_000 }],
+    currentStage: 1,
+    currentRoute: null,
+    goal: 8_000,
+    today,
+  })
   assert.equal(stageTwoAvailable.canEvolve, true)
-  assert.equal(stageTwoAvailable.availableStage, 2)
+  assert.equal(stageTwoAvailable.nextRoute, 'distance')
+  assert.equal(stageTwoAvailable.nextStageLabel, '疾風のやせっち')
+  assert.equal(stageTwoAvailable.achievedCriterionLabel, '累計歩数')
 
-  const stageThreeAvailable = getEvolutionStatus(
-    [{ date: '2026-10-28', steps: 200_000 }],
-    2,
-    8_000,
-    '2026-10-28',
-  )
-  assert.equal(stageThreeAvailable.canEvolve, true)
-  assert.equal(stageThreeAvailable.nextStage, 3)
+  const reachedWeight = {
+    weightRecords: [
+      { date: '2026-10-01', weightKg: 70 },
+      { date: '2026-10-20', weightKg: 60 },
+    ],
+    targetWeightKg: 60,
+  }
 
-  const maxStage = getEvolutionStatus([], 3, 8_000, '2026-10-28')
+  // 段階2のルートを引き継いで最終形態の称号が決まる
+  const finalFromConsistency = getEvolutionStatus({
+    records: [{ date: today, steps: 200_000 }],
+    currentStage: 2,
+    currentRoute: 'consistency',
+    goal: 8_000,
+    today,
+    weight: reachedWeight,
+  })
+  assert.equal(finalFromConsistency.canEvolve, true)
+  assert.equal(finalFromConsistency.nextStage, 3)
+  assert.equal(finalFromConsistency.nextRoute, 'consistency')
+  assert.equal(finalFromConsistency.nextStageLabel, '鋼の意志やせっち')
+  assert.equal(finalFromConsistency.achievedCriterionLabel, '目標体重')
+
+  // 累計20万歩と最長30日連続の両方を達成していたら特別な称号
+  const thirtyDays = Array.from({ length: 30 }, (_, index) => ({
+    date: `2026-09-${String(index + 1).padStart(2, '0')}`,
+    steps: 7_000,
+  }))
+  const master = getEvolutionStatus({
+    // 9月に30日連続（途切れた今でも最長記録として残る）、合計21万歩
+    records: thirtyDays,
+    currentStage: 2,
+    currentRoute: 'distance',
+    goal: 7_000,
+    today,
+    weight: reachedWeight,
+  })
+  assert.equal(master.eligibility.longestStreakDays, 30)
+  assert.equal(master.eligibility.totalSteps, 210_000)
+  assert.equal(master.eligibility.masterAchieved, true)
+  assert.equal(master.nextStageLabel, '真・やせっち')
+
+  const maxStage = getEvolutionStatus({ records: [], currentStage: 3, currentRoute: null, goal: 8_000, today })
   assert.equal(maxStage.canEvolve, false)
   assert.equal(maxStage.nextStage, null)
   assert.deepEqual(maxStage.requirements, [])
+})
+
+test('finds the longest goal streak even after it was broken', () => {
+  const records = [
+    { date: '2026-10-01', steps: 8_000 },
+    { date: '2026-10-02', steps: 8_000 },
+    { date: '2026-10-03', steps: 8_000 },
+    { date: '2026-10-04', steps: 1_000 },
+    { date: '2026-10-05', steps: 8_000 },
+    // 10-06 は記録なし
+    { date: '2026-10-07', steps: 8_000 },
+    { date: '2026-10-08', steps: 8_000 },
+  ]
+
+  assert.equal(calculateLongestStreakDays(records, 8_000), 3)
+  assert.equal(calculateLongestStreakDays([], 8_000), 0)
 })
 
 test('persists and restores goals and weight records from browser storage', () => {
