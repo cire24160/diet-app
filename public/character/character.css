@@ -309,6 +309,125 @@ body.embed-mode .controls .btn {
   font-size: .72rem;
 }
 
+/* ---------- 草原モード（ホーム画面：キャラクターが歩き回る） ---------- */
+body.field-mode {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #a9dc8f;
+}
+
+body.field-mode .app {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+body.field-mode .title,
+body.field-mode #status,
+body.field-mode .controls,
+body.field-mode .extras,
+body.field-mode .hint,
+body.field-mode #ground {
+  display: none;
+}
+
+body.field-mode #stage {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    radial-gradient(ellipse 46% 6% at 12% 40%, #a5d98f 0 97%, transparent 100%),
+    radial-gradient(ellipse 52% 7.5% at 92% 40.5%, #98d184 0 97%, transparent 100%),
+    radial-gradient(ellipse 40% 4% at 55% 40%, #b2e09b 0 97%, transparent 100%),
+    radial-gradient(ellipse 70% 30% at 50% 100%, rgb(255 255 255 / 14%), transparent 70%),
+    linear-gradient(180deg, #a9d8ff 0%, #d9efff 30%, #eef8ff 39.6%,
+      #b9e39f 40%, #9ed68a 62%, #86c977 100%);
+}
+
+body.field-mode #character-wrap {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  transform: none;
+  cursor: pointer;
+}
+
+body.field-mode #glow,
+body.field-mode #flash {
+  z-index: 2000;
+}
+
+.field-sun {
+  position: absolute;
+  top: 9%;
+  right: 12%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c8 0 45%, #ffe28a 46% 62%, rgb(255 226 138 / 0%) 63%);
+  box-shadow: 0 0 40px 14px rgb(255 236 160 / 55%);
+  pointer-events: none;
+}
+
+.field-cloud {
+  position: absolute;
+  width: 86px;
+  height: 26px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 92%);
+  pointer-events: none;
+  animation: fieldCloud linear infinite;
+}
+
+.field-cloud::before,
+.field-cloud::after {
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+  content: '';
+}
+
+.field-cloud::before { left: 14px; top: -14px; width: 34px; height: 34px; }
+.field-cloud::after { left: 40px; top: -20px; width: 30px; height: 30px; }
+
+@keyframes fieldCloud {
+  from { translate: -40vw 0; }
+  to { translate: 120vw 0; }
+}
+
+.field-tuft {
+  position: absolute;
+  width: 26px;
+  height: 14px;
+  margin: -14px 0 0 -13px;
+  background: linear-gradient(180deg, #6fbd62, #5aa952);
+  clip-path: polygon(0 100%, 12% 30%, 26% 100%, 40% 0, 54% 100%, 70% 22%, 84% 100%, 96% 45%, 100% 100%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.field-flower {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -10px 0 0 -3px;
+  border-radius: 50%;
+  background: #ffd45c;
+  box-shadow: 0 -4px 0 #fff, 4px 0 0 #fff, 0 4px 0 #fff, -4px 0 0 #fff;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.field-flower-2 { box-shadow: 0 -4px 0 #ffc2d6, 4px 0 0 #ffc2d6, 0 4px 0 #ffc2d6, -4px 0 0 #ffc2d6; }
+.field-flower-3 { background: #fff; box-shadow: 0 -4px 0 #bcd8ff, 4px 0 0 #bcd8ff, 0 4px 0 #bcd8ff, -4px 0 0 #bcd8ff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .field-cloud { animation: none; }
+}
+
 /* 進化後専用パーツは初期状態で非表示 */
 .stage-part { opacity: 0; transition: opacity .4s; }
 

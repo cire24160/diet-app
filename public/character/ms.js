@@ -517,6 +517,144 @@
   }
 
   // ---------------------------------------------------------------
+  // 5.5 草原モード（?field=1）：キャラクターがフィールドを歩き回る
+  // ---------------------------------------------------------------
+  var fieldMode = false;
+  var fieldBaseScale = 1;
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 位置はステージに対する割合。y は足元の高さ（奥ほど小さく描く）
+  var FIELD = { minX: 0.14, maxX: 0.86, minY: 0.56, maxY: 0.9 };
+  var wander = {
+    x: 0.5, y: 0.78, tx: 0.5, ty: 0.78,
+    mode: 'rest',      // 'rest'（立ち止まる）| 'walk'（目的地へ歩く）
+    restUntil: 0,      // 次に歩き出す時刻
+    actionUntil: 0     // 手を振る・喜ぶなどを終えて待機に戻る時刻
+  };
+
+  function rand(min, max) { return min + Math.random() * (max - min); }
+
+  // 決まった並びの乱数（草花の配置を毎回同じにする）
+  function seededRandom(seed) {
+    return function () {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function depthOf(y) {
+    return lerp(0.72, 1.08, clamp01((y - FIELD.minY) / (FIELD.maxY - FIELD.minY)));
+  }
+
+  function buildFieldDecorations() {
+    var random = seededRandom(7);
+    var frag = document.createDocumentFragment();
+    var i, node, y;
+
+    for (i = 0; i < 3; i++) {
+      node = document.createElement('div');
+      node.className = 'field-cloud';
+      node.style.top = (6 + i * 8 + random() * 4) + '%';
+      node.style.left = '0';
+      node.style.animationDuration = (70 + random() * 50) + 's';
+      node.style.animationDelay = (-random() * 90) + 's';
+      node.style.scale = String(0.7 + random() * 0.6);
+      frag.appendChild(node);
+    }
+
+    var sun = document.createElement('div');
+    sun.className = 'field-sun';
+    frag.appendChild(sun);
+
+    // 草むらと花：奥（上）ほど小さく、手前ほど大きく
+    for (i = 0; i < 26; i++) {
+      y = 0.4 + random() * 0.58;
+      node = document.createElement('div');
+      node.className = random() < 0.6 ? 'field-tuft' : 'field-flower field-flower-' + (1 + Math.floor(random() * 3));
+      node.style.left = (random() * 100) + '%';
+      node.style.top = (y * 100) + '%';
+      node.style.scale = String(lerp(0.55, 1.35, (y - 0.4) / 0.58));
+      node.style.zIndex = String(Math.round(y * 1000));
+      frag.appendChild(node);
+    }
+    el.stage.appendChild(frag);
+  }
+
+  function layoutField() {
+    var w = el.stage.clientWidth, h = el.stage.clientHeight;
+    var s = fieldBaseScale * depthOf(wander.y);
+    var wrapW = CHAR_W * s, wrapH = CHAR_H * s;
+    el.wrap.style.width = wrapW + 'px';
+    el.wrap.style.height = wrapH + 'px';
+    el.wrap.style.left = (wander.x * w - (136 / CHAR_W) * wrapW) + 'px';
+    el.wrap.style.top = (wander.y * h - (324 / CHAR_H) * wrapH) + 'px';
+    el.wrap.style.zIndex = String(Math.round(wander.y * 1000) + 1);
+    el.character.style.transform = 'scale(' + s + ')';
+  }
+
+  function pickWanderTarget() {
+    var tx, ty, tries = 0;
+    // 画面の端からはみ出さないよう、キャラクターの幅の半分だけ内側にする
+    var margin = Math.max(FIELD.minX,
+      (CHAR_W * fieldBaseScale * depthOf(FIELD.maxY)) / 2 / el.stage.clientWidth + 0.02);
+    do {
+      tx = rand(margin, Math.max(margin, 1 - margin));
+      ty = rand(FIELD.minY, FIELD.maxY);
+      tries++;
+    } while (Math.hypot(tx - wander.x, (ty - wander.y) * 1.6) < 0.18 && tries < 8);
+    wander.tx = tx;
+    wander.ty = ty;
+  }
+
+  // 手を振る・喜ぶなど、その場でする動き
+  function playFieldAction(name, seconds) {
+    wander.mode = 'rest';
+    wander.actionUntil = nowSec() + seconds;
+    wander.restUntil = wander.actionUntil + rand(1, 2.5);
+    setState(name);
+  }
+
+  function updateWander(dt, tNow) {
+    if (state === 'evolve') return;
+
+    if (wander.actionUntil > 0 && tNow >= wander.actionUntil) {
+      wander.actionUntil = 0;
+      setState('idle');
+    }
+    if (wander.actionUntil > 0 || reduceMotion) return;
+
+    if (wander.mode === 'rest' && tNow >= wander.restUntil) {
+      pickWanderTarget();
+      wander.mode = 'walk';
+      setState('walk');
+    }
+
+    if (wander.mode === 'walk') {
+      var h = el.stage.clientHeight, w = el.stage.clientWidth;
+      var dx = (wander.tx - wander.x) * w, dy = (wander.ty - wander.y) * h;
+      var dist = Math.hypot(dx, dy);
+      var step = h * 0.07 * depthOf(wander.y) * dt;   // 手前ほど速く見える
+      if (dist <= step) {
+        wander.x = wander.tx;
+        wander.y = wander.ty;
+        var roll = Math.random();
+        if (roll < 0.14) playFieldAction('wave', 2.2);
+        else if (roll < 0.24) playFieldAction('happy', 1.8);
+        else {
+          wander.mode = 'rest';
+          wander.restUntil = tNow + rand(1.8, 5);
+          setState('idle');
+        }
+      } else {
+        wander.x += (dx / dist) * step / w;
+        wander.y += (dy / dist) * step / h;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------
   // 6. メインループ
   // ---------------------------------------------------------------
   var lastTime = nowSec();
@@ -545,6 +683,12 @@
       evolveSwapped = true;
       applyStage(Math.min(MAX_STAGE, stage + 1));
       updateStatusText();
+    }
+
+    if (fieldMode) {
+      updateWander(dt, tNow);
+      t = tNow - stateStart;
+      layoutField();
     }
 
     var target = POSES[state](t);
@@ -580,6 +724,11 @@
   // ---------------------------------------------------------------
   function fitCharacter() {
     var w = el.stage.clientWidth, h = el.stage.clientHeight;
+    if (fieldMode) {
+      fieldBaseScale = Math.min(h * 0.36 / CHAR_H, w * 0.46 / CHAR_W);
+      layoutField();
+      return;
+    }
     // 進化で大きくなる分、少し余裕を持たせています（0.72 → 0.62）
     var compact = document.body.classList.contains('compact-mode') ||
       document.body.classList.contains('embed-mode');
@@ -627,6 +776,17 @@
       document.documentElement.style.height = '100%';
       document.body.classList.add('embed-mode');
     }
+    if (query.get('field') === '1') {
+      fieldMode = true;
+      document.documentElement.style.height = '100%';
+      document.body.classList.add('field-mode');
+      buildFieldDecorations();
+      wander.restUntil = nowSec() + 1.2;
+      // キャラクターをタップすると喜ぶ
+      el.wrap.addEventListener('click', function () {
+        if (state !== 'evolve') playFieldAction('happy', 1.8);
+      });
+    }
 
     // 光の元の背景色を覚えておく（段階1に戻すときに使う）
     DEFAULT_GLOW = el.glow.style.background || '';
@@ -654,7 +814,8 @@
       }
       if (!event.data || event.data.type !== 'yasetchi:reaction') return;
       if (event.data.state === 'happy' || event.data.state === 'jump') {
-        setState(event.data.state);
+        if (fieldMode) playFieldAction(event.data.state, event.data.state === 'jump' ? 3 : 2.2);
+        else setState(event.data.state);
       }
     });
     $('blink-btn').addEventListener('click', doBlink);

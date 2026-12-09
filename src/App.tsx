@@ -8,6 +8,7 @@ import './App.css'
 
 const NAV_ITEMS: { page: AppPage; label: string; icon: string }[] = [
   { page: 'home', label: 'ホーム', icon: '⌂' },
+  { page: 'missions', label: 'ミッション', icon: '☑' },
   { page: 'records', label: '記録', icon: '▤' },
   { page: 'character', label: 'キャラクター', icon: '✦' },
   { page: 'settings', label: '設定', icon: '⚙' },
@@ -17,6 +18,7 @@ function getCurrentPage(): AppPage {
   const route = window.location.hash.slice(1).split('?')[0]
   const pageByRoute: Record<string, AppPage> = {
     '/home': 'home',
+    '/missions': 'missions',
     '/records': 'records',
     '/character': 'character',
     '/settings': 'settings',

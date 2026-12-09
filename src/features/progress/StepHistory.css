@@ -725,18 +725,57 @@
   background: #fffbea;
 }
 
-.evolution-requirement-reward {
-  margin: 0;
-  color: var(--progress-ink);
-  font-size: 11px;
-  font-weight: 700;
+.evolution-requirement.is-done {
+  border-color: #b9e3c6;
+  background: #f1fbf4;
 }
 
-.evolution-requirement-note {
-  margin: 0;
-  color: var(--progress-muted);
+.evolution-requirement-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.evolution-reward-chip {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #e8f3ec;
+  color: #2f6b45;
   font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.evolution-requirement.is-bonus .evolution-reward-chip {
+  background: #fbefc4;
+  color: #8a6410;
+}
+
+.evolution-help {
+  margin-top: 8px;
+  color: var(--progress-muted);
+  font-size: 11px;
+}
+
+.evolution-help summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.evolution-help ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 1.2em;
   line-height: 1.5;
+}
+
+.evolution-help b {
+  color: var(--progress-ink);
 }
 
 .evolution-progress-track {
@@ -1777,5 +1816,418 @@
   .records-chart-panel .chart-legend {
     margin-top: 4px;
     font-size: 9px;
+  }
+}
+
+/* =====================================================
+   ホーム：フレームのない草原をキャラクターが歩き回る
+   ===================================================== */
+.progress-page.home-page {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+.home-page .progress-header {
+  display: none;
+}
+
+.home-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #a9dc8f;
+}
+
+.home-field-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.home-hud-top {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.home-hud-chip,
+.home-hud-steps,
+.home-bubble,
+.home-record-button,
+.home-evolve-badge {
+  pointer-events: auto;
+  box-shadow: 0 6px 18px rgb(40 80 60 / 16%);
+  backdrop-filter: blur(6px);
+}
+
+.home-hud-chip {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 13px 8px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 82%);
+  color: #2b4a3a;
+  text-decoration: none;
+}
+
+.home-hud-chip span {
+  color: #5f8a6f;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.home-hud-chip strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-hud-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 132px;
+  flex: 0 0 auto;
+  padding: 7px 12px 9px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 82%);
+  color: #2b4a3a;
+}
+
+.home-hud-steps > span:first-child {
+  margin-right: auto;
+  color: #5f8a6f;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.home-hud-steps strong {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.home-hud-steps small {
+  color: #5f8a6f;
+  font-size: 10px;
+}
+
+.home-hud-steps-track {
+  display: block;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  margin-top: 4px;
+  border-radius: 99px;
+  background: #dcebdc;
+}
+
+.home-hud-steps-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7cc47a, #f2ce76);
+  transition: width 200ms ease;
+}
+
+.home-bubble {
+  position: absolute;
+  z-index: 2;
+  top: 86px;
+  left: 50%;
+  max-width: min(78%, 360px);
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 90%);
+  color: #2b4a3a;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.home-bubble::after {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  content: '';
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.home-evolve-badge {
+  position: absolute;
+  z-index: 2;
+  top: 146px;
+  left: 50%;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #ffe08a, #f2b84b);
+  color: #5a3c00;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  transform: translateX(-50%);
+  animation: homeEvolvePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes homeEvolvePulse {
+  50% { transform: translateX(-50%) scale(1.06); }
+}
+
+.home-hud-bottom {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 18px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.home-record-button {
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #ffe08a, #f2b84b);
+  color: #4f3600;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #c98b12, 0 10px 22px rgb(120 90 20 / 25%);
+}
+
+.home-record-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #c98b12;
+}
+
+.home-record-button:focus-visible,
+.home-hud-chip:focus-visible,
+.home-evolve-badge:focus-visible {
+  outline: 3px solid #2e568a;
+  outline-offset: 3px;
+}
+
+.home-sheet-backdrop {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(30 50 40 / 22%);
+}
+
+.home-sheet {
+  box-sizing: border-box;
+  width: min(100%, 460px);
+  padding: 18px 18px 22px;
+  border-radius: 22px 22px 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 30px rgb(30 50 40 / 18%);
+}
+
+.home-sheet .step-tracker-summary,
+.home-sheet .step-tracker-source {
+  display: none;
+}
+
+.home-sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.home-sheet-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.home-sheet-close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #eef3ef;
+  color: #2b4a3a;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.home-page > .feedback-message {
+  position: absolute;
+  z-index: 4;
+  bottom: 80px;
+  left: 50%;
+  max-width: 86%;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 92%);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 900px) {
+  .progress-page.home-page {
+    width: 100%;
+    height: calc(100vh - 137px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 137px - env(safe-area-inset-bottom));
+    padding: 0;
+  }
+
+  .home-hud-top {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+  }
+
+  .home-bubble {
+    top: 74px;
+    font-size: 12px;
+  }
+
+  .home-evolve-badge {
+    top: 128px;
+  }
+
+  .home-hud-bottom {
+    bottom: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-evolve-badge {
+    animation: none;
+  }
+}
+
+/* =====================================================
+   ミッション：今日やることと成長の詳細
+   ===================================================== */
+.missions-layout {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.missions-main {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 14px;
+}
+
+.missions-main > .panel {
+  margin: 0;
+}
+
+.missions-summary-grid {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .missions-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .progress-page.missions-page {
+    padding: 14px 0 12px;
+  }
+
+  .missions-page .header-description,
+  .missions-page .progress-header .eyebrow {
+    display: none;
+  }
+
+  .missions-page .progress-header h1 {
+    font-size: 26px;
+  }
+
+  .missions-layout {
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .missions-page .home-missions-panel {
+    padding: 14px 12px;
+  }
+
+  .missions-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .missions-summary-grid .summary-card {
+    min-height: 0;
+    gap: 2px;
+    padding: 10px 12px;
+  }
+
+  .missions-summary-grid .summary-card strong {
+    font-size: 20px;
+  }
+
+  .missions-summary-grid .card-caption,
+  .missions-summary-grid .growth-summary-track {
+    display: none;
+  }
+
+  .missions-page .home-mission-detail {
+    display: block;
+    font-size: 11px;
+  }
+
+  .missions-page .home-mission-heading strong {
+    font-size: 12px;
+  }
+
+  .missions-page .home-mission-status {
+    font-size: 10px;
+  }
+
+  .missions-page .home-mission-link {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .missions-page .home-mission-icon {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+    font-size: 10px;
+  }
+
+  .missions-page .home-mission-list {
+    gap: 6px;
+  }
+
+  .missions-page .home-mission-track {
+    height: 5px;
   }
 }

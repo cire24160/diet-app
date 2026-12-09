@@ -16,7 +16,7 @@ export interface ProgressData {
   evolutionRoute: EvolutionRoute | null
 }
 
-export type AppPage = 'home' | 'records' | 'character' | 'settings'
+export type AppPage = 'home' | 'missions' | 'records' | 'character' | 'settings'
 
 /** 段階2へ進化したルート。最終形態の称号もこれで決まる */
 export type EvolutionRoute = 'distance' | 'consistency' | 'weight'
