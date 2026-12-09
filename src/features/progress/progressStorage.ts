@@ -1,8 +1,23 @@
 import { DEFAULT_DAILY_STEP_GOAL, MAX_EVOLUTION_STAGE } from './evolutionConfig.ts'
 import { isValidDateKey } from './stepRecords.ts'
-import type { EvolutionRoute, ProgressData, WeightRecord } from './types.ts'
+import type {
+  EvolutionRoute,
+  GameSettings,
+  ProgressData,
+  TimeOfDaySetting,
+  WeightRecord,
+} from './types.ts'
 
 const STORAGE_KEY = 'diet-app.progress.v1'
+
+export const CHARACTER_NAME_MAX_LENGTH = 10
+
+export const DEFAULT_GAME_SETTINGS: GameSettings = {
+  characterName: 'やせっち',
+  timeOfDay: 'auto',
+  showSpeech: true,
+  calmMotion: false,
+}
 
 export function createDefaultProgressData(): ProgressData {
   return {
@@ -11,7 +26,26 @@ export function createDefaultProgressData(): ProgressData {
     weightRecords: [],
     evolutionStage: 1,
     evolutionRoute: null,
+    gameSettings: { ...DEFAULT_GAME_SETTINGS },
   }
+}
+
+function isTimeOfDaySetting(value: unknown): value is TimeOfDaySetting {
+  return value === 'auto' || value === 'morning' || value === 'day' ||
+    value === 'evening' || value === 'night'
+}
+
+export function isGameSettings(value: unknown): value is GameSettings {
+  if (typeof value !== 'object' || value === null) return false
+  const settings = value as Partial<GameSettings>
+  return (
+    typeof settings.characterName === 'string' &&
+    settings.characterName.trim().length >= 1 &&
+    settings.characterName.length <= CHARACTER_NAME_MAX_LENGTH &&
+    isTimeOfDaySetting(settings.timeOfDay) &&
+    typeof settings.showSpeech === 'boolean' &&
+    typeof settings.calmMotion === 'boolean'
+  )
 }
 
 function isEvolutionRoute(value: unknown): value is EvolutionRoute {
@@ -55,7 +89,9 @@ function isProgressData(value: unknown): value is ProgressData {
         data.targetWeightKg <= 500)) &&
     Array.isArray(data.weightRecords) &&
     data.weightRecords.every(isWeightRecord) &&
-    (hasLegacyEvolutionState || hasValidEvolutionState)
+    (hasLegacyEvolutionState || hasValidEvolutionState) &&
+    // ゲーム設定は後から追加したので、無い古いデータも受け付ける
+    (data.gameSettings === undefined || isGameSettings(data.gameSettings))
   )
 }
 
@@ -68,6 +104,7 @@ export function normalizeProgressData(value: unknown): ProgressData {
     ...value,
     evolutionStage: value.evolutionStage ?? null,
     evolutionRoute: value.evolutionRoute ?? null,
+    gameSettings: value.gameSettings ?? { ...DEFAULT_GAME_SETTINGS },
   }
 }
 

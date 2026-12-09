@@ -402,10 +402,41 @@ test('persists and restores goals and weight records from browser storage', () =
       weightRecords: [{ date: '2026-11-25', weightKg: 64.2 }],
       evolutionStage: 2,
       evolutionRoute: 'distance',
+      gameSettings: {
+        characterName: 'ぽち',
+        timeOfDay: 'night',
+        showSpeech: false,
+        calmMotion: true,
+      },
     }
 
     saveProgressData(data)
     assert.deepEqual(loadProgressData(), data)
+  })
+})
+
+test('fills in default game settings for older saved data and rejects invalid ones', () => {
+  withLocalStorage(() => {
+    const legacy = {
+      dailyStepGoal: 8_000,
+      targetWeightKg: null,
+      weightRecords: [],
+      evolutionStage: 1,
+      evolutionRoute: null,
+    }
+    globalThis.window.localStorage.setItem('diet-app.progress.v1', JSON.stringify(legacy))
+    assert.deepEqual(loadProgressData().gameSettings, {
+      characterName: 'やせっち',
+      timeOfDay: 'auto',
+      showSpeech: true,
+      calmMotion: false,
+    })
+
+    globalThis.window.localStorage.setItem('diet-app.progress.v1', JSON.stringify({
+      ...legacy,
+      gameSettings: { characterName: '', timeOfDay: 'auto', showSpeech: true, calmMotion: false },
+    }))
+    assert.throws(loadProgressData, /保存データの形式が正しくありません/)
   })
 })
 

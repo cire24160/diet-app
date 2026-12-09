@@ -14,9 +14,23 @@ export interface ProgressData {
   weightRecords: WeightRecord[]
   evolutionStage: number | null
   evolutionRoute: EvolutionRoute | null
+  gameSettings: GameSettings
 }
 
-export type AppPage = 'home' | 'missions' | 'records' | 'character' | 'settings'
+/** ホームの草原の時間帯。auto は今の時刻に合わせる */
+export type TimeOfDaySetting = 'auto' | 'morning' | 'day' | 'evening' | 'night'
+
+export interface GameSettings {
+  /** キャラクターの名前（称号の「やせっち」の部分も置き換わる） */
+  characterName: string
+  timeOfDay: TimeOfDaySetting
+  /** ホームの吹き出しでセリフを表示するか */
+  showSpeech: boolean
+  /** キャラクターを歩き回らせず、動きを控えめにするか */
+  calmMotion: boolean
+}
+
+export type AppPage = 'home' | 'missions' | 'records' | 'settings'
 
 /** 段階2へ進化したルート。最終形態の称号もこれで決まる */
 export type EvolutionRoute = 'distance' | 'consistency' | 'weight'

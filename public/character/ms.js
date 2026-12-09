@@ -534,6 +534,16 @@
 
   function rand(min, max) { return min + Math.random() * (max - min); }
 
+  // 草原の時間帯。auto（指定なし）は今の時刻に合わせる
+  function resolveTimeOfDay(value) {
+    if (value === 'morning' || value === 'day' || value === 'evening' || value === 'night') return value;
+    var hour = new Date().getHours();
+    if (hour >= 5 && hour < 9) return 'morning';
+    if (hour >= 9 && hour < 16) return 'day';
+    if (hour >= 16 && hour < 19) return 'evening';
+    return 'night';
+  }
+
   // 決まった並びの乱数（草花の配置を毎回同じにする）
   function seededRandom(seed) {
     return function () {
@@ -592,6 +602,10 @@
     el.wrap.style.top = (wander.y * h - (324 / CHAR_H) * wrapH) + 'px';
     el.wrap.style.zIndex = String(Math.round(wander.y * 1000) + 1);
     el.character.style.transform = 'scale(' + s + ')';
+    // 進化の光をキャラクターの位置に合わせる
+    el.glow.style.left = (wander.x * 100) + '%';
+    el.glow.style.top = ((wander.y * h - wrapH * 0.5) / h * 100) + '%';
+    el.glow.style.width = (wrapW * 1.6) + 'px';
   }
 
   function pickWanderTarget() {
@@ -780,6 +794,8 @@
       fieldMode = true;
       document.documentElement.style.height = '100%';
       document.body.classList.add('field-mode');
+      document.body.classList.add('time-' + resolveTimeOfDay(query.get('time')));
+      if (query.get('calm') === '1') reduceMotion = true;
       buildFieldDecorations();
       wander.restUntil = nowSec() + 1.2;
       // キャラクターをタップすると喜ぶ
@@ -804,6 +820,12 @@
           typeof event.data.available === 'boolean') {
         evolutionAvailable = event.data.available;
         updateEvolutionButton();
+        return;
+      }
+      // ホームの「進化させる」ボタンから進化を始める
+      if (event.data && event.data.type === 'yasetchi:start-evolution') {
+        if (fieldMode) { wander.mode = 'rest'; wander.actionUntil = 0; }
+        setState('evolve');
         return;
       }
       if (event.data && event.data.type === 'yasetchi:evolution-result' &&

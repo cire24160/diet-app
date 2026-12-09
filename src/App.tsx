@@ -10,7 +10,6 @@ const NAV_ITEMS: { page: AppPage; label: string; icon: string }[] = [
   { page: 'home', label: 'ホーム', icon: '⌂' },
   { page: 'missions', label: 'ミッション', icon: '☑' },
   { page: 'records', label: '記録', icon: '▤' },
-  { page: 'character', label: 'キャラクター', icon: '✦' },
   { page: 'settings', label: '設定', icon: '⚙' },
 ]
 
@@ -20,7 +19,8 @@ function getCurrentPage(): AppPage {
     '/home': 'home',
     '/missions': 'missions',
     '/records': 'records',
-    '/character': 'character',
+    // キャラクター画面はホームに統合した（古いリンク用）
+    '/character': 'home',
     '/settings': 'settings',
   }
   return pageByRoute[route] ?? 'home'

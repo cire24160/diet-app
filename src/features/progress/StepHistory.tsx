@@ -2,10 +2,22 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { StepTracker } from '../../components/StepTracker.tsx'
 import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus } from './evolution.ts'
-import { createDefaultProgressData } from './progressStorage.ts'
+import {
+  CHARACTER_NAME_MAX_LENGTH,
+  DEFAULT_GAME_SETTINGS,
+  createDefaultProgressData,
+  isGameSettings,
+} from './progressStorage.ts'
 import { loadUserData, saveUserProgressData, upsertUserStepRecord } from './cloudDataStorage.ts'
 import { getLocalDateKey, isValidDateKey } from './stepRecords.ts'
-import type { AppPage, EvolutionCriterion, ProgressData, StepRecordSummary } from './types.ts'
+import type {
+  AppPage,
+  EvolutionCriterion,
+  GameSettings,
+  ProgressData,
+  StepRecordSummary,
+  TimeOfDaySetting,
+} from './types.ts'
 import type { StepData } from '../../types/health.ts'
 import { summarizeWeek } from './weeklySummary.ts'
 import './StepHistory.css'
@@ -29,11 +41,6 @@ const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; descriptio
     eyebrow: 'YOUR RECORDS',
     title: '記録',
     description: '歩数と体重の変化を振り返りましょう。',
-  },
-  character: {
-    eyebrow: '',
-    title: 'キャラクター',
-    description: '',
   },
   settings: {
     eyebrow: 'SETTINGS',
@@ -192,6 +199,9 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const stepRecords = stepRecordSummary.dailyRecords
   const [stepGoalInput, setStepGoalInput] = useState(() => String(createDefaultProgressData().dailyStepGoal))
   const [weightGoalInput, setWeightGoalInput] = useState('')
+  const [gameSettingsDraft, setGameSettingsDraft] = useState<GameSettings>(
+    () => ({ ...DEFAULT_GAME_SETTINGS }),
+  )
   const [recordDate, setRecordDate] = useState(getLocalDateKey())
   const [recordWeight, setRecordWeight] = useState('')
   const [stepRecordDate, setStepRecordDate] = useState(getLocalDateKey())
@@ -205,7 +215,9 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const [storageError, setStorageError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
   const [dataLoading, setDataLoading] = useState(() => Boolean(userId))
-  const [stepSheetOpen, setStepSheetOpen] = useState(false)
+  const [recordSheet, setRecordSheet] = useState<'steps' | 'weight' | null>(null)
+  const [sheetWeightInput, setSheetWeightInput] = useState('')
+  const [evolutionStarting, setEvolutionStarting] = useState(false)
 
   useEffect(() => {
     if (!userId) return
@@ -237,6 +249,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         setStepRecordSummary(loaded.stepRecordSummary)
         setStepGoalInput(String(data.dailyStepGoal))
         setWeightGoalInput(data.targetWeightKg === null ? '' : String(data.targetWeightKg))
+        setGameSettingsDraft(data.gameSettings)
         setStorageError('')
         if (needsEvolutionSave) {
           try {
@@ -272,13 +285,19 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const canEvolve = evolution.canEvolve
   const nextEvolutionRoute = evolution.nextRoute
   const nextEvolutionStage = evolution.nextStage
-  const currentStageLabel = getEvolutionStageLabel(
+  const gameSettings = progressData.gameSettings
+  // 称号の「やせっち」を、設定したキャラクターの名前に置き換える
+  const withCharacterName = (label: string) =>
+    label.replaceAll('やせっち', gameSettings.characterName)
+  const currentStageLabel = withCharacterName(getEvolutionStageLabel(
     currentStage,
     progressData.evolutionRoute,
     evolution.eligibility.masterAchieved,
-  )
+  ))
   const eligibleCriterionLabel = evolution.achievedCriterionLabel
-  const nextEvolutionLabel = evolution.nextStageLabel
+  const nextEvolutionLabel = evolution.nextStageLabel === null
+    ? null
+    : withCharacterName(evolution.nextStageLabel)
   const weightGoal = evolution.eligibility.weightGoal
   // 体重の条件が使えないときだけ出す、短い案内
   const weightGoalHint = weightGoal.status === 'no-target'
@@ -350,38 +369,38 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     recordSummary.dailyRecords.find((record) => record.date === todayDate)?.steps ?? 0
   const hasStepRecordToday = recordSummary.dailyRecords.some((record) => record.date === todayDate)
   const stepProgress = Math.min((todaySteps / goal) * 100, 100)
-  const nextGrowthRequirement = evolution.requirements.filter((requirement) => !requirement.bonus).sort((left, right) => {
-    const leftProgress = left.current / left.required
-    const rightProgress = right.current / right.required
-    return rightProgress - leftProgress
-  })[0]
-  const nextGrowthProgress = evolution.nextStage === null
-    ? 100
-    : nextGrowthRequirement
-      ? Math.min((nextGrowthRequirement.current / nextGrowthRequirement.required) * 100, 100)
-      : 0
-  const nextGrowthDescription = evolution.canEvolve
-    ? `${eligibleCriterionLabel}の条件を達成！「${nextEvolutionLabel}」に進化できます`
-    : nextGrowthRequirement
-      ? `${nextGrowthRequirement.criterionLabel}・あと${nextGrowthRequirement.remaining.toLocaleString('ja-JP')}${getRequirementUnit(nextGrowthRequirement.criterion)}`
-      : 'すべての進化を達成しました。'
+  const todayWeight = progressData.weightRecords.find((record) => record.date === todayDate)?.weightKg
+  const hasWeightRecordToday = todayWeight !== undefined
   const characterMessage = evolution.canEvolve
-    ? `進化の準備ができたよ！第${evolution.nextStage}段階に進もう。`
-    : todaySteps >= goal
-      ? '目標達成！今日はたくさん歩けたね。'
-      : todaySteps > 0
-        ? `いい調子！あと${(goal - todaySteps).toLocaleString('ja-JP')}歩で今日の目標だよ。`
-        : hasStepRecordToday
-          ? '記録できたね。今日も自分のペースでいこう！'
-          : '今日の歩数を記録して、一緒に冒険を始めよう！'
+    ? `進化の準備ができたよ！「${nextEvolutionLabel}」になれるみたい。`
+    : !hasStepRecordToday && !hasWeightRecordToday
+      ? '今日の歩数と体重を記録して、一緒に冒険しよう！'
+      : todaySteps >= goal && !hasWeightRecordToday
+        ? '目標達成！体重も記録しておこうね。'
+        : todaySteps >= goal
+          ? '目標達成！今日はたくさん歩けたね。'
+          : !hasWeightRecordToday
+            ? '体重も記録しておこう！目標体重に近づくと進化できるよ。'
+            : todaySteps > 0
+              ? `いい調子！あと${(goal - todaySteps).toLocaleString('ja-JP')}歩で今日の目標だよ。`
+              : '記録できたね。今日も自分のペースでいこう！'
   const homeMissions = [
     {
       key: 'record',
       title: '今日の歩数を記録する',
-      detail: hasStepRecordToday ? '今日の記録は保存済み' : '歩数を入力して今日の記録を残そう',
+      detail: hasStepRecordToday ? '今日の記録は保存済み' : 'ホームの「記録する」から入力しよう',
       progress: hasStepRecordToday ? 100 : 0,
       status: hasStepRecordToday ? '達成' : '未記録',
       complete: hasStepRecordToday,
+      href: '#/home',
+    },
+    {
+      key: 'weight',
+      title: '今日の体重を記録する',
+      detail: hasWeightRecordToday ? '今日の記録は保存済み' : '体重は最終形態への進化に使われます',
+      progress: hasWeightRecordToday ? 100 : 0,
+      status: hasWeightRecordToday ? '達成' : '未記録',
+      complete: hasWeightRecordToday,
       href: '#/home',
     },
     {
@@ -395,29 +414,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       complete: todaySteps >= goal,
       href: '#/home',
     },
-    {
-      key: 'evolution',
-      title: evolution.canEvolve
-        ? 'キャラクターを進化させる'
-        : evolution.nextStage === null
-          ? 'すべての進化を達成'
-          : '次の成長を目指す',
-      detail: evolution.canEvolve
-        ? `第${evolution.nextStage}段階へ進化しよう`
-        : nextGrowthDescription,
-      progress: nextGrowthProgress,
-      status: evolution.canEvolve
-        ? '進化可能'
-        : evolution.nextStage === null
-          ? '達成'
-          : '育成中',
-      complete: evolution.nextStage === null,
-      href: evolution.canEvolve ? '#/character' : undefined,
-    },
   ]
-  const hasWeightRecordToday = progressData.weightRecords.some(
-    (record) => record.date === todayDate,
-  )
   const sortedWeightRecords = [...progressData.weightRecords].sort((left, right) =>
     right.date.localeCompare(left.date),
   )
@@ -513,6 +510,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       }
 
       const accepted = handleEvolutionRequest()
+      setEvolutionStarting(false)
       characterFrameRef.current?.contentWindow?.postMessage(
         { type: 'yasetchi:evolution-result', accepted },
         event.origin,
@@ -530,6 +528,60 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     persistProgressData,
     progressData,
   ])
+
+  function openRecordSheet(tab: 'steps' | 'weight') {
+    const latest = [...progressData.weightRecords]
+      .sort((left, right) => right.date.localeCompare(left.date))[0]
+    setSheetWeightInput(todayWeight !== undefined
+      ? String(todayWeight)
+      : latest ? String(latest.weightKg) : '')
+    setRecordSheet(tab)
+  }
+
+  function handleSaveTodayWeight(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const weightKg = Number(sheetWeightInput)
+    if (!Number.isFinite(weightKg) || weightKg < 1 || weightKg > 500) {
+      setStorageError('体重は1〜500 kgの範囲で入力してください。')
+      setStatusMessage('')
+      return
+    }
+
+    const previous = [...progressData.weightRecords]
+      .filter((record) => record.date !== todayDate)
+      .sort((left, right) => right.date.localeCompare(left.date))[0]
+    const weightRecords = [
+      ...progressData.weightRecords.filter((record) => record.date !== todayDate),
+      { date: todayDate, weightKg },
+    ].sort((left, right) => left.date.localeCompare(right.date))
+
+    if (persistProgressData({ ...progressData, weightRecords }, '体重を記録しました。')) {
+      // 前回より軽くなっていたら大喜び
+      sendCharacterReaction(previous && weightKg < previous.weightKg ? 'jump' : 'happy')
+      setRecordSheet(null)
+    }
+  }
+
+  function handleStartEvolution() {
+    const frame = characterFrameRef.current
+    if (!canEvolve || !frame?.contentWindow) return
+    setEvolutionStarting(true)
+    frame.contentWindow.postMessage({ type: 'yasetchi:start-evolution' }, window.location.origin)
+    // 進化の演出は約5秒。返事が来なかったときはボタンを戻す
+    window.setTimeout(() => setEvolutionStarting(false), 9_000)
+  }
+
+  function handleSaveGameSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const settings = { ...gameSettingsDraft, characterName: gameSettingsDraft.characterName.trim() }
+    if (!isGameSettings(settings)) {
+      setStorageError(`キャラクターの名前は1〜${CHARACTER_NAME_MAX_LENGTH}文字で入力してください。`)
+      setStatusMessage('')
+      return
+    }
+    setGameSettingsDraft(settings)
+    persistProgressData({ ...progressData, gameSettings: settings }, 'ゲーム設定を保存しました。')
+  }
 
   function handleSaveGoals(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -683,8 +735,73 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
             <button className="primary-button" type="submit">目標を保存</button>
           </div>
           <p className="storage-note">
-            データはこのブラウザー内に保存されます。ログインや端末間の同期はまだありません。
+            目標体重は、最終形態への進化の条件になります。
           </p>
+        </form>
+      )}
+
+      {page === 'settings' && (
+        <form className="panel goal-panel game-settings-panel" onSubmit={handleSaveGameSettings}>
+          <div className="panel-heading">
+            <div>
+              <p className="eyebrow">GAME</p>
+              <h2>ゲーム設定</h2>
+            </div>
+          </div>
+          <div className="game-settings-fields">
+            <label className="goal-field">
+              <span>キャラクターの名前</span>
+              <input
+                type="text"
+                maxLength={CHARACTER_NAME_MAX_LENGTH}
+                value={gameSettingsDraft.characterName}
+                onChange={(event) => {
+                  const characterName = event.currentTarget.value
+                  setGameSettingsDraft((draft) => ({ ...draft, characterName }))
+                }}
+                required
+              />
+            </label>
+            <label className="goal-field">
+              <span>草原の時間帯</span>
+              <select
+                value={gameSettingsDraft.timeOfDay}
+                onChange={(event) => {
+                  const timeOfDay = event.currentTarget.value as TimeOfDaySetting
+                  setGameSettingsDraft((draft) => ({ ...draft, timeOfDay }))
+                }}
+              >
+                <option value="auto">今の時刻に合わせる</option>
+                <option value="morning">朝</option>
+                <option value="day">昼</option>
+                <option value="evening">夕方</option>
+                <option value="night">夜</option>
+              </select>
+            </label>
+            <label className="game-settings-toggle">
+              <input
+                type="checkbox"
+                checked={gameSettingsDraft.showSpeech}
+                onChange={(event) => {
+                  const showSpeech = event.currentTarget.checked
+                  setGameSettingsDraft((draft) => ({ ...draft, showSpeech }))
+                }}
+              />
+              <span>ホームでセリフを表示する</span>
+            </label>
+            <label className="game-settings-toggle">
+              <input
+                type="checkbox"
+                checked={gameSettingsDraft.calmMotion}
+                onChange={(event) => {
+                  const calmMotion = event.currentTarget.checked
+                  setGameSettingsDraft((draft) => ({ ...draft, calmMotion }))
+                }}
+              />
+              <span>動きを控えめにする（歩き回らない）</span>
+            </label>
+            <button className="primary-button" type="submit">ゲーム設定を保存</button>
+          </div>
         </form>
       )}
 
@@ -832,14 +949,14 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
           <iframe
             key={currentStage}
             className="home-field-frame"
-            src={`/character/character.html?stage=${currentStage}&field=1`}
+            src={`/character/character.html?stage=${currentStage}&field=1&time=${gameSettings.timeOfDay}&calm=${gameSettings.calmMotion ? 1 : 0}`}
             title={`草原を歩く${currentStageLabel}`}
             ref={setCharacterFrameRef}
             onLoad={handleCharacterFrameLoad}
           />
 
           <div className="home-hud-top">
-            <a className="home-hud-chip" href="#/character">
+            <a className="home-hud-chip" href="#/missions">
               <span>第{currentStage}段階</span>
               <strong>{currentStageLabel}</strong>
             </a>
@@ -857,29 +974,42 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
               >
                 <span style={{ width: `${stepProgress}%` }} />
               </span>
+              <span className="home-hud-weight">
+                {hasWeightRecordToday ? `体重 ${todayWeight?.toLocaleString('ja-JP')} kg` : '体重 未記録'}
+              </span>
             </div>
           </div>
 
-          <p className="home-bubble" role="status">{characterMessage}</p>
+          {gameSettings.showSpeech && (
+            <p className="home-bubble" role="status">
+              <span className="home-bubble-name">{gameSettings.characterName}</span>
+              {characterMessage}
+            </p>
+          )}
 
           {evolution.canEvolve && (
-            <a className="home-evolve-badge" href="#/character">
-              ✦ 進化できるよ！
-            </a>
+            <button
+              type="button"
+              className="home-evolve-badge"
+              onClick={handleStartEvolution}
+              disabled={evolutionStarting}
+            >
+              {evolutionStarting ? '✦ 進化中…' : `✦ 進化させる！ →「${nextEvolutionLabel}」`}
+            </button>
           )}
 
           <div className="home-hud-bottom">
             <button
               type="button"
               className="home-record-button"
-              onClick={() => setStepSheetOpen(true)}
+              onClick={() => openRecordSheet(hasStepRecordToday && !hasWeightRecordToday ? 'weight' : 'steps')}
             >
-              ＋ 今日の歩数を記録
+              ＋ 記録する
             </button>
           </div>
 
-          {stepSheetOpen && (
-            <div className="home-sheet-backdrop" onClick={() => setStepSheetOpen(false)}>
+          {recordSheet !== null && (
+            <div className="home-sheet-backdrop" onClick={() => setRecordSheet(null)}>
               <section
                 className="home-sheet"
                 role="dialog"
@@ -888,24 +1018,72 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="home-sheet-heading">
-                  <h2 id="home-sheet-title">今日の歩数を記録</h2>
+                  <h2 id="home-sheet-title">今日の記録</h2>
                   <button
                     type="button"
                     className="home-sheet-close"
                     aria-label="閉じる"
-                    onClick={() => setStepSheetOpen(false)}
+                    onClick={() => setRecordSheet(null)}
                   >
                     ×
                   </button>
                 </div>
-                <StepTracker
-                  dailyGoal={goal}
-                  todaySteps={todaySteps}
-                  onStepsChange={async (stepData) => {
-                    await handleStepsChange(stepData)
-                    setStepSheetOpen(false)
-                  }}
-                />
+                <div className="home-sheet-tabs" role="tablist" aria-label="記録する項目">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={recordSheet === 'steps'}
+                    className={recordSheet === 'steps' ? 'is-active' : ''}
+                    onClick={() => setRecordSheet('steps')}
+                  >
+                    歩数{hasStepRecordToday && ' ✓'}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={recordSheet === 'weight'}
+                    className={recordSheet === 'weight' ? 'is-active' : ''}
+                    onClick={() => setRecordSheet('weight')}
+                  >
+                    体重{hasWeightRecordToday && ' ✓'}
+                  </button>
+                </div>
+                {recordSheet === 'steps' ? (
+                  <StepTracker
+                    dailyGoal={goal}
+                    todaySteps={todaySteps}
+                    onStepsChange={async (stepData) => {
+                      await handleStepsChange(stepData)
+                      setRecordSheet(null)
+                    }}
+                  />
+                ) : (
+                  <form className="home-weight-form" onSubmit={handleSaveTodayWeight}>
+                    <label>
+                      <span>今日の体重を入力</span>
+                      <span className="input-with-unit">
+                        <input
+                          type="number"
+                          min="1"
+                          max="500"
+                          step="0.1"
+                          inputMode="decimal"
+                          value={sheetWeightInput}
+                          onChange={(event) => setSheetWeightInput(event.currentTarget.value)}
+                          placeholder="例: 60.5"
+                          required
+                        />
+                        <span>kg</span>
+                      </span>
+                    </label>
+                    <button className="primary-button" type="submit">体重を保存</button>
+                    {progressData.targetWeightKg === null && (
+                      <p className="home-weight-hint">
+                        <a href="#/settings">設定</a>で目標体重を決めると、最終形態をめざせます。
+                      </p>
+                    )}
+                  </form>
+                )}
               </section>
             </div>
           )}
@@ -914,207 +1092,161 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
 
       {page === 'missions' && (
         <div className="missions-layout">
-          <div className="missions-main">
-            <section className="panel home-missions-panel" aria-labelledby="home-missions-title">
-              <div className="panel-heading">
-                <div>
-                  <p className="eyebrow">TODAY'S MISSIONS</p>
-                  <h2 id="home-missions-title">今日のミッション</h2>
-                </div>
-              </div>
-              {evolution.canEvolve && (
-                <a className="home-evolution-notice" href="#/character">
-                  <strong>進化できるようになりました！</strong>
-                  <span>
-                    第{evolution.nextStage}段階へ進もう
-                  </span>
-                </a>
-              )}
-              <ul className="home-mission-list">
-                {homeMissions.map((mission, index) => {
-                  const content = (
-                    <>
-                      <span className="home-mission-icon" aria-hidden="true">
-                        {mission.complete ? '✓' : String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="home-mission-content">
-                        <span className="home-mission-heading">
-                          <strong>{mission.title}</strong>
-                          <span className={mission.status === '進化可能' ? 'home-mission-status is-ready' : 'home-mission-status'}>
-                            {mission.status}
-                          </span>
-                        </span>
-                        <span className="home-mission-detail">{mission.detail}</span>
-                        <span
-                          className="home-mission-track"
-                          role="progressbar"
-                          aria-label={`${mission.title}の進捗`}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={Math.round(mission.progress)}
-                        >
-                          <span style={{ width: `${mission.progress}%` }} />
+          <section className="panel home-missions-panel" aria-labelledby="home-missions-title">
+            <div className="panel-heading">
+              <h2 id="home-missions-title">今日のミッション</h2>
+            </div>
+            <ul className="home-mission-list">
+              {homeMissions.map((mission, index) => {
+                const content = (
+                  <>
+                    <span className="home-mission-icon" aria-hidden="true">
+                      {mission.complete ? '✓' : String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="home-mission-content">
+                      <span className="home-mission-heading">
+                        <strong>{mission.title}</strong>
+                        <span className={mission.status === '進化可能' ? 'home-mission-status is-ready' : 'home-mission-status'}>
+                          {mission.status}
                         </span>
                       </span>
-                    </>
-                  )
+                      <span className="home-mission-detail">{mission.detail}</span>
+                      <span
+                        className="home-mission-track"
+                        role="progressbar"
+                        aria-label={`${mission.title}の進捗`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(mission.progress)}
+                      >
+                        <span style={{ width: `${mission.progress}%` }} />
+                      </span>
+                    </span>
+                  </>
+                )
 
-                  return (
-                  <li
-                    className={[
-                      'home-mission',
-                      mission.complete ? 'is-complete' : '',
-                      mission.status === '進化可能' ? 'is-ready' : '',
-                    ].filter(Boolean).join(' ')}
-                    key={mission.key}
-                  >
-                    {mission.href
-                      ? <a className="home-mission-link" href={mission.href}>{content}</a>
-                      : <div className="home-mission-link">{content}</div>}
-                  </li>
-                  )
-                })}
-              </ul>
+                return (
+                <li
+                  className={[
+                    'home-mission',
+                    mission.complete ? 'is-complete' : '',
+                    mission.status === '進化可能' ? 'is-ready' : '',
+                  ].filter(Boolean).join(' ')}
+                  key={mission.key}
+                >
+                  {mission.href
+                    ? <a className="home-mission-link" href={mission.href}>{content}</a>
+                    : <div className="home-mission-link">{content}</div>}
+                </li>
+                )
+              })}
+            </ul>
+          </section>
+
+          <section className="panel evolution-panel" aria-labelledby="evolution-title">
+            <div className="panel-heading">
+              <h2 id="evolution-title">{currentStageLabel}</h2>
+              <span className="history-count">第{currentStage}段階</span>
+            </div>
+            <section className="evolution-progress" aria-live="polite">
+              <p className={evolution.canEvolve ? 'evolution-ready-message' : 'evolution-next-message'}>
+                {evolution.canEvolve
+                  ? `進化できるよ！${eligibleCriterionLabel}で「${nextEvolutionLabel}」へ`
+                  : evolution.nextStage === null
+                    ? 'すべての進化を達成しました。'
+                    : evolution.nextStage === 2
+                      ? '次の進化：どれか1つ達成で進化'
+                      : '最終形態：目標体重に届けば進化'}
+              </p>
+              {evolution.canEvolve && (
+                <a className="evolution-go-home" href="#/home">ホームで進化させる →</a>
+              )}
+              {evolution.requirements.length > 0 && (
+                <ul className="evolution-requirements">
+                  {evolution.requirements.map((requirement) => {
+                    const unit = getRequirementUnit(requirement.criterion)
+                    const isWeightCriterion =
+                      requirement.criterion === 'weightProgress' || requirement.criterion === 'weightGoal'
+                    const done = requirement.remaining === 0
+                    const progress = requirement.required === 0
+                      ? 100
+                      : Math.min((requirement.current / requirement.required) * 100, 100)
+                    const remainingKg = weightGoal.bestWeightKg !== null && weightGoal.targetWeightKg !== null
+                      ? Math.max(0, weightGoal.bestWeightKg - weightGoal.targetWeightKg)
+                      : null
+                    const remainingText = done
+                      ? '達成！'
+                      : requirement.criterion === 'weightGoal' && weightGoal.status === 'ready' && remainingKg !== null
+                        ? `あと ${Number(remainingKg.toFixed(1)).toLocaleString('ja-JP')} kg`
+                        : `あと ${requirement.remaining.toLocaleString('ja-JP')} ${unit}`
+                    const className = [
+                      'evolution-requirement',
+                      requirement.bonus ? 'is-bonus' : '',
+                      done ? 'is-done' : '',
+                    ].filter(Boolean).join(' ')
+
+                    return (
+                      <li className={className} key={requirement.key}>
+                        <div className="evolution-requirement-heading">
+                          <span>{requirement.criterionLabel}</span>
+                          <strong>
+                            {requirement.current.toLocaleString('ja-JP')} / {requirement.required.toLocaleString('ja-JP')} {unit}
+                          </strong>
+                        </div>
+                        <div className="evolution-progress-track" aria-hidden="true">
+                          <span style={{ width: `${progress}%` }} />
+                        </div>
+                        <div className="evolution-requirement-footer">
+                          <small>{isWeightCriterion && weightGoalHint ? weightGoalHint : remainingText}</small>
+                          <span className="evolution-reward-chip">
+                            {requirement.bonus ? '★ ' : '→ '}{withCharacterName(requirement.stageLabel)}
+                          </span>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {evolution.nextStage !== null && (
+                <details className="evolution-help">
+                  <summary>進化のしくみ</summary>
+                  <ul>
+                    <li>
+                      <b>第2段階</b>：累計歩数・連続達成・目標体重までの道のりの、どれか1つで進化。達成した条件で称号が決まります。
+                    </li>
+                    <li>
+                      <b>連続達成</b>：1日{formattedGoal}歩以上を続けた日数。今日の分は達成した時点で加わり、届かない日があると0日に戻ります。
+                    </li>
+                    <li>
+                      <b>目標体重までの道のり</b>：最初に記録した体重から目標体重までの差のうち、減らせた割合。50%で進化できます。
+                    </li>
+                    <li>
+                      <b>最終形態</b>：目標体重以下の記録が1回でもあれば進化。称号は第2段階のルートを引き継ぎます。
+                    </li>
+                    <li>
+                      <b>★ {withCharacterName('真・やせっち')}</b>：最終形態のとき、累計20万歩と最長30日連続の両方を達成していると変身します。
+                    </li>
+                  </ul>
+                </details>
+              )}
             </section>
-          </div>
-          <section className="summary-grid missions-summary-grid" aria-label="成長と歩数の記録">
-              <article className="summary-card total-card">
-                <span className="card-label">累計歩数</span>
-                <strong>{recordSummary.totalSteps.toLocaleString('ja-JP')}</strong>
-                <span className="card-caption">これまでに歩いた歩数</span>
-              </article>
-              <article className="summary-card">
-                <span className="card-label">連続達成</span>
-                <strong>
-                  {evolution.eligibility.streakDays}
-                  <small> 日</small>
-                </strong>
-                <span className="card-caption">
-                  毎日{goal.toLocaleString('ja-JP')}歩以上を続けた日数（途切れると0日）
-                </span>
-              </article>
-              <article className="summary-card">
-                <span className="card-label">今週の目標達成</span>
-                <strong>
-                  {weeklySummary.achievedDays}
-                  <small> / 7 日</small>
-                </strong>
-                <span className="card-caption">月曜日から日曜日</span>
-              </article>
-              <article className={evolution.canEvolve ? 'summary-card growth-summary-card is-ready' : 'summary-card growth-summary-card'}>
-                <span className="card-label">次の成長</span>
-                <strong>{evolution.nextStage === null ? '達成' : `${Math.round(nextGrowthProgress)}%`}</strong>
-                <span className="card-caption">{nextGrowthDescription}</span>
-                <span className="growth-summary-track" aria-hidden="true">
-                  <span style={{ width: `${nextGrowthProgress}%` }} />
-                </span>
-              </article>
-              <a className="summary-card home-weight-summary" href="#/records">
-                <span className="card-label">今日の体重記録</span>
-                <strong>{hasWeightRecordToday ? '記録済み' : '未記録'}</strong>
-                <span className="card-caption">タップして記録画面へ</span>
-              </a>
+          </section>
+
+          <section className="summary-grid missions-summary-grid" aria-label="これまでの記録">
+            <article className="summary-card">
+              <span className="card-label">累計歩数</span>
+              <strong>{recordSummary.totalSteps.toLocaleString('ja-JP')}</strong>
+            </article>
+            <article className="summary-card">
+              <span className="card-label">連続達成</span>
+              <strong>{evolution.eligibility.streakDays}<small> 日</small></strong>
+            </article>
+            <article className="summary-card">
+              <span className="card-label">今週の達成</span>
+              <strong>{weeklySummary.achievedDays}<small> / 7 日</small></strong>
+            </article>
           </section>
         </div>
-      )}
-
-      {page === 'character' && (
-        <section className="panel character-panel" aria-labelledby="character-title">
-          <div className="panel-heading">
-            <div>
-              <h2 id="character-title">{currentStageLabel}</h2>
-            </div>
-            <span className="history-count">第{currentStage}段階</span>
-          </div>
-          <section className="evolution-progress" aria-live="polite">
-            <p className={evolution.canEvolve ? 'evolution-ready-message' : 'evolution-next-message'}>
-              {evolution.canEvolve
-                ? `進化できるよ！${eligibleCriterionLabel}で「${nextEvolutionLabel}」へ`
-                : evolution.nextStage === null
-                  ? 'すべての進化を達成しました。'
-                  : evolution.nextStage === 2
-                    ? '次の進化：どれか1つ達成で進化'
-                    : '最終形態：目標体重に届けば進化'}
-            </p>
-            {evolution.requirements.length > 0 && (
-              <ul className="evolution-requirements">
-                {evolution.requirements.map((requirement) => {
-                  const unit = getRequirementUnit(requirement.criterion)
-                  const isWeightCriterion =
-                    requirement.criterion === 'weightProgress' || requirement.criterion === 'weightGoal'
-                  const done = requirement.remaining === 0
-                  const progress = requirement.required === 0
-                    ? 100
-                    : Math.min((requirement.current / requirement.required) * 100, 100)
-                  const remainingKg = weightGoal.bestWeightKg !== null && weightGoal.targetWeightKg !== null
-                    ? Math.max(0, weightGoal.bestWeightKg - weightGoal.targetWeightKg)
-                    : null
-                  const remainingText = done
-                    ? '達成！'
-                    : requirement.criterion === 'weightGoal' && weightGoal.status === 'ready' && remainingKg !== null
-                      ? `あと ${Number(remainingKg.toFixed(1)).toLocaleString('ja-JP')} kg`
-                      : `あと ${requirement.remaining.toLocaleString('ja-JP')} ${unit}`
-                  const className = [
-                    'evolution-requirement',
-                    requirement.bonus ? 'is-bonus' : '',
-                    done ? 'is-done' : '',
-                  ].filter(Boolean).join(' ')
-
-                  return (
-                    <li className={className} key={requirement.key}>
-                      <div className="evolution-requirement-heading">
-                        <span>{requirement.criterionLabel}</span>
-                        <strong>
-                          {requirement.current.toLocaleString('ja-JP')} / {requirement.required.toLocaleString('ja-JP')} {unit}
-                        </strong>
-                      </div>
-                      <div className="evolution-progress-track" aria-hidden="true">
-                        <span style={{ width: `${progress}%` }} />
-                      </div>
-                      <div className="evolution-requirement-footer">
-                        <small>{isWeightCriterion && weightGoalHint ? weightGoalHint : remainingText}</small>
-                        <span className="evolution-reward-chip">
-                          {requirement.bonus ? '★ ' : '→ '}{requirement.stageLabel}
-                        </span>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            {evolution.nextStage !== null && (
-              <details className="evolution-help">
-                <summary>進化のしくみ</summary>
-                <ul>
-                  <li>
-                    <b>第2段階</b>：累計歩数・連続達成・目標体重までの道のりの、どれか1つで進化。達成した条件で称号が決まります。
-                  </li>
-                  <li>
-                    <b>連続達成</b>：1日{formattedGoal}歩以上を続けた日数。今日の分は達成した時点で加わり、届かない日があると0日に戻ります。
-                  </li>
-                  <li>
-                    <b>目標体重までの道のり</b>：最初に記録した体重から目標体重までの差のうち、減らせた割合。50%で進化できます。
-                  </li>
-                  <li>
-                    <b>最終形態</b>：目標体重以下の記録が1回でもあれば進化。称号は第2段階のルートを引き継ぎます。
-                  </li>
-                  <li>
-                    <b>★ 真・やせっち</b>：最終形態のとき、累計20万歩と最長30日連続の両方を達成していると変身します。
-                  </li>
-                </ul>
-              </details>
-            )}
-          </section>
-          <iframe
-            key={currentStage}
-            className="character-frame"
-            src={`/character/character.html?stage=${currentStage}&embed=1`}
-            title="歩数の進捗に応じて進化するキャラクター"
-            loading="lazy"
-            ref={setCharacterFrameRef}
-            onLoad={handleCharacterFrameLoad}
-          />
-        </section>
       )}
 
       {page === 'records' && recordsView === 'weight' && (
