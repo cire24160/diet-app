@@ -513,19 +513,7 @@ body.field-mode #flash {
   .field-cloud { animation: none; }
 }
 
-/* 進化後専用パーツは初期状態で非表示 */
-.stage-part { opacity: 0; transition: opacity .4s; }
-
-/* ステージ2 */
-#character[data-stage="2"] #sprout     { opacity: 0; }   /* 元の芽を隠す */
-#character[data-stage="2"] .s2         { opacity: 1; }
-#character[data-stage="2"] #rig        { scale: 1.12; }  /* 少し大きく */
-
-/* ステージ3 */
-#character[data-stage="3"] .s2         { opacity: 1; }
-#character[data-stage="3"] .s3         { opacity: 1; }
-#character[data-stage="3"] #rig        { scale: 1.25; }
-#character[data-stage="3"] #body       { filter: drop-shadow(0 0 8px #ffe98a); }
+/* 段階ごとの大きさ・画像の差し替えは ms.js の STAGES で行う（下の「進化段階ごとの芽・花」も参照） */
 
 /* 進化演出 */
 #flash.on { animation: evolveFlash .9s ease-out; }
@@ -539,4 +527,14 @@ body.field-mode #flash {
   0%,100% { transform: translateY(0) scale(1); }
   30%     { transform: translateY(-14px) scale(.9, 1.1); }
   60%     { transform: translateY(0) scale(1.1, .9); }
+}
+/* ---------- 進化段階ごとの芽・花（Lv.2〜4 はつぼみの画像。縦横比が違うので位置を合わせる） ---------- */
+#character[data-stage="2"] #sprout,
+#character[data-stage="3"] #sprout,
+#character[data-stage="4"] #sprout {
+  left: 94px;
+  top: -52px;
+  width: 66px;
+  height: 59px;
+  transform-origin: 31px 58px;
 }

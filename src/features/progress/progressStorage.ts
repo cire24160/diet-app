@@ -100,10 +100,15 @@ export function normalizeProgressData(value: unknown): ProgressData {
     throw new Error('保存データの形式が正しくありません。データを確認してください。')
   }
 
+  // 以前の3段階の仕組みの最終形態（段階3＋ルートあり）は、目標体重を達成して
+  // たどり着いたものなので、今の Lv.4 に読み替える。今の仕組みではルートを保存しない。
+  const isOldFinalStage = value.evolutionStage === 3 &&
+    value.evolutionRoute !== null && value.evolutionRoute !== undefined
+
   return {
     ...value,
-    evolutionStage: value.evolutionStage ?? null,
-    evolutionRoute: value.evolutionRoute ?? null,
+    evolutionStage: isOldFinalStage ? 4 : value.evolutionStage ?? null,
+    evolutionRoute: isOldFinalStage ? null : value.evolutionRoute ?? null,
     gameSettings: value.gameSettings ?? { ...DEFAULT_GAME_SETTINGS },
   }
 }

@@ -1,55 +1,65 @@
-import type { EvolutionRoute } from './types.ts'
-
-interface StageTwoRouteDefinition {
-  /** 条件の名前（画面表示用） */
-  criterionLabel: string
-  criterion: 'totalSteps' | 'streakDays' | 'weightProgress'
-  requirement: number
-  /** 段階2の称号 */
-  label: string
-  /** 段階2をこのルートで進化し、最終形態になったときの称号 */
-  finalLabel: string
-}
+import type { EvolutionCriterion } from './types.ts'
 
 export const DEFAULT_DAILY_STEP_GOAL = 7_000
 
-export const STAGE_ONE_LABEL = 'よちよちやせっち'
+/** 進化段階は Lv.1〜Lv.4 */
+export const MAX_EVOLUTION_STAGE = 4
 
-/** 段階1→2：どれか1つを達成すれば進化。達成したルートで称号が決まる */
-export const STAGE_TWO_ROUTES: Record<EvolutionRoute, StageTwoRouteDefinition> = {
-  distance: {
-    criterionLabel: '累計歩数',
-    criterion: 'totalSteps',
-    requirement: 50_000,
-    label: '疾風のやせっち',
-    finalLabel: '伝説の健脚やせっち',
-  },
-  consistency: {
-    criterionLabel: '連続達成',
-    criterion: 'streakDays',
-    requirement: 7,
-    label: '律儀なやせっち',
-    finalLabel: '鋼の意志やせっち',
-  },
-  weight: {
-    criterionLabel: '目標体重までの道のり',
-    criterion: 'weightProgress',
-    /** 最初の体重から目標体重までの差のうち、何%減らせば進化するか */
-    requirement: 50,
-    label: 'すっきりやせっち',
-    finalLabel: '理想のやせっち',
-  },
+/** 段階ごとの称号（見た目：芽 → つぼみ → ほころぶ花 → 満開） */
+export const STAGE_LABELS: Record<number, string> = {
+  1: 'よちよちやせっち',
+  2: 'つぼみやせっち',
+  3: 'ほころびやせっち',
+  4: '満開やせっち',
 }
 
-/** 段階2→3（最終形態）：目標体重以下の記録が1回でもあれば進化 */
-export const FINAL_STAGE_CRITERION_LABEL = '目標体重'
+export interface StageCriterionDefinition {
+  criterion: Extract<EvolutionCriterion, 'weightProgress' | 'totalSteps' | 'streakDays'>
+  /** 条件の名前（画面表示用） */
+  label: string
+  requirement: number
+}
 
-/** 最終形態で、歩数の両方の実績を達成していたときの特別な称号 */
-export const MASTER_FINAL_LABEL = '真・やせっち'
-export const MASTER_REQUIREMENTS = {
-  totalSteps: 200_000,
-  /** これまでで一番長い連続達成日数 */
-  longestStreakDays: 30,
-} as const
+export interface StageRequirementDefinition {
+  /**
+   * any: どれか1つを達成すれば進化
+   * all: すべて達成が必要
+   */
+  mode: 'any' | 'all'
+  criteria: StageCriterionDefinition[]
+}
 
-export const MAX_EVOLUTION_STAGE = 3
+const WEIGHT_LABEL = '目標体重までの達成度'
+const TOTAL_STEPS_LABEL = '累計歩数'
+const STREAK_LABEL = '連続達成'
+
+/**
+ * その段階に進化するための条件。
+ * 目標体重までの達成度は、最初の体重から目標体重までの差のうち何%減らせたか。
+ * 連続達成は、1日の歩数目標を連続で達成した日数。
+ */
+export const STAGE_REQUIREMENTS: Record<number, StageRequirementDefinition> = {
+  2: {
+    mode: 'any',
+    criteria: [
+      { criterion: 'weightProgress', label: WEIGHT_LABEL, requirement: 25 },
+      { criterion: 'totalSteps', label: TOTAL_STEPS_LABEL, requirement: 50_000 },
+      { criterion: 'streakDays', label: STREAK_LABEL, requirement: 9 },
+    ],
+  },
+  3: {
+    mode: 'any',
+    criteria: [
+      { criterion: 'weightProgress', label: WEIGHT_LABEL, requirement: 50 },
+      { criterion: 'totalSteps', label: TOTAL_STEPS_LABEL, requirement: 100_000 },
+      { criterion: 'streakDays', label: STREAK_LABEL, requirement: 18 },
+    ],
+  },
+  4: {
+    // 最終形態は目標体重の達成が必須（目標体重以下の記録が1回でもあれば達成）
+    mode: 'all',
+    criteria: [
+      { criterion: 'weightProgress', label: WEIGHT_LABEL, requirement: 100 },
+    ],
+  },
+}

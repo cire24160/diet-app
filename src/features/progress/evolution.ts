@@ -1,19 +1,16 @@
 import {
   DEFAULT_DAILY_STEP_GOAL,
-  FINAL_STAGE_CRITERION_LABEL,
-  MASTER_FINAL_LABEL,
-  MASTER_REQUIREMENTS,
   MAX_EVOLUTION_STAGE,
-  STAGE_ONE_LABEL,
-  STAGE_TWO_ROUTES,
+  STAGE_LABELS,
+  STAGE_REQUIREMENTS,
 } from './evolutionConfig.ts'
-import { calculateLongestStreakDays, calculateStreakDays } from './streak.ts'
+import type { StageCriterionDefinition } from './evolutionConfig.ts'
+import { calculateStreakDays } from './streak.ts'
 import { aggregateStepRecords, getLocalDateKey } from './stepRecords.ts'
 import type {
   DailyStepRecord,
   EvolutionRequirementProgress,
   EvolutionResult,
-  EvolutionRoute,
   EvolutionStatus,
   WeightGoalSummary,
   WeightRecord,
@@ -25,7 +22,12 @@ export interface WeightGoalInput {
 }
 
 const NO_WEIGHT_GOAL: WeightGoalInput = { weightRecords: [], targetWeightKg: null }
-const STAGE_TWO_ROUTE_ORDER: readonly EvolutionRoute[] = ['distance', 'consistency', 'weight']
+
+interface EvolutionValues {
+  totalSteps: number
+  streakDays: number
+  weightGoal: WeightGoalSummary
+}
 
 export function summarizeWeightGoal({
   weightRecords,
@@ -51,14 +53,22 @@ export function summarizeWeightGoal({
   }
 }
 
-function getStageTwoProgress(
-  route: EvolutionRoute,
-  values: { totalSteps: number; streakDays: number; weightGoal: WeightGoalSummary },
-): number {
-  const { criterion } = STAGE_TWO_ROUTES[route]
-  if (criterion === 'totalSteps') return values.totalSteps
-  if (criterion === 'streakDays') return values.streakDays
+function getCriterionValue(definition: StageCriterionDefinition, values: EvolutionValues): number {
+  if (definition.criterion === 'totalSteps') return values.totalSteps
+  if (definition.criterion === 'streakDays') return values.streakDays
   return values.weightGoal.progressPercent
+}
+
+function isCriterionMet(definition: StageCriterionDefinition, values: EvolutionValues): boolean {
+  return getCriterionValue(definition, values) >= definition.requirement
+}
+
+/** その段階の条件を満たしているか */
+function meetsStage(stage: number, values: EvolutionValues): boolean {
+  const { mode, criteria } = STAGE_REQUIREMENTS[stage]
+  return mode === 'any'
+    ? criteria.some((definition) => isCriterionMet(definition, values))
+    : criteria.every((definition) => isCriterionMet(definition, values))
 }
 
 export function determineEvolution(
@@ -69,33 +79,24 @@ export function determineEvolution(
 ): EvolutionResult {
   const { totalSteps } = aggregateStepRecords(records)
   const streakDays = calculateStreakDays(records, goal, today)
-  const longestStreakDays = calculateLongestStreakDays(records, goal)
   const weightGoal = summarizeWeightGoal(weight)
   const values = { totalSteps, streakDays, weightGoal }
 
-  const route = STAGE_TWO_ROUTE_ORDER.find((candidate) =>
-    getStageTwoProgress(candidate, values) >= STAGE_TWO_ROUTES[candidate].requirement,
-  ) ?? null
-  const stage = weightGoal.reached ? 3 : route !== null ? 2 : 1
-
-  return {
-    stage,
-    route,
-    totalSteps,
-    streakDays,
-    longestStreakDays,
-    weightGoal,
-    masterAchieved:
-      totalSteps >= MASTER_REQUIREMENTS.totalSteps &&
-      longestStreakDays >= MASTER_REQUIREMENTS.longestStreakDays,
+  // 条件を満たしている一番上の段階（Lv.4 は目標体重の達成が必須）
+  let stage = 1
+  for (let candidate = MAX_EVOLUTION_STAGE; candidate > 1; candidate -= 1) {
+    if (meetsStage(candidate, values)) {
+      stage = candidate
+      break
+    }
   }
+
+  return { stage, totalSteps, streakDays, weightGoal }
 }
 
 export interface EvolutionStatusInput {
   records: readonly DailyStepRecord[]
   currentStage: number
-  /** 保存済みのルート（段階2で決まったもの） */
-  currentRoute: EvolutionRoute | null
   goal?: number
   today?: string
   weight?: WeightGoalInput
@@ -104,7 +105,6 @@ export interface EvolutionStatusInput {
 export function getEvolutionStatus({
   records,
   currentStage,
-  currentRoute,
   goal = DEFAULT_DAILY_STEP_GOAL,
   today = getLocalDateKey(),
   weight = NO_WEIGHT_GOAL,
@@ -114,96 +114,45 @@ export function getEvolutionStatus({
   }
 
   const eligibility = determineEvolution(records, goal, today, weight)
+  // 進化は1段階ずつ
   const nextStage = currentStage < MAX_EVOLUTION_STAGE ? currentStage + 1 : null
   const canEvolve = nextStage !== null && eligibility.stage >= nextStage
-  // 最終形態へは、段階2で決まったルートを引き継ぐ
-  const nextRoute = nextStage === 3 ? currentRoute ?? eligibility.route : eligibility.route
-  const finalLabel = getEvolutionStageLabel(3, nextRoute, eligibility.masterAchieved)
+  const nextDefinition = nextStage !== null ? STAGE_REQUIREMENTS[nextStage] : null
 
-  let requirements: EvolutionRequirementProgress[] = []
-  if (nextStage === 2) {
-    requirements = STAGE_TWO_ROUTE_ORDER.map((route) => {
-      const definition = STAGE_TWO_ROUTES[route]
-      const current = getStageTwoProgress(route, eligibility)
+  const requirements: EvolutionRequirementProgress[] = nextDefinition && nextStage !== null
+    ? nextDefinition.criteria.map((definition) => {
+      const current = getCriterionValue(definition, eligibility)
       return {
-        key: route,
+        key: `${nextStage}-${definition.criterion}`,
         criterion: definition.criterion,
-        criterionLabel: definition.criterionLabel,
-        stageLabel: definition.label,
-        bonus: false,
+        criterionLabel: definition.label,
+        stageLabel: STAGE_LABELS[nextStage],
         current,
         required: definition.requirement,
         remaining: Math.max(0, definition.requirement - current),
       }
     })
-  } else if (nextStage === 3) {
-    const masterLabel = MASTER_FINAL_LABEL
-    requirements = [
-      {
-        key: 'weightGoal',
-        criterion: 'weightGoal',
-        criterionLabel: FINAL_STAGE_CRITERION_LABEL,
-        stageLabel: finalLabel,
-        bonus: false,
-        current: eligibility.weightGoal.progressPercent,
-        required: 100,
-        remaining: Math.max(0, 100 - eligibility.weightGoal.progressPercent),
-      },
-      {
-        key: 'masterTotalSteps',
-        criterion: 'totalSteps',
-        criterionLabel: '累計歩数',
-        stageLabel: masterLabel,
-        bonus: true,
-        current: eligibility.totalSteps,
-        required: MASTER_REQUIREMENTS.totalSteps,
-        remaining: Math.max(0, MASTER_REQUIREMENTS.totalSteps - eligibility.totalSteps),
-      },
-      {
-        key: 'masterLongestStreak',
-        criterion: 'longestStreakDays',
-        criterionLabel: '最長連続達成',
-        stageLabel: masterLabel,
-        bonus: true,
-        current: eligibility.longestStreakDays,
-        required: MASTER_REQUIREMENTS.longestStreakDays,
-        remaining: Math.max(
-          0,
-          MASTER_REQUIREMENTS.longestStreakDays - eligibility.longestStreakDays,
-        ),
-      },
-    ]
-  }
+    : []
+
+  const achieved = canEvolve && nextDefinition
+    ? nextDefinition.criteria.find((definition) => isCriterionMet(definition, eligibility))
+    : undefined
 
   return {
     currentStage,
     availableStage: eligibility.stage,
     nextStage,
     canEvolve,
-    nextRoute,
-    nextStageLabel: canEvolve && nextStage !== null
-      ? getEvolutionStageLabel(nextStage, nextRoute, eligibility.masterAchieved)
-      : null,
-    achievedCriterionLabel: !canEvolve
-      ? null
-      : nextStage === 3
-        ? FINAL_STAGE_CRITERION_LABEL
-        : eligibility.route !== null
-          ? STAGE_TWO_ROUTES[eligibility.route].criterionLabel
-          : null,
+    requirementMode: nextDefinition?.mode ?? null,
+    nextStageLabel: canEvolve && nextStage !== null ? STAGE_LABELS[nextStage] : null,
+    achievedCriterionLabel: achieved?.label ?? null,
     eligibility,
     requirements,
   }
 }
 
-export function getEvolutionStageLabel(
-  stage: number,
-  route: EvolutionRoute | null,
-  masterAchieved = false,
-): string {
-  if (stage === 1) return STAGE_ONE_LABEL
-  const definition = STAGE_TWO_ROUTES[route ?? 'distance']
-  if (stage === 2) return definition.label
-  if (stage === 3) return masterAchieved ? MASTER_FINAL_LABEL : definition.finalLabel
-  throw new RangeError(`第${stage}段階の称号はありません。`)
+export function getEvolutionStageLabel(stage: number): string {
+  const label = STAGE_LABELS[stage]
+  if (label === undefined) throw new RangeError(`Lv.${stage}の称号はありません。`)
+  return label
 }

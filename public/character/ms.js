@@ -56,17 +56,26 @@
   //   （回転の基準点がずれるため）。画像がまだ無ければ parts は空のままでOK。
   //   その場合は大きさ・光の色だけが変わります。
   // ---------------------------------------------------------------
-  var MAX_STAGE = 3;
+  var MAX_STAGE = 4;
+  // Lv.1 芽 → Lv.2 つぼみ → Lv.3 ほころぶ花 → Lv.4 満開。
+  // 服（Tシャツ・ジャージ・タンクトップ）や花の画像ができたら、parts に足すだけで差し替わる。
+  //   例：body: 'assets/parts/body_3.png', arm_left: 'assets/parts/arm_left_4.png'
+  //   画像は第1段階の同じパーツと同じ大きさ・向きで書き出す（回転の中心がずれないように）。
+  //   大きさが違う画像は character.css の #character[data-stage="N"] #パーツ名 で位置を合わせる。
   var STAGES = {
     1: { scale: 1.0, glow: null, parts: {} },
-    2: { scale: 1.1, glow: null, parts: {
-      // sprout:    'assets/parts/sprout_2.png',
-      // body:      'assets/parts/body_2.png'
+    2: { scale: 1.05, glow: null, parts: {
+      sprout: 'assets/parts/sprou-2t.png'
+      // body: 'assets/parts/body_2.png'        Tシャツ＋短パン
     } },
-    3: { scale: 1.2, glow: null, parts: {
-      // sprout:    'assets/parts/sprout_3.png',
-      // body:      'assets/parts/body_3.png',
-      // head_base: 'assets/parts/head_base_3.png'
+    3: { scale: 1.1, glow: null, parts: {
+      sprout: 'assets/parts/sprou-2t.png'     // 花の画像ができたら差し替え（sprout_3.png など）
+      // body: 'assets/parts/body_3.png'        ジャージ
+    } },
+    4: { scale: 1.15, glow: 'radial-gradient(circle, rgba(255,214,228,.95), rgba(255,190,215,.45) 45%, rgba(255,190,215,0) 70%)', parts: {
+      sprout: 'assets/parts/sprou-2t.png'     // 満開の花の画像ができたら差し替え（sprout_4.png など）
+      // body: 'assets/parts/body_4.png'        タンクトップ
+      // arm_left / arm_right: 力こぶの腕
     } }
   };
   // 例：段階2から光の色を変えたいときは  glow: 'rgba(255,233,138,.8)'  のように書く
@@ -345,7 +354,7 @@
   });
 
   function updateStatusText() {
-    el.status.textContent = 'いまの動き：' + STATE_LABEL[state] + '（第' + stage + '段階）';
+    el.status.textContent = 'いまの動き：' + STATE_LABEL[state] + '（Lv.' + stage + '）';
   }
 
   function updateEvolutionButton() {

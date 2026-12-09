@@ -32,7 +32,7 @@ export interface GameSettings {
 
 export type AppPage = 'home' | 'missions' | 'records' | 'settings'
 
-/** 段階2へ進化したルート。最終形態の称号もこれで決まる */
+/** 以前の3段階の仕組みで、段階2へ進化した条件。今は保存済みデータの読み込みにだけ使う */
 export type EvolutionRoute = 'distance' | 'consistency' | 'weight'
 
 export interface StepRecordSummary {
@@ -64,14 +64,9 @@ export interface WeightGoalSummary {
 export interface EvolutionResult {
   /** 条件上たどり着ける段階 */
   stage: number
-  /** 段階2以上に届いているときの、段階2のルート */
-  route: EvolutionRoute | null
   totalSteps: number
   streakDays: number
-  longestStreakDays: number
   weightGoal: WeightGoalSummary
-  /** 累計歩数と最長連続日数の両方で特別な条件を達成しているか */
-  masterAchieved: boolean
 }
 
 export type EvolutionCriterion =
@@ -85,10 +80,8 @@ export interface EvolutionRequirementProgress {
   key: string
   criterion: EvolutionCriterion
   criterionLabel: string
-  /** この条件を満たしたときの称号 */
+  /** この条件で進化したときの称号 */
   stageLabel: string
-  /** 進化に必須ではない、称号を変えるための条件か */
-  bonus: boolean
   current: number
   required: number
   remaining: number
@@ -99,8 +92,8 @@ export interface EvolutionStatus {
   availableStage: number
   nextStage: number | null
   canEvolve: boolean
-  /** 今進化したときに保存するルート */
-  nextRoute: EvolutionRoute | null
+  /** any: どれか1つで進化 / all: すべて必要 */
+  requirementMode: 'any' | 'all' | null
   /** 今進化したときの称号 */
   nextStageLabel: string | null
   /** 進化できるようになった条件の名前 */

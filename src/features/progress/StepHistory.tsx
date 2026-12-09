@@ -244,7 +244,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
           data = {
             ...data,
             evolutionStage: previousEvolution.stage,
-            evolutionRoute: previousEvolution.route,
+            evolutionRoute: null,
           }
         }
 
@@ -283,22 +283,16 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const evolution = getEvolutionStatus({
     records: stepRecords,
     currentStage,
-    currentRoute: progressData.evolutionRoute,
     goal,
     weight: progressData,
   })
   const canEvolve = evolution.canEvolve
-  const nextEvolutionRoute = evolution.nextRoute
   const nextEvolutionStage = evolution.nextStage
   const gameSettings = progressData.gameSettings
   // 称号の「やせっち」を、設定したキャラクターの名前に置き換える
   const withCharacterName = (label: string) =>
     label.replaceAll('やせっち', gameSettings.characterName)
-  const currentStageLabel = withCharacterName(getEvolutionStageLabel(
-    currentStage,
-    progressData.evolutionRoute,
-    evolution.eligibility.masterAchieved,
-  ))
+  const currentStageLabel = withCharacterName(getEvolutionStageLabel(currentStage))
   const eligibleCriterionLabel = evolution.achievedCriterionLabel
   const nextEvolutionLabel = evolution.nextStageLabel === null
     ? null
@@ -411,7 +405,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     {
       key: 'weight',
       title: '今日の体重を記録する',
-      detail: hasWeightRecordToday ? '今日の記録は保存済み' : '体重は最終形態への進化に使われます',
+      detail: hasWeightRecordToday ? '今日の記録は保存済み' : '体重を記録すると進化が近づきます',
       progress: hasWeightRecordToday ? 100 : 0,
       status: hasWeightRecordToday ? '達成' : '未記録',
       complete: hasWeightRecordToday,
@@ -515,7 +509,8 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         {
           ...progressData,
           evolutionStage: nextEvolutionStage,
-          evolutionRoute: nextEvolutionRoute,
+          // 今の4段階の仕組みではルートを保存しない
+          evolutionRoute: null,
         },
         `${eligibleCriterionLabel}の条件を達成して「${nextEvolutionLabel}」に進化しました！`,
       )
@@ -548,7 +543,6 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     canEvolve,
     eligibleCriterionLabel,
     nextEvolutionLabel,
-    nextEvolutionRoute,
     nextEvolutionStage,
     persistProgressData,
     progressData,
@@ -711,7 +705,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         data = {
           ...data,
           evolutionStage: previousEvolution.stage,
-          evolutionRoute: previousEvolution.stage > 1 ? previousEvolution.route : null,
+          evolutionRoute: null,
         }
         await waitForFirestore(saveUserProgressData(userId, data))
       }
@@ -792,7 +786,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
             <button className="primary-button" type="submit">目標を保存</button>
           </div>
           <p className="storage-note">
-            目標体重は、最終形態への進化の条件になります。
+            目標体重までの達成度で進化し、目標体重に届くと最終形態（Lv.4）になります。
           </p>
         </form>
       )}
@@ -1025,7 +1019,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
 
           <div className="home-hud-top">
             <a className="home-hud-chip" href="#/missions">
-              <span>第{currentStage}段階</span>
+              <span>Lv.{currentStage}</span>
               <strong>{currentStageLabel}</strong>
             </a>
             <div className="home-hud-steps">
@@ -1147,7 +1141,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                     <button className="primary-button" type="submit">体重を保存</button>
                     {progressData.targetWeightKg === null && (
                       <p className="home-weight-hint">
-                        <a href="#/settings">設定</a>で目標体重を決めると、最終形態をめざせます。
+                        <a href="#/settings">設定</a>で目標体重を決めると、体重でも進化できます。
                       </p>
                     )}
                   </form>
@@ -1214,7 +1208,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
           <section className="panel evolution-panel" aria-labelledby="evolution-title">
             <div className="panel-heading">
               <h2 id="evolution-title">{currentStageLabel}</h2>
-              <span className="history-count">第{currentStage}段階</span>
+              <span className="history-count">Lv.{currentStage}</span>
             </div>
             <section className="evolution-progress" aria-live="polite">
               <p className={evolution.canEvolve ? 'evolution-ready-message' : 'evolution-next-message'}>
@@ -1222,9 +1216,9 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                   ? `進化できるよ！${eligibleCriterionLabel}で「${nextEvolutionLabel}」へ`
                   : evolution.nextStage === null
                     ? 'すべての進化を達成しました。'
-                    : evolution.nextStage === 2
-                      ? '次の進化：どれか1つ達成で進化'
-                      : '最終形態：目標体重に届けば進化'}
+                    : evolution.requirementMode === 'any'
+                      ? `Lv.${evolution.nextStage}へ：どれか1つ達成で進化`
+                      : `Lv.${evolution.nextStage}（最終形態）へ：目標体重の達成が必要`}
               </p>
               {evolution.canEvolve && (
                 <a className="evolution-go-home" href="#/home">ホームで進化させる →</a>
@@ -1244,12 +1238,12 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                       : null
                     const remainingText = done
                       ? '達成！'
-                      : requirement.criterion === 'weightGoal' && weightGoal.status === 'ready' && remainingKg !== null
+                      : requirement.criterion === 'weightProgress' && requirement.required === 100 &&
+                        weightGoal.status === 'ready' && remainingKg !== null
                         ? `あと ${Number(remainingKg.toFixed(1)).toLocaleString('ja-JP')} kg`
                         : `あと ${requirement.remaining.toLocaleString('ja-JP')} ${unit}`
                     const className = [
                       'evolution-requirement',
-                      requirement.bonus ? 'is-bonus' : '',
                       done ? 'is-done' : '',
                     ].filter(Boolean).join(' ')
 
@@ -1267,7 +1261,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                         <div className="evolution-requirement-footer">
                           <small>{isWeightCriterion && weightGoalHint ? weightGoalHint : remainingText}</small>
                           <span className="evolution-reward-chip">
-                            {requirement.bonus ? '★ ' : '→ '}{withCharacterName(requirement.stageLabel)}
+                            → {withCharacterName(requirement.stageLabel)}
                           </span>
                         </div>
                       </li>
@@ -1280,19 +1274,22 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                   <summary>進化のしくみ</summary>
                   <ul>
                     <li>
-                      <b>第2段階</b>：累計歩数・連続達成・目標体重までの道のりの、どれか1つで進化。達成した条件で称号が決まります。
+                      <b>Lv.2 {withCharacterName('つぼみやせっち')}</b>：目標体重までの達成度25%・累計5万歩・連続達成9日の、どれか1つで進化。
+                    </li>
+                    <li>
+                      <b>Lv.3 {withCharacterName('ほころびやせっち')}</b>：達成度50%・累計10万歩・連続達成18日の、どれか1つで進化。
+                    </li>
+                    <li>
+                      <b>Lv.4 {withCharacterName('満開やせっち')}</b>：目標体重の達成が必須。目標体重以下の記録が1回でもあれば進化。
+                    </li>
+                    <li>
+                      <b>目標体重までの達成度</b>：最初に記録した体重から目標体重までの差のうち、減らせた割合。
                     </li>
                     <li>
                       <b>連続達成</b>：1日{formattedGoal}歩以上を続けた日数。今日の分は達成した時点で加わり、届かない日があると0日に戻ります。
                     </li>
                     <li>
-                      <b>目標体重までの道のり</b>：最初に記録した体重から目標体重までの差のうち、減らせた割合。50%で進化できます。
-                    </li>
-                    <li>
-                      <b>最終形態</b>：目標体重以下の記録が1回でもあれば進化。称号は第2段階のルートを引き継ぎます。
-                    </li>
-                    <li>
-                      <b>★ {withCharacterName('真・やせっち')}</b>：最終形態のとき、累計20万歩と最長30日連続の両方を達成していると変身します。
+                      進化は1段階ずつ。条件を満たしたら、ホームの「進化させる」ボタンで進化します。
                     </li>
                   </ul>
                 </details>
