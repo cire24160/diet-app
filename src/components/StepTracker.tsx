@@ -1,63 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { StepData } from '../types/health.ts'
-import {
-  calculateCalories,
-  getLocalDateKey,
-  getTodaySteps,
-  updateStepsManually,
-} from '../services/healthService.ts'
+import { calculateCalories, getLocalDateKey } from '../services/healthService.ts'
 import './StepTracker.css'
 
 interface StepTrackerProps {
   dailyGoal: number
-  onStepsChange?: (stepData: StepData, wasRecorded?: boolean) => void
+  todaySteps: number
+  onStepsChange?: (stepData: StepData) => Promise<void>
 }
 
-export function StepTracker({ dailyGoal, onStepsChange }: StepTrackerProps) {
-  const [stepData, setStepData] = useState<StepData>({
+export function StepTracker({ dailyGoal, todaySteps, onStepsChange }: StepTrackerProps) {
+  const [stepData, setStepData] = useState<StepData>(() => ({
     date: getLocalDateKey(),
-    steps: 0,
+    steps: todaySteps,
     source: 'manual',
-  })
-  const [isLoading, setIsLoading] = useState(true)
-  const [inputSteps, setInputSteps] = useState('')
+  }))
+  const [inputSteps, setInputSteps] = useState(todaySteps > 0 ? String(todaySteps) : '')
+  const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
 
-  useEffect(() => {
-    let active = true
+  const [previousTodaySteps, setPreviousTodaySteps] = useState(todaySteps)
+  if (todaySteps !== previousTodaySteps) {
+    setPreviousTodaySteps(todaySteps)
+    setStepData({ date: getLocalDateKey(), steps: todaySteps, source: 'manual' })
+    setInputSteps(todaySteps > 0 ? String(todaySteps) : '')
+  }
 
-    getTodaySteps()
-      .then((data) => {
-        if (active) {
-          const currentData = data ?? {
-            date: getLocalDateKey(),
-            steps: 0,
-            source: 'manual' as const,
-          }
-          setStepData(currentData)
-          setInputSteps(data ? String(data.steps) : '')
-          if (data) {
-            onStepsChange?.(data, false)
-          }
-          setIsLoading(false)
-        }
-      })
-      .catch((error: unknown) => {
-        console.error('今日の歩数を読み込めませんでした。', error)
-        if (active) {
-          setErrorMessage('歩数データを読み込めませんでした。ブラウザーの保存データを確認してください。')
-          setIsLoading(false)
-        }
-      })
-
-    return () => {
-      active = false
-    }
-  }, [onStepsChange])
-
-  function handleUpdate(event: FormEvent<HTMLFormElement>) {
+  async function handleUpdate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const steps = Number(inputSteps)
 
@@ -67,21 +38,24 @@ export function StepTracker({ dailyGoal, onStepsChange }: StepTrackerProps) {
       return
     }
 
-    try {
-      const updatedData = updateStepsManually(steps)
-      setStepData(updatedData)
-      onStepsChange?.(updatedData, true)
-      setErrorMessage('')
-      setStatusMessage('今日の歩数を保存しました。')
-    } catch (error) {
-      console.error('今日の歩数を保存できませんでした。', error)
-      setErrorMessage('歩数を保存できませんでした。ブラウザーの保存設定を確認してください。')
-      setStatusMessage('')
+    const updatedData: StepData = {
+      date: getLocalDateKey(),
+      steps,
+      source: 'manual',
     }
-  }
-
-  if (isLoading) {
-    return <p className="step-tracker-message" aria-live="polite">歩数を読み込み中...</p>
+    setIsSaving(true)
+    setErrorMessage('')
+    setStatusMessage('')
+    try {
+      await onStepsChange?.(updatedData)
+      setStepData(updatedData)
+      setStatusMessage('歩数をFirebaseに保存しました。')
+    } catch (error) {
+      console.error('今日の歩数をFirebaseに保存できませんでした。', error)
+      setErrorMessage('歩数をFirebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const achieved = stepData.steps >= dailyGoal
@@ -115,13 +89,13 @@ export function StepTracker({ dailyGoal, onStepsChange }: StepTrackerProps) {
             required
           />
         </label>
-        <button className="primary-button" type="submit">歩数を保存</button>
+        <button className="primary-button" type="submit" disabled={isSaving}>
+          {isSaving ? '保存中…' : '歩数を保存'}
+        </button>
       </form>
       {errorMessage && <p className="step-tracker-message error-message" role="alert">{errorMessage}</p>}
       {statusMessage && <p className="step-tracker-message" role="status">{statusMessage}</p>}
-      <p className="step-tracker-source">
-        {stepData.source === 'device' ? 'デバイスから取得' : '手入力・このブラウザーに保存'}
-      </p>
+      <p className="step-tracker-source">Firebaseに保存</p>
     </div>
   )
 }

@@ -1,74 +1,134 @@
-import type { DailyStepRecord } from './types.ts'
+import { DEFAULT_DAILY_STEP_GOAL, MAX_EVOLUTION_STAGE } from './evolutionConfig.ts'
+import { isValidDateKey } from './stepRecords.ts'
+import type {
+  EvolutionRoute,
+  GameSettings,
+  ProgressData,
+  TimeOfDaySetting,
+  WeightRecord,
+} from './types.ts'
 
-export function calculateStatistics(
-  records: DailyStepRecord[],
-  goal: number
-) {
-  const sortedRecords = [...records].sort(
-    (a, b) => a.date.localeCompare(b.date)
+const STORAGE_KEY = 'diet-app.progress.v1'
+
+export const CHARACTER_NAME_MAX_LENGTH = 10
+
+export const DEFAULT_GAME_SETTINGS: GameSettings = {
+  characterName: 'やせっち',
+  timeOfDay: 'auto',
+  showSpeech: true,
+  calmMotion: false,
+}
+
+export function createDefaultProgressData(): ProgressData {
+  return {
+    dailyStepGoal: DEFAULT_DAILY_STEP_GOAL,
+    targetWeightKg: null,
+    weightRecords: [],
+    evolutionStage: 1,
+    evolutionRoute: null,
+    gameSettings: { ...DEFAULT_GAME_SETTINGS },
+  }
+}
+
+function isTimeOfDaySetting(value: unknown): value is TimeOfDaySetting {
+  return value === 'auto' || value === 'morning' || value === 'day' ||
+    value === 'evening' || value === 'night'
+}
+
+export function isGameSettings(value: unknown): value is GameSettings {
+  if (typeof value !== 'object' || value === null) return false
+  const settings = value as Partial<GameSettings>
+  return (
+    typeof settings.characterName === 'string' &&
+    settings.characterName.trim().length >= 1 &&
+    settings.characterName.length <= CHARACTER_NAME_MAX_LENGTH &&
+    isTimeOfDaySetting(settings.timeOfDay) &&
+    typeof settings.showSpeech === 'boolean' &&
+    typeof settings.calmMotion === 'boolean'
   )
+}
 
-  const recordedDays = sortedRecords.length
+function isEvolutionRoute(value: unknown): value is EvolutionRoute {
+  return value === 'distance' || value === 'consistency' || value === 'weight'
+}
 
-  const totalSteps = sortedRecords.reduce(
-    (total, record) => total + record.steps,
-    0
+function isWeightRecord(value: unknown): value is WeightRecord {
+  if (typeof value !== 'object' || value === null) return false
+  const record = value as Partial<WeightRecord>
+  return (
+    isValidDateKey(record.date) &&
+    typeof record.weightKg === 'number' &&
+    Number.isFinite(record.weightKg) &&
+    record.weightKg >= 1 &&
+    record.weightKg <= 500
   )
+}
 
-  const averageSteps =
-    recordedDays > 0
-      ? Math.round(totalSteps / recordedDays)
-      : 0
+function isProgressData(value: unknown): value is ProgressData {
+  if (typeof value !== 'object' || value === null) return false
+  const data = value as Partial<ProgressData>
+  const hasLegacyEvolutionState =
+    data.evolutionStage === undefined && data.evolutionRoute === undefined
+  const hasValidEvolutionState =
+    data.evolutionStage === null && data.evolutionRoute === null ||
+    typeof data.evolutionStage === 'number' &&
+      Number.isSafeInteger(data.evolutionStage) &&
+      data.evolutionStage >= 1 &&
+      data.evolutionStage <= MAX_EVOLUTION_STAGE &&
+      (data.evolutionRoute === null || isEvolutionRoute(data.evolutionRoute))
 
-  const maxSteps = sortedRecords.reduce(
-    (max, record) => Math.max(max, record.steps),
-    0
+  return (
+    typeof data.dailyStepGoal === 'number' &&
+    Number.isSafeInteger(data.dailyStepGoal) &&
+    data.dailyStepGoal >= 1 &&
+    data.dailyStepGoal <= 1_000_000 &&
+    (data.targetWeightKg === null ||
+      (typeof data.targetWeightKg === 'number' &&
+        Number.isFinite(data.targetWeightKg) &&
+        data.targetWeightKg >= 1 &&
+        data.targetWeightKg <= 500)) &&
+    Array.isArray(data.weightRecords) &&
+    data.weightRecords.every(isWeightRecord) &&
+    (hasLegacyEvolutionState || hasValidEvolutionState) &&
+    // ゲーム設定は後から追加したので、無い古いデータも受け付ける
+    (data.gameSettings === undefined || isGameSettings(data.gameSettings))
   )
+}
 
-  const achievedDays = sortedRecords.filter(
-    (record) => record.steps >= goal
-  ).length
-
-  const achievementRate =
-    recordedDays > 0
-      ? Math.round(
-          (achievedDays / recordedDays) * 100
-        )
-      : 0
-
-  let longestStreak = 0
-  let currentStreak = 0
-  let previousDate: number | null = null
-
-  for (const record of sortedRecords) {
-    const currentDate = Date.parse(
-      `${record.date}T00:00:00Z`
-    )
-
-    if (
-      previousDate !== null &&
-      currentDate - previousDate === 86400000
-    ) {
-      currentStreak += 1
-    } else {
-      currentStreak = 1
-    }
-
-    longestStreak = Math.max(
-      longestStreak,
-      currentStreak
-    )
-
-    previousDate = currentDate
+export function normalizeProgressData(value: unknown): ProgressData {
+  if (!isProgressData(value)) {
+    throw new Error('保存データの形式が正しくありません。データを確認してください。')
   }
 
   return {
-    totalSteps,
-    averageSteps,
-    maxSteps,
-    recordedDays,
-    achievedDays,
-    achievementRate,
-    longestStreak,
+    ...value,
+    evolutionStage: value.evolutionStage ?? null,
+    evolutionRoute: value.evolutionRoute ?? null,
+    gameSettings: value.gameSettings ?? { ...DEFAULT_GAME_SETTINGS },
   }
+}
+
+/** Reads the previous browser-only data for one-time migration to Firestore. */
+export function loadProgressData(): ProgressData {
+  const storedData = window.localStorage.getItem(STORAGE_KEY)
+  if (storedData === null) return createDefaultProgressData()
+
+  let parsedData: unknown
+  try {
+    parsedData = JSON.parse(storedData)
+  } catch (error) {
+    throw new Error('保存データを読み込めません。データ形式を確認してください。', {
+      cause: error,
+    })
+  }
+
+  return normalizeProgressData(parsedData)
+}
+
+export function saveProgressData(data: ProgressData): void {
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+}
+
+export function clearLegacyProgressData(): void {
+  window.localStorage.removeItem(STORAGE_KEY)
 }

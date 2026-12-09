@@ -309,6 +309,210 @@ body.embed-mode .controls .btn {
   font-size: .72rem;
 }
 
+/* ---------- 草原モード（ホーム画面：キャラクターが歩き回る） ---------- */
+body.field-mode {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #a9dc8f;
+}
+
+body.field-mode .app {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+body.field-mode .title,
+body.field-mode #status,
+body.field-mode .controls,
+body.field-mode .extras,
+body.field-mode .hint,
+body.field-mode #ground {
+  display: none;
+}
+
+/* 時間帯ごとの色（昼が基準） */
+body.field-mode {
+  --sky-top: #a9d8ff;
+  --sky-mid: #d9efff;
+  --sky-low: #eef8ff;
+  --hill-1: #a5d98f;
+  --hill-2: #98d184;
+  --hill-3: #b2e09b;
+  --grass-1: #b9e39f;
+  --grass-2: #9ed68a;
+  --grass-3: #86c977;
+  --tuft: #5aa952;
+}
+
+body.field-mode.time-morning {
+  --sky-top: #ffd6c4;
+  --sky-mid: #ffeedd;
+  --sky-low: #fff8ee;
+  --hill-1: #b2df98;
+  --hill-2: #a4d78d;
+  --hill-3: #bfe6a6;
+  --grass-1: #c3e8a8;
+  --grass-2: #a9db92;
+  --grass-3: #90cd7e;
+}
+
+body.field-mode.time-evening {
+  --sky-top: #f59e7a;
+  --sky-mid: #ffc898;
+  --sky-low: #ffe3b8;
+  --hill-1: #9cc77f;
+  --hill-2: #8fbd74;
+  --hill-3: #a9cf88;
+  --grass-1: #b0d58f;
+  --grass-2: #97c67c;
+  --grass-3: #7fb66b;
+  --tuft: #5d9a4f;
+}
+
+body.field-mode.time-night {
+  --sky-top: #1f2d55;
+  --sky-mid: #33467c;
+  --sky-low: #4d6293;
+  --hill-1: #4f7c5c;
+  --hill-2: #467353;
+  --hill-3: #5a8866;
+  --grass-1: #5f9064;
+  --grass-2: #507f57;
+  --grass-3: #44714c;
+  --tuft: #3a6544;
+  background: #44714c;
+}
+
+body.field-mode #stage {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    radial-gradient(ellipse 46% 6% at 12% 40%, var(--hill-1) 0 97%, transparent 100%),
+    radial-gradient(ellipse 52% 7.5% at 92% 40.5%, var(--hill-2) 0 97%, transparent 100%),
+    radial-gradient(ellipse 40% 4% at 55% 40%, var(--hill-3) 0 97%, transparent 100%),
+    radial-gradient(ellipse 70% 30% at 50% 100%, rgb(255 255 255 / 14%), transparent 70%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 30%, var(--sky-low) 39.6%,
+      var(--grass-1) 40%, var(--grass-2) 62%, var(--grass-3) 100%);
+}
+
+/* 夜：太陽は月に、雲はうすく、星を出す */
+body.field-mode.time-night .field-sun {
+  background: radial-gradient(circle, #fffbe8 0 55%, rgb(255 251 232 / 0%) 57%);
+  box-shadow: 0 0 30px 8px rgb(255 248 210 / 35%);
+}
+
+body.field-mode.time-night .field-cloud {
+  opacity: 0.25;
+}
+
+body.field-mode.time-night #stage::before {
+  position: absolute;
+  inset: 0 0 62% 0;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 28% 8%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 40% 24%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 58% 12%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 70% 30%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 86% 20%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 20% 34%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 50% 4%, #fff 99%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+body.field-mode.time-evening .field-sun {
+  top: 24%;
+  background: radial-gradient(circle, #fff0c8 0 40%, #ffb36b 42% 62%, rgb(255 179 107 / 0%) 63%);
+  box-shadow: 0 0 46px 18px rgb(255 170 100 / 45%);
+}
+
+body.field-mode #character-wrap {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  transform: none;
+  cursor: pointer;
+}
+
+body.field-mode #glow,
+body.field-mode #flash {
+  z-index: 2000;
+}
+
+.field-sun {
+  position: absolute;
+  top: 9%;
+  right: 12%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c8 0 45%, #ffe28a 46% 62%, rgb(255 226 138 / 0%) 63%);
+  box-shadow: 0 0 40px 14px rgb(255 236 160 / 55%);
+  pointer-events: none;
+}
+
+.field-cloud {
+  position: absolute;
+  width: 86px;
+  height: 26px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 92%);
+  pointer-events: none;
+  animation: fieldCloud linear infinite;
+}
+
+.field-cloud::before,
+.field-cloud::after {
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+  content: '';
+}
+
+.field-cloud::before { left: 14px; top: -14px; width: 34px; height: 34px; }
+.field-cloud::after { left: 40px; top: -20px; width: 30px; height: 30px; }
+
+@keyframes fieldCloud {
+  from { translate: -40vw 0; }
+  to { translate: 120vw 0; }
+}
+
+.field-tuft {
+  position: absolute;
+  width: 26px;
+  height: 14px;
+  margin: -14px 0 0 -13px;
+  background: var(--tuft, #5aa952);
+  clip-path: polygon(0 100%, 12% 30%, 26% 100%, 40% 0, 54% 100%, 70% 22%, 84% 100%, 96% 45%, 100% 100%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.field-flower {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -10px 0 0 -3px;
+  border-radius: 50%;
+  background: #ffd45c;
+  box-shadow: 0 -4px 0 #fff, 4px 0 0 #fff, 0 4px 0 #fff, -4px 0 0 #fff;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.field-flower-2 { box-shadow: 0 -4px 0 #ffc2d6, 4px 0 0 #ffc2d6, 0 4px 0 #ffc2d6, -4px 0 0 #ffc2d6; }
+.field-flower-3 { background: #fff; box-shadow: 0 -4px 0 #bcd8ff, 4px 0 0 #bcd8ff, 0 4px 0 #bcd8ff, -4px 0 0 #bcd8ff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .field-cloud { animation: none; }
+}
+
 /* 進化後専用パーツは初期状態で非表示 */
 .stage-part { opacity: 0; transition: opacity .4s; }
 

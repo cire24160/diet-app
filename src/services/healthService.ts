@@ -63,3 +63,7 @@ export const updateStepsManually = (newSteps: number): StepData => {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedData))
   return updatedData
 }
+export function clearLegacyTodaySteps(): void {
+  window.localStorage.removeItem(STORAGE_KEY)
+}
+
