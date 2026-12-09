@@ -19,8 +19,9 @@ export function calculateStreakDays(
       ({ date, steps }) => [date, steps] as const,
     ),
   )
+  // 今日はまだ途中なので、未達成でも連続は途切れていない扱いにして昨日から数える
+  let date = (stepsByDate.get(today) ?? 0) >= goal ? today : addDays(today, -1)
   let streakDays = 0
-  let date = today
 
   while ((stepsByDate.get(date) ?? 0) >= goal) {
     streakDays += 1

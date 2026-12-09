@@ -250,6 +250,11 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const eligibleEvolutionRoute = evolution.eligibleRoute
   const nextEvolutionStage = evolution.nextStage
   const currentStageLabel = getEvolutionStageLabel(currentStage, progressData.evolutionRoute)
+  const eligibleCriterionLabel = eligibleEvolutionRoute === 'distance' ? '累計歩数' : '連続達成'
+  const nextEvolutionLabel = canEvolve && nextEvolutionStage !== null
+    ? getEvolutionStageLabel(nextEvolutionStage, eligibleEvolutionRoute)
+    : null
+  const streakExplanation =`1日${goal.toLocaleString('ja-JP')}歩以上を毎日続けた日数です。今日の目標を達成すると今日の分が加わります。届かなかった日が1日でもあると、翌日に0日に戻ります。`
   const weeklySummary = summarizeWeek(stepRecords, goal)
   const todayDate = getLocalDateKey()
   const trendPoints = summarizeTrend(
@@ -323,7 +328,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       : 0
   const growthUnit = nextGrowthRequirement?.criterion === 'totalSteps' ? '歩' : '日'
   const nextGrowthDescription = evolution.canEvolve
-    ? `${evolution.eligibleRoute === 'distance' ? '累計歩数' : '連続達成'}の条件を達成！`
+    ? `${eligibleCriterionLabel}の条件を達成！「${nextEvolutionLabel}」に進化できます`
     : nextGrowthRequirement
       ? `${nextGrowthRequirement.routeLabel}・あと${nextGrowthRequirement.remaining.toLocaleString('ja-JP')}${growthUnit}`
       : 'すべての進化を達成しました。'
@@ -458,7 +463,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
           evolutionStage: nextEvolutionStage,
           evolutionRoute: eligibleEvolutionRoute,
         },
-        'キャラクターが進化しました。',
+        `${eligibleCriterionLabel}の条件を達成して「${nextEvolutionLabel}」に進化しました！`,
       )
     }
 
@@ -483,7 +488,15 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
 
     window.addEventListener('message', handleCharacterMessage)
     return () => window.removeEventListener('message', handleCharacterMessage)
-  }, [canEvolve, eligibleEvolutionRoute, nextEvolutionStage, persistProgressData, progressData])
+  }, [
+    canEvolve,
+    eligibleCriterionLabel,
+    eligibleEvolutionRoute,
+    nextEvolutionLabel,
+    nextEvolutionStage,
+    persistProgressData,
+    progressData,
+  ])
 
   function handleSaveGoals(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -922,7 +935,9 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                   {evolution.eligibility.streakDays}
                   <small> 日</small>
                 </strong>
-                <span className="card-caption">今日まで続いている日数</span>
+                <span className="card-caption">
+                  毎日{goal.toLocaleString('ja-JP')}歩以上を続けた日数（途切れると0日）
+                </span>
               </article>
               <article className="summary-card">
                 <span className="card-label">今週の目標達成</span>
@@ -961,10 +976,10 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
           <section className="evolution-progress" aria-live="polite">
             <p className={evolution.canEvolve ? 'evolution-ready-message' : 'evolution-next-message'}>
               {evolution.canEvolve
-                ? `進化可能！第${evolution.nextStage}段階へ進めます。`
+                ? `進化可能！${eligibleCriterionLabel}の条件を達成したので「${nextEvolutionLabel}」に進化できます。`
                 : evolution.nextStage === null
                   ? 'すべての進化を達成しました。'
-                  : `第${evolution.nextStage}段階への条件（いずれかを達成）`}
+                  : `第${evolution.nextStage}段階への条件（どちらか1つを達成で進化。達成した条件によって称号が変わります）`}
             </p>
             {evolution.requirements.length > 0 && (
               <ul className="evolution-requirements">
@@ -983,6 +998,12 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                           {requirement.current.toLocaleString('ja-JP')} / {requirement.required.toLocaleString('ja-JP')} {unit}
                         </strong>
                       </div>
+                      <p className="evolution-requirement-reward">
+                        達成すると「{requirement.stageLabel}」に進化
+                      </p>
+                      {requirement.criterion === 'streakDays' && (
+                        <p className="evolution-requirement-note">{streakExplanation}</p>
+                      )}
                       <div className="evolution-progress-track" aria-hidden="true">
                         <span style={{ width: `${progress}%` }} />
                       </div>

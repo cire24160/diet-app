@@ -53,7 +53,7 @@ test('aggregates unique dates, using the largest duplicate and skipping invalid 
   )
 })
 
-test('counts only a streak that includes today and crosses month boundaries correctly', () => {
+test('counts a goal streak across month boundaries and keeps it while today is unfinished', () => {
   const records = [
     { date: '2026-10-31', steps: 8_000 },
     { date: '2026-11-01', steps: 9_000 },
@@ -61,7 +61,19 @@ test('counts only a streak that includes today and crosses month boundaries corr
   ]
 
   assert.equal(calculateStreakDays(records, 8_000, '2026-11-02'), 3)
-  assert.equal(calculateStreakDays(records, 8_000, '2026-11-03'), 0)
+  // 今日が未記録・未達成でも、昨日までの連続は残る
+  assert.equal(calculateStreakDays(records, 8_000, '2026-11-03'), 3)
+  assert.equal(
+    calculateStreakDays([...records, { date: '2026-11-03', steps: 2_000 }], 8_000, '2026-11-03'),
+    3,
+  )
+  // 今日達成すると今日の分が加わる
+  assert.equal(
+    calculateStreakDays([...records, { date: '2026-11-03', steps: 8_000 }], 8_000, '2026-11-03'),
+    4,
+  )
+  // 昨日を逃していたら途切れる
+  assert.equal(calculateStreakDays(records, 8_000, '2026-11-04'), 0)
 })
 
 test('summarizes Monday through Sunday across a month boundary with missing days as zero', () => {

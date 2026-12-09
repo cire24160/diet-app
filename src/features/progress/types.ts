@@ -40,6 +40,8 @@ export interface EvolutionRequirementProgress {
   route: EvolutionRoute
   routeLabel: string
   criterion: 'totalSteps' | 'streakDays'
+  /** この条件で進化したときの称号 */
+  stageLabel: string
   current: number
   required: number
   remaining: number

@@ -80,6 +80,7 @@ export function getEvolutionStatus(
           route,
           routeLabel: definition.label,
           criterion: definition.criterion,
+          stageLabel: stage.label,
           current,
           required: stage.requirement,
           remaining: Math.max(0, stage.requirement - current),

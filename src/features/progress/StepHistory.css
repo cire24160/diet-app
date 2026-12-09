@@ -720,6 +720,20 @@
   font-size: 11px;
 }
 
+.evolution-requirement-reward {
+  margin: 0;
+  color: var(--progress-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.evolution-requirement-note {
+  margin: 0;
+  color: var(--progress-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .evolution-progress-track {
   height: 6px;
   overflow: hidden;
