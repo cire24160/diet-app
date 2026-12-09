@@ -78,7 +78,7 @@ function getDataLoadErrorMessage(error: unknown): string {
   if (code === 'unavailable' || code === 'deadline-exceeded' || code === 'firestore-timeout') {
     return 'Firestoreから応答がありません。ネットワークとFirestore Databaseの状態を確認してください。'
   }
-  return 'Firebaseから記録を読み込めません。Firestore Database、ルール、プロジェクト設定を確認してください。'
+  return `Firebaseから記録を読み込めません。Firestore Database、ルール、プロジェクト設定を確認してください。${code ? `（${code}）` : ''}`
 }
 
 function formatDate(date: string): string {

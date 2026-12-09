@@ -5,7 +5,7 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
 } from 'firebase/auth'
-import { auth } from './firebase'
+import { auth, missingFirebaseEnvNames } from './firebase'
 import './LoginPage.css'
 
 type Mode = 'login' | 'register' | 'reset'
@@ -33,10 +33,20 @@ function getAuthErrorMessage(error: unknown, mode: Mode): string {
       return 'Firebase Consoleでメール/パスワード認証を有効にしてください。'
     case 'auth/unauthorized-domain':
       return 'Firebase Consoleの認証済みドメインに、このアプリのドメインを追加してください。'
-    default:
+    case 'auth/network-request-failed':
+      return 'Firebaseに接続できません。ネットワーク（VPN・広告ブロッカーなど）を確認してください。'
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+      return 'FirebaseのAPIキーが正しくありません。.env.local の VITE_FIREBASE_API_KEY を確認してください。'
+    case 'auth/user-disabled':
+      return 'このアカウントは無効になっています。Firebase Consoleで確認してください。'
+    default: {
+      // 原因を調べられるように、想定外のエラーはコードも表示する
+      const suffix = code ? `（${code}）` : ''
       return mode === 'reset'
-        ? '再設定メールを送信できませんでした。メールアドレスを確認してください。'
-        : '処理に失敗しました。時間をおいてもう一度お試しください。'
+        ? `再設定メールを送信できませんでした。メールアドレスを確認してください。${suffix}`
+        : `処理に失敗しました。時間をおいてもう一度お試しください。${suffix}`
+    }
   }
 }
 
@@ -68,6 +78,7 @@ export function LoginPage() {
         setMessage('パスワード再設定メールを送信しました。メールを確認してください。')
       }
     } catch (error) {
+      console.error('Firebase認証に失敗しました。', error)
       setMessage(getAuthErrorMessage(error, mode))
       if (mode === 'login') setPassword('')
     } finally {
@@ -100,7 +111,9 @@ export function LoginPage() {
 
         {!auth && (
           <p className="login-message" role="status">
-            Firebaseの設定がありません。管理者に.env.localの設定を依頼してください。
+            Firebaseの設定がありません。プロジェクト直下の .env.local を確認し、開発サーバーを再起動してください。
+            <br />
+            読み込めなかった項目：{missingFirebaseEnvNames.join('、')}
           </p>
         )}
 
