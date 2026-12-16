@@ -141,10 +141,6 @@ function getWeightChartGeometry(points: readonly TrendPoint[]) {
   return { positions, segments }
 }
 
-HEAD
-export function StepHistory({ page }: { page: AppPage }) {
-  const characterFrameRef = useRef<HTMLIFrameElement | null>(null)}
-
 export function StepHistory({ page, userId }: { page: AppPage; userId: string | null }) {
   const characterFrameRef = useRef<HTMLIFrameElement | null>(null)
   const progressSaveInFlight = useRef(false)
