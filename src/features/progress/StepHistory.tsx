@@ -141,10 +141,6 @@ function getWeightChartGeometry(points: readonly TrendPoint[]) {
   return { positions, segments }
 }
 
-HEAD
-export function StepHistory({ page }: { page: AppPage }) {
-  const characterFrameRef = useRef<HTMLIFrameElement | null>(null)}
-
 export function StepHistory({ page, userId }: { page: AppPage; userId: string | null }) {
   const characterFrameRef = useRef<HTMLIFrameElement | null>(null)
   const progressSaveInFlight = useRef(false)
@@ -226,6 +222,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const [recordSheet, setRecordSheet] = useState<'steps' | 'weight' | null>(null)
   const [sheetWeightInput, setSheetWeightInput] = useState('')
   const [evolutionStarting, setEvolutionStarting] = useState(false)
+  const shortcutImportStarted = useRef(false)
 
   useEffect(() => {
     if (!userId) return
@@ -462,6 +459,33 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       throw error
     }
   }, [goal, sendCharacterReaction, userId])
+
+  useEffect(() => {
+    if (!userId || dataLoading || shortcutImportStarted.current) return
+
+    const url = new URL(window.location.href)
+    const rawSteps = url.searchParams.get('shortcutSteps')
+    if (rawSteps === null) return
+
+    shortcutImportStarted.current = true
+    url.searchParams.delete('shortcutSteps')
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+
+    if (!/^\d+$/.test(rawSteps)) {
+      setStorageError('ショートカットから受け取った歩数を読み取れませんでした。')
+      return
+    }
+
+    const steps = Number(rawSteps)
+    if (!Number.isSafeInteger(steps) || steps > 1_000_000) {
+      setStorageError('ショートカットから受け取った歩数が範囲外です。')
+      return
+    }
+
+    void handleStepsChange({ date: getLocalDateKey(), steps, source: 'device' })
+      .then(() => setStatusMessage(`${steps.toLocaleString('ja-JP')}歩をショートカットから取り込みました。`))
+      .catch(() => undefined)
+  }, [dataLoading, handleStepsChange, userId])
 
   const persistProgressData = useCallback(async (nextData: ProgressData, message: string): Promise<boolean> => {
     if (!userId) {
