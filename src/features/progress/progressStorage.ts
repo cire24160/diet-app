@@ -1,5 +1,5 @@
 import { DEFAULT_DAILY_STEP_GOAL, MAX_EVOLUTION_STAGE } from './evolutionConfig.ts'
-import { DEFAULT_PROFILE_ICON, isProfileIconId, isProfilePhoto } from './profileIcon.ts'
+import { DEFAULT_PROFILE_ICON, isProfileIconId, isProfilePhoto, migrateProfileIcon } from './profileIcon.ts'
 import { isValidDateKey } from './stepRecords.ts'
 import type {
   EvolutionRoute,
@@ -59,7 +59,7 @@ function isStoredGameSettings(value: unknown): boolean {
   const settings = value as Partial<GameSettings>
   return isGameSettings({
     ...settings,
-    profileIcon: settings.profileIcon ?? DEFAULT_PROFILE_ICON,
+    profileIcon: migrateProfileIcon(settings.profileIcon ?? DEFAULT_PROFILE_ICON),
     profilePhoto: settings.profilePhoto ?? null,
   })
 }
@@ -120,7 +120,11 @@ export function normalizeProgressData(value: unknown): ProgressData {
     ...value,
     evolutionStage: value.evolutionStage ?? null,
     evolutionRoute: value.evolutionRoute ?? null,
-    gameSettings: { ...DEFAULT_GAME_SETTINGS, ...value.gameSettings },
+    gameSettings: {
+      ...DEFAULT_GAME_SETTINGS,
+      ...value.gameSettings,
+      profileIcon: migrateProfileIcon(value.gameSettings?.profileIcon ?? DEFAULT_PROFILE_ICON) as GameSettings['profileIcon'],
+    },
   }
 }
 

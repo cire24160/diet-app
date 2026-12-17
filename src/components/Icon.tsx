@@ -13,8 +13,6 @@ const YELLOW = '#FFD86E'
 const GREEN = '#8FCB73'
 const LEAF = '#B3DD95'
 const BLUE = '#D6EAF8'
-const BROWN = '#D9A066'
-const DARK_BROWN = '#B9784A'
 
 /** 目（線なしの小さな点） */
 const eye = (cx: number, cy: number) => <circle cx={cx} cy={cy} r="1" fill="currentColor" stroke="none" />
@@ -137,23 +135,13 @@ const ICONS = {
     </>
   ),
 
-  // ---- 選べるアイコン（profileIcon.ts の id と同じ名前） ----
+  // ---- 小物 ----
   sprout: (
     <>
       <path d="M12 20.5v-8" />
       <path d="M12 14C11.5 9.4 8.4 6.9 3.6 7.1c.2 4.8 3.5 7.3 8.4 6.9z" fill={LEAF} />
       <path d="M12 12.6c.6-4.8 3.9-7.6 8.6-7.4-.2 4.9-3.7 7.8-8.6 7.4z" fill={GREEN} />
       <path d="M7.5 20.5h9" />
-    </>
-  ),
-  blossom: (
-    <>
-      <circle cx="12" cy="7.6" r="3" fill={PINK} />
-      <circle cx="16.2" cy="10.7" r="3" fill={PINK} />
-      <circle cx="14.6" cy="15.6" r="3" fill={PINK} />
-      <circle cx="9.4" cy="15.6" r="3" fill={PINK} />
-      <circle cx="7.8" cy="10.7" r="3" fill={PINK} />
-      <circle cx="12" cy="12" r="2.3" fill={YELLOW} />
     </>
   ),
   clover: (
@@ -164,70 +152,6 @@ const ICONS = {
       <circle cx="12" cy="16.2" r="3.3" fill={GREEN} />
       <circle cx="7.8" cy="12" r="3.3" fill={GREEN} />
       <circle cx="12" cy="12" r="1.3" fill={LEAF} stroke="none" />
-    </>
-  ),
-  sunflower: (
-    <>
-      <circle cx="12" cy="12" r="8.4" fill={YELLOW} strokeDasharray="3.3 1.1" />
-      <circle cx="12" cy="12" r="4.2" fill={DARK_BROWN} />
-      <circle cx="10.8" cy="11" r=".6" fill={SKIN} stroke="none" />
-      <circle cx="13.2" cy="12.6" r=".6" fill={SKIN} stroke="none" />
-    </>
-  ),
-  dog: (
-    <>
-      <circle cx="12" cy="13" r="7" fill="#F6DDBA" />
-      <path d="M6.4 7C3.9 7 3 11 4.2 13.7c.9.4 1.9.1 2.5-.7z" fill={BROWN} />
-      <path d="M17.6 7C20.1 7 21 11 19.8 13.7c-.9.4-1.9.1-2.5-.7z" fill={BROWN} />
-      {eye(9.5, 12.4)}
-      {eye(14.5, 12.4)}
-      <ellipse cx="12" cy="15" rx="1.3" ry=".9" fill="currentColor" stroke="none" />
-      <path d="M10.6 16.8c.8.6 2 .6 2.8 0" />
-    </>
-  ),
-  cat: (
-    <>
-      <path d="M5 4.4 6.3 11l4-2.6zM19 4.4 17.7 11l-4-2.6z" fill="#FFD9A8" />
-      <circle cx="12" cy="13.2" r="7.2" fill="#FFD9A8" />
-      {eye(9.4, 12.6)}
-      {eye(14.6, 12.6)}
-      <path d="M11.2 14.8h1.6l-.8 1z" fill={RED} />
-      <path d="M4.5 14.6l3 .3M4.8 17l2.9-.7M19.5 14.6l-3 .3M19.2 17l-2.9-.7" />
-    </>
-  ),
-  rabbit: (
-    <>
-      <ellipse cx="9" cy="6.6" rx="2" ry="4.6" fill="#fff" />
-      <ellipse cx="15" cy="6.6" rx="2" ry="4.6" fill="#fff" />
-      <path d="M9 4.4v4M15 4.4v4" stroke={PINK} />
-      <circle cx="12" cy="14.6" r="6.2" fill="#fff" />
-      {eye(9.6, 14)}
-      {eye(14.4, 14)}
-      <path d="M11.2 15.8h1.6l-.8 1z" fill={RED} />
-      {cheek(8.3, 16.2)}
-      {cheek(15.7, 16.2)}
-    </>
-  ),
-  bear: (
-    <>
-      <circle cx="6.6" cy="6.9" r="2.6" fill={BROWN} />
-      <circle cx="17.4" cy="6.9" r="2.6" fill={BROWN} />
-      <circle cx="12" cy="13" r="7.4" fill={BROWN} />
-      <ellipse cx="12" cy="15.6" rx="3.2" ry="2.4" fill="#F6DDBA" />
-      {eye(9.2, 11.8)}
-      {eye(14.8, 11.8)}
-      <ellipse cx="12" cy="14.8" rx="1.1" ry=".8" fill="currentColor" stroke="none" />
-    </>
-  ),
-  chick: (
-    <>
-      <path d="M11 5.6c.1-1.6 1.6-2.4 2.8-1.8" />
-      <circle cx="12" cy="13" r="7.4" fill="#FFE27F" />
-      {eye(9.5, 11.8)}
-      {eye(14.5, 11.8)}
-      <path d="M10.7 13.6h2.6L12 15.4z" fill="#F7A35C" />
-      {cheek(7.6, 14.4)}
-      {cheek(16.4, 14.4)}
     </>
   ),
   shoe: (

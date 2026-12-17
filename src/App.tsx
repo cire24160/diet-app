@@ -5,6 +5,7 @@ import { LoginPage } from './LoginPage.tsx'
 import { StepHistory } from './features/progress/StepHistory.tsx'
 import type { AppPage } from './features/progress/types.ts'
 import { DEFAULT_PROFILE_ICON } from './features/progress/profileIcon.ts'
+import { PROFILE_ICON_IMAGES } from './features/progress/profileIconImages.ts'
 import { Icon } from './components/Icon.tsx'
 import type { IconName } from './components/Icon.tsx'
 import type { ProfileIconId } from './features/progress/profileIcon.ts'
@@ -60,7 +61,7 @@ function ProfileMark({ profile }: { profile: Profile }) {
   if (profile.photo) {
     return <img className="brand-mark brand-photo" src={profile.photo} alt="" aria-hidden="true" />
   }
-  return <span className="brand-mark" aria-hidden="true"><Icon name={profile.icon} size={28} /></span>
+  return <img className="brand-mark brand-photo brand-character" src={PROFILE_ICON_IMAGES[profile.icon]} alt="" aria-hidden="true" />
 }
 
 function App() {

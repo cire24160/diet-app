@@ -432,7 +432,7 @@ test('fills in default game settings for older saved data and rejects invalid on
       timeOfDay: 'auto',
       showSpeech: true,
       calmMotion: false,
-      profileIcon: 'sprout',
+      profileIcon: 'normal',
       profilePhoto: null,
     })
 
@@ -442,7 +442,14 @@ test('fills in default game settings for older saved data and rejects invalid on
       gameSettings: { characterName: 'ぽち', timeOfDay: 'night', showSpeech: true, calmMotion: false },
     }))
     assert.equal(loadProgressData().gameSettings.characterName, 'ぽち')
-    assert.equal(loadProgressData().gameSettings.profileIcon, 'sprout')
+    assert.equal(loadProgressData().gameSettings.profileIcon, 'normal')
+
+    // 前の絵のアイコン（芽・ひよこなど）を選んでいた人も、近いアイコンに置きかえて読める
+    globalThis.window.localStorage.setItem('diet-app.progress.v1', JSON.stringify({
+      ...legacy,
+      gameSettings: { characterName: 'ぽち', timeOfDay: 'auto', showSpeech: true, calmMotion: false, profileIcon: 'chick', profilePhoto: null },
+    }))
+    assert.equal(loadProgressData().gameSettings.profileIcon, 'happy')
 
     globalThis.window.localStorage.setItem('diet-app.progress.v1', JSON.stringify({
       ...legacy,

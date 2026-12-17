@@ -27,6 +27,7 @@ import { Buddy } from './Buddy.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import type { IconName } from '../../components/Icon.tsx'
 import { PROFILE_ICONS, createProfilePhoto } from './profileIcon.ts'
+import { PROFILE_ICON_IMAGES } from './profileIconImages.ts'
 import type { ProfileIconId } from './profileIcon.ts'
 import { summarizeTrend } from './trendSummary.ts'
 import type { TrendPeriod, TrendPoint } from './trendSummary.ts'
@@ -918,7 +919,7 @@ export function StepHistory({
                       profilePhoto: null,
                     }))}
                   >
-                    <Icon name={icon.id} size={32} />
+                    <img src={PROFILE_ICON_IMAGES[icon.id]} alt="" />
                   </button>
                 ))}
               </div>

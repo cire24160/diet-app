@@ -1,20 +1,40 @@
-/** メニューに出す自分のアイコン。写真を設定していないときに使う（絵は components/Icon.tsx の同じ名前） */
+/**
+ * メニューに出す自分のアイコン。写真を設定していないときに使う。
+ * 絵は src/assets/profile-icons/yasecchi-<id>.png（画面側は profileIconImages.ts で読み込む）
+ */
 export const PROFILE_ICONS = [
-  { id: 'sprout', label: '芽' },
-  { id: 'blossom', label: '花' },
-  { id: 'clover', label: 'クローバー' },
-  { id: 'sunflower', label: 'ひまわり' },
-  { id: 'dog', label: 'いぬ' },
+  { id: 'normal', label: 'いつもの' },
+  { id: 'happy', label: 'にっこり' },
+  { id: 'cool', label: 'サングラス' },
+  { id: 'sleepy', label: 'おやすみ' },
+  { id: 'crown', label: 'おうかん' },
+  { id: 'dino', label: 'きょうりゅう' },
   { id: 'cat', label: 'ねこ' },
-  { id: 'rabbit', label: 'うさぎ' },
-  { id: 'bear', label: 'くま' },
-  { id: 'chick', label: 'ひよこ' },
-  { id: 'shoe', label: 'スニーカー' },
+  { id: 'clover', label: 'クローバー' },
+  { id: 'drink', label: 'タピオカ' },
+  { id: 'explorer', label: 'たんけん' },
 ] as const
 
 export type ProfileIconId = (typeof PROFILE_ICONS)[number]['id']
 
-export const DEFAULT_PROFILE_ICON: ProfileIconId = 'sprout'
+export const DEFAULT_PROFILE_ICON: ProfileIconId = 'normal'
+
+/** 前に選べた絵のアイコン。保存されていたら、いちばん近いものに置きかえて読む */
+const LEGACY_PROFILE_ICONS: Record<string, ProfileIconId> = {
+  sprout: 'normal',
+  blossom: 'happy',
+  sunflower: 'crown',
+  dog: 'normal',
+  rabbit: 'cat',
+  bear: 'normal',
+  chick: 'happy',
+  shoe: 'explorer',
+}
+
+/** 保存されていたアイコンを、今のアイコンの名前にそろえる（知らない名前はそのまま返す） */
+export function migrateProfileIcon(value: unknown): unknown {
+  return typeof value === 'string' && value in LEGACY_PROFILE_ICONS ? LEGACY_PROFILE_ICONS[value] : value
+}
 
 /** 保存する写真の一辺（px）。小さくして Firestore の1件の上限に余裕を持たせる */
 export const PROFILE_PHOTO_SIZE = 160
