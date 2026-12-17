@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import { StepTracker } from '../../components/StepTracker.tsx'
 import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus } from './evolution.ts'
 import {
@@ -22,6 +22,12 @@ import type { StepData } from '../../types/health.ts'
 import { summarizeWeek } from './weeklySummary.ts'
 import { calculateRecordStreakDays } from './streak.ts'
 import './StepHistory.css'
+import './scene.css'
+import { Buddy } from './Buddy.tsx'
+import { Icon } from '../../components/Icon.tsx'
+import type { IconName } from '../../components/Icon.tsx'
+import { PROFILE_ICONS, createProfilePhoto } from './profileIcon.ts'
+import type { ProfileIconId } from './profileIcon.ts'
 import { summarizeTrend } from './trendSummary.ts'
 import type { TrendPeriod, TrendPoint } from './trendSummary.ts'
 
@@ -50,6 +56,27 @@ const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; descriptio
   },
 }
 
+/** 各画面の看板に出すアイコン */
+const PAGE_SIGN_ICON: Record<AppPage, IconName> = {
+  home: 'sprout',
+  missions: 'flag',
+  records: 'chart',
+  settings: 'gear',
+}
+
+/** ミッション・記録・設定の後ろに敷く、空と草原 */
+function SceneBackdrop() {
+  return (
+    <div className="scene-backdrop" aria-hidden="true">
+      <span className="scene-cloud scene-cloud-1" />
+      <span className="scene-cloud scene-cloud-2" />
+      <span className="scene-cloud scene-cloud-3" />
+      <span className="scene-hill scene-hill-back" />
+      <span className="scene-hill scene-hill-front" />
+      <span className="scene-flowers" />
+    </div>
+  )
+}
 function waitForFirestore<T>(operation: Promise<T>): Promise<T> {
   let timerId: number | undefined
   const timeout = new Promise<T>((_, reject) => {
@@ -141,7 +168,16 @@ function getWeightChartGeometry(points: readonly TrendPoint[]) {
   return { positions, segments }
 }
 
-export function StepHistory({ page, userId }: { page: AppPage; userId: string | null }) {
+export function StepHistory({
+  page,
+  userId,
+  onProfileChange,
+}: {
+  page: AppPage
+  userId: string | null
+  /** メニューのアイコン（写真があれば写真）が変わったときに知らせる */
+  onProfileChange?: (profile: { icon: ProfileIconId; photo: string | null }) => void
+}) {
   const characterFrameRef = useRef<HTMLIFrameElement | null>(null)
   const progressSaveInFlight = useRef(false)
   const characterFrameReady = useRef(false)
@@ -201,6 +237,8 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const stepRecords = stepRecordSummary.dailyRecords
   const [stepGoalInput, setStepGoalInput] = useState(() => String(createDefaultProgressData().dailyStepGoal))
   const [weightGoalInput, setWeightGoalInput] = useState('')
+  const [photoProcessing, setPhotoProcessing] = useState(false)
+  const [photoError, setPhotoError] = useState('')
   const [gameSettingsDraft, setGameSettingsDraft] = useState<GameSettings>(
     () => ({ ...DEFAULT_GAME_SETTINGS }),
   )
@@ -291,6 +329,10 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
   const nextEvolutionRoute = evolution.nextRoute
   const nextEvolutionStage = evolution.nextStage
   const gameSettings = progressData.gameSettings
+  const { profileIcon, profilePhoto } = gameSettings
+  useEffect(() => {
+    onProfileChange?.({ icon: profileIcon, photo: profilePhoto })
+  }, [onProfileChange, profileIcon, profilePhoto])
   // 称号の「やせっち」を、設定したキャラクターの名前に置き換える
   const withCharacterName = (label: string) =>
     label.replaceAll('やせっち', gameSettings.characterName)
@@ -580,7 +622,10 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       { date: todayDate, weightKg },
     ].sort((left, right) => left.date.localeCompare(right.date))
 
-    if (await persistProgressData({ ...progressData, weightRecords }, '体重を記録しました。')) {
+    const message = todayWeight === undefined
+      ? `今日の体重を記録しました（${weightKg.toLocaleString('ja-JP')} kg）。`
+      : `今日の体重を直しました（${todayWeight.toLocaleString('ja-JP')} → ${weightKg.toLocaleString('ja-JP')} kg）。`
+    if (await persistProgressData({ ...progressData, weightRecords }, message)) {
       // 前回より軽くなっていたら大喜び
       sendCharacterReaction(previous && weightKg < previous.weightKg ? 'jump' : 'happy')
       setRecordSheet(null)
@@ -594,6 +639,24 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
     frame.contentWindow.postMessage({ type: 'yasetchi:start-evolution' }, window.location.origin)
     // 進化の演出は約5秒。返事が来なかったときはボタンを戻す
     window.setTimeout(() => setEvolutionStarting(false), 9_000)
+  }
+
+  async function handleProfilePhotoChange(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    // 同じファイルを選び直しても反応するように空にしておく
+    input.value = ''
+    if (!file) return
+    setPhotoProcessing(true)
+    setPhotoError('')
+    try {
+      const profilePhoto = await createProfilePhoto(file)
+      setGameSettingsDraft((draft) => ({ ...draft, profilePhoto }))
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : '画像を読み込めませんでした。')
+    } finally {
+      setPhotoProcessing(false)
+    }
   }
 
   async function handleSaveGameSettings(event: FormEvent<HTMLFormElement>) {
@@ -738,12 +801,13 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
 
   return (
     <main className={`progress-page ${page}-page`}>
+      {page !== 'home' && <SceneBackdrop />}
       <header className="progress-header">
         <div>
-          {PAGE_CONTENT[page].eyebrow && (
-            <p className="eyebrow">{PAGE_CONTENT[page].eyebrow}</p>
-          )}
-          <h1>{PAGE_CONTENT[page].title}</h1>
+          <h1 className={`page-sign page-sign-${page}`}>
+            <Icon name={PAGE_SIGN_ICON[page]} size={30} className="page-sign-icon" />
+            {PAGE_CONTENT[page].title}
+          </h1>
           {PAGE_CONTENT[page].description && (
             <p className="header-description">{PAGE_CONTENT[page].description}</p>
           )}
@@ -754,13 +818,12 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         <form className="panel goal-panel" onSubmit={handleSaveGoals}>
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">YOUR GOALS</p>
-              <h2>目標</h2>
+              <h2><span className="panel-icon" aria-hidden="true"><Icon name="target" size={22} /></span>目標</h2>
             </div>
           </div>
           <div className="goal-fields">
             <label className="goal-field">
-              <span>1日の歩数目標</span>
+              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="shoe" size={20} /></span>1日の歩数目標</span>
               <span className="input-with-unit">
                 <input
                   type="number"
@@ -775,7 +838,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
               </span>
             </label>
             <label className="goal-field">
-              <span>目標体重</span>
+              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="scale" size={20} /></span>目標体重</span>
               <span className="input-with-unit">
                 <input
                   type="number"
@@ -801,13 +864,12 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
         <form className="panel goal-panel game-settings-panel" onSubmit={handleSaveGameSettings}>
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">GAME</p>
-              <h2>ゲーム設定</h2>
+              <h2><span className="panel-icon" aria-hidden="true"><Icon name="gamepad" size={22} /></span>ゲーム設定</h2>
             </div>
           </div>
           <div className="game-settings-fields">
             <label className="goal-field">
-              <span>キャラクターの名前</span>
+              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="tag" size={20} /></span>キャラクターの名前</span>
               <input
                 type="text"
                 maxLength={CHARACTER_NAME_MAX_LENGTH}
@@ -820,7 +882,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
               />
             </label>
             <label className="goal-field">
-              <span>草原の時間帯</span>
+              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="sunCloud" size={20} /></span>草原の時間帯</span>
               <select
                 value={gameSettingsDraft.timeOfDay}
                 onChange={(event) => {
@@ -835,6 +897,60 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                 <option value="night">夜</option>
               </select>
             </label>
+            <fieldset className="profile-icon-field">
+              <legend className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="smile" size={20} /></span>メニューのアイコン</legend>
+              <div className="profile-icon-options">
+                {PROFILE_ICONS.map((icon) => (
+                  <button
+                    type="button"
+                    key={icon.id}
+                    className={
+                      gameSettingsDraft.profilePhoto === null && gameSettingsDraft.profileIcon === icon.id
+                        ? 'profile-icon-option is-selected'
+                        : 'profile-icon-option'
+                    }
+                    aria-pressed={gameSettingsDraft.profilePhoto === null && gameSettingsDraft.profileIcon === icon.id}
+                    aria-label={icon.label}
+                    title={icon.label}
+                    onClick={() => setGameSettingsDraft((draft) => ({
+                      ...draft,
+                      profileIcon: icon.id,
+                      profilePhoto: null,
+                    }))}
+                  >
+                    <Icon name={icon.id} size={32} />
+                  </button>
+                ))}
+              </div>
+              <div className="profile-photo-row">
+                {gameSettingsDraft.profilePhoto !== null && (
+                  <img className="profile-photo-preview" src={gameSettingsDraft.profilePhoto} alt="選んだ写真" />
+                )}
+                <label className="profile-photo-button">
+                  <Icon name="camera" size={18} />
+                  {photoProcessing ? '読み込み中…' : gameSettingsDraft.profilePhoto ? '写真を変える' : '自分の写真を使う'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={photoProcessing}
+                    onChange={(event) => void handleProfilePhotoChange(event)}
+                  />
+                </label>
+                {gameSettingsDraft.profilePhoto !== null && (
+                  <button
+                    type="button"
+                    className="profile-photo-remove"
+                    onClick={() => setGameSettingsDraft((draft) => ({ ...draft, profilePhoto: null }))}
+                  >
+                    写真をやめる
+                  </button>
+                )}
+              </div>
+              <small className="profile-photo-note">
+                写真は真ん中を小さく切り抜いて、自分だけが見られる場所に保存します。
+              </small>
+              {photoError && <small className="profile-photo-error" role="alert">{photoError}</small>}
+            </fieldset>
             <label className="game-settings-toggle">
               <input
                 type="checkbox"
@@ -844,7 +960,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                   setGameSettingsDraft((draft) => ({ ...draft, showSpeech }))
                 }}
               />
-              <span>ホームでセリフを表示する</span>
+              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="speech" size={20} /></span>ホームでセリフを表示する</span>
             </label>
             <label className="game-settings-toggle">
               <input
@@ -855,7 +971,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                   setGameSettingsDraft((draft) => ({ ...draft, calmMotion }))
                 }}
               />
-              <span>動きを控えめにする（歩き回らない）</span>
+              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="moon" size={20} /></span>動きを控えめにする（歩き回らない）</span>
             </label>
             <button className="primary-button" type="submit">ゲーム設定を保存</button>
           </div>
@@ -877,7 +993,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
       {statusMessage && <p className="feedback-message" role="status">{statusMessage}</p>}
       {page === 'records' && (
         <p className="data-note records-note">
-          歩数は手入力です。歩数・体重・目標はこのブラウザー内に保存され、端末間では同期されません。
+          歩数は手入力です。記録はアカウントに保存されるので、ほかの端末からも見られます。
         </p>
       )}
       {page === 'records' &&
@@ -1066,7 +1182,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
             </button>
           )}
 
-          <div className="home-hud-bottom">
+          <div className="home-hud-bottom" hidden={recordSheet !== null}>
             <button
               type="button"
               className="home-record-button"
@@ -1078,6 +1194,8 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
 
           {recordSheet !== null && (
             <div className="home-sheet-backdrop" onClick={() => setRecordSheet(null)}>
+              <div className="home-sheet-stack">
+              <Buddy pose="peek" width={92} className="sheet-buddy" />
               <section
                 className="home-sheet"
                 role="dialog"
@@ -1086,7 +1204,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="home-sheet-heading">
-                  <h2 id="home-sheet-title">今日の記録</h2>
+                  <h2 id="home-sheet-title"><Icon name="sprout" size={22} />今日の記録</h2>
                   <button
                     type="button"
                     className="home-sheet-close"
@@ -1120,15 +1238,27 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                   <StepTracker
                     dailyGoal={goal}
                     todaySteps={todaySteps}
-                    onStepsChange={async (stepData) => {
+                    hasRecordToday={hasStepRecordToday}
+                    onStepsChange={async (stepData, message) => {
                       await handleStepsChange(stepData)
+                      setStatusMessage(message)
                       setRecordSheet(null)
                     }}
                   />
                 ) : (
                   <form className="home-weight-form" onSubmit={handleSaveTodayWeight}>
+                    <p className="record-current">
+                      {todayWeight !== undefined ? (
+                        <>
+                          今日の記録 <strong>{todayWeight.toLocaleString('ja-JP')} kg</strong>
+                          <span>体重は1日1回。測り直したら直せます</span>
+                        </>
+                      ) : (
+                        <>まだ今日の体重は記録していません</>
+                      )}
+                    </p>
                     <label>
-                      <span>今日の体重を入力</span>
+                      <span>{todayWeight !== undefined ? '今日の正しい体重' : '今日の体重'}</span>
                       <span className="input-with-unit">
                         <input
                           type="number"
@@ -1144,7 +1274,15 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                         <span>kg</span>
                       </span>
                     </label>
-                    <button className="primary-button" type="submit">体重を保存</button>
+                    {todayWeight !== undefined && sheetWeightInput.trim() !== '' &&
+                      Number(sheetWeightInput) !== todayWeight && (
+                      <p className="record-preview">
+                        {todayWeight.toLocaleString('ja-JP')} kg → <strong>{Number(sheetWeightInput).toLocaleString('ja-JP')} kg</strong>
+                      </p>
+                    )}
+                    <button className="primary-button" type="submit">
+                      {todayWeight !== undefined ? '直す' : '記録する'}
+                    </button>
                     {progressData.targetWeightKg === null && (
                       <p className="home-weight-hint">
                         <a href="#/settings">設定</a>で目標体重を決めると、最終形態をめざせます。
@@ -1153,6 +1291,7 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
                   </form>
                 )}
               </section>
+              </div>
             </div>
           )}
         </div>
@@ -1160,7 +1299,8 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
 
       {page === 'missions' && (
         <div className="missions-layout">
-          <section className="panel home-missions-panel" aria-labelledby="home-missions-title">
+          <Buddy pose="peek" width={118} className="missions-buddy" />
+        <section className="panel home-missions-panel" aria-labelledby="home-missions-title">
             <div className="panel-heading">
               <h2 id="home-missions-title">今日のミッション</h2>
             </div>
@@ -1515,6 +1655,11 @@ export function StepHistory({ page, userId }: { page: AppPage; userId: string | 
             日別履歴を見る（{sortedStepRecords.length}日分）
           </button>
         )
+      )}
+      {(page === 'records' || page === 'settings') && (
+        <div className="scene-ground">
+          <Buddy pose={page === 'records' ? 'sit' : 'sleep'} width={page === 'records' ? 96 : 110} />
+        </div>
       )}
     </main>
   )

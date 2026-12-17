@@ -1,3 +1,5 @@
+import type { ProfileIconId } from './profileIcon.ts'
+
 export interface DailyStepRecord {
   date: string
   steps: number
@@ -28,6 +30,10 @@ export interface GameSettings {
   showSpeech: boolean
   /** キャラクターを歩き回らせず、動きを控えめにするか */
   calmMotion: boolean
+  /** メニューに出す自分のアイコン */
+  profileIcon: ProfileIconId
+  /** 自分の写真（小さくした data URL）。あればアイコンの代わりに出す */
+  profilePhoto: string | null
 }
 
 export type AppPage = 'home' | 'missions' | 'records' | 'settings'

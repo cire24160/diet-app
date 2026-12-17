@@ -1,0 +1,258 @@
+/* =====================================================
+   木の板：メニュー・見出しの看板・ホーム上の称号と歩数
+   真っ白な板をやめて、草原の世界に合う木の看板にそろえる。
+   文字は濃い茶色、板は明るい木の色にして、背景が変わっても読みやすくする。
+   ===================================================== */
+:root {
+  --wood-ink: #4a2e14;
+  --wood-ink-soft: #7a5230;
+  --wood-edge: #a86f3c;
+  --wood-shadow: #8a5629;
+  --wood-board:
+    repeating-linear-gradient(180deg, transparent 0 14px, rgb(140 90 40 / 13%) 14px 16px),
+    linear-gradient(180deg, #f5dab0 0%, #e7bd84 100%);
+  --wood-nails:
+    radial-gradient(circle at 10px 10px, #8a5629 0 2px, transparent 2.6px),
+    radial-gradient(circle at calc(100% - 10px) 10px, #8a5629 0 2px, transparent 2.6px);
+  --rope: #8b6a48;
+}
+
+/* ---------- 下のメニュー（スマホ） ---------- */
+.app-shell .mobile-navigation,
+.app-shell.is-home .mobile-navigation {
+  border: 3px solid var(--wood-edge);
+  border-bottom-width: 0;
+  background: var(--wood-board);
+  box-shadow: 0 -4px 16px rgb(70 45 20 / 18%);
+  backdrop-filter: none;
+}
+
+.app-shell.is-home .mobile-navigation {
+  border-bottom-width: 3px;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--wood-shadow), 0 12px 26px rgb(70 45 20 / 26%);
+}
+
+.app-shell .mobile-navigation .navigation-link,
+.app-shell.is-home .mobile-navigation .navigation-link {
+  color: var(--wood-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 選んでいる項目は、板にはめこんだ明るい札 */
+.app-shell .mobile-navigation .navigation-link[aria-current='page'],
+.app-shell.is-home .mobile-navigation .navigation-link[aria-current='page'],
+.app-shell .app-sidebar .navigation-link[aria-current='page'],
+.app-shell.is-home .app-sidebar .navigation-link[aria-current='page'] {
+  background: rgb(255 249 232 / 88%);
+  color: var(--wood-ink);
+  box-shadow: inset 0 0 0 2px rgb(168 111 60 / 55%), 0 2px 0 rgb(138 86 41 / 25%);
+}
+
+.app-shell .navigation-link:hover {
+  background: rgb(255 249 232 / 45%);
+}
+
+/* ---------- 左のメニュー（パソコン） ---------- */
+.app-shell .app-sidebar,
+.app-shell.is-home .app-sidebar {
+  border-right: 3px solid var(--wood-edge);
+  background: var(--wood-nails), var(--wood-board);
+  color: var(--wood-ink);
+}
+
+.app-shell.is-home .app-sidebar {
+  border: 3px solid var(--wood-edge);
+  box-shadow: 0 4px 0 var(--wood-shadow), 0 12px 26px rgb(70 45 20 / 26%);
+  backdrop-filter: none;
+}
+
+.app-shell .app-sidebar .app-brand,
+.app-shell .app-sidebar .navigation-link,
+.app-shell.is-home .app-sidebar .app-brand,
+.app-shell.is-home .app-sidebar .navigation-link {
+  color: var(--wood-ink);
+}
+
+.app-shell .app-sidebar .app-brand small,
+.app-shell .app-sidebar .app-account-email,
+.app-shell .app-sidebar .sidebar-note,
+.app-shell.is-home .app-sidebar .app-brand small,
+.app-shell.is-home .app-sidebar .app-account-email {
+  color: var(--wood-ink-soft);
+}
+
+.app-shell .app-sidebar .navigation-link {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ---------- 上の帯（スマホ、ホーム以外） ---------- */
+.app-shell .mobile-header {
+  border-bottom: 3px solid var(--wood-edge);
+  background: var(--wood-board);
+  color: var(--wood-ink);
+  box-shadow: 0 4px 14px rgb(70 45 20 / 16%);
+}
+
+.app-shell .mobile-header .app-brand,
+.app-shell .mobile-header .mobile-account-email {
+  color: var(--wood-ink);
+}
+
+/* 木の板の上のボタン・アイコンの台 */
+.app-shell .app-sidebar .app-logout-button,
+.app-shell .mobile-header .app-logout-button {
+  border: 2px solid var(--wood-edge);
+  background: rgb(255 249 232 / 90%);
+  color: var(--wood-ink);
+  font-weight: 700;
+}
+
+.app-shell .app-sidebar .brand-mark,
+.app-shell .mobile-header .brand-mark {
+  border: 2px solid var(--wood-edge);
+  background: #fff9e8;
+}
+
+/* ---------- 各画面の見出し：ロープで吊り下げた木の看板 ---------- */
+.progress-page .page-sign {
+  margin-top: 30px;
+  border: 3px solid var(--wood-edge);
+  border-radius: 14px;
+  background: var(--wood-nails), var(--wood-board);
+  box-shadow: 0 4px 0 var(--wood-shadow), 0 12px 22px rgb(90 60 30 / 20%);
+  color: var(--wood-ink);
+}
+
+.progress-page .page-sign::before,
+.progress-page .page-sign::after {
+  position: absolute;
+  z-index: -1;
+  top: -33px;
+  width: 3px;
+  height: 34px;
+  border-radius: 2px;
+  background: var(--rope);
+  content: '';
+}
+
+.progress-page .page-sign::before {
+  left: 20%;
+  transform: rotate(-8deg);
+  transform-origin: bottom;
+}
+
+.progress-page .page-sign::after {
+  right: 20%;
+  transform: rotate(8deg);
+  transform-origin: bottom;
+}
+
+/* ---------- ホーム上の称号と歩数 ---------- */
+.home-hud-chip,
+.home-hud-steps {
+  border: 3px solid var(--wood-edge);
+  background: var(--wood-board);
+  box-shadow: 0 3px 0 var(--wood-shadow), 0 8px 18px rgb(70 45 20 / 24%);
+  color: var(--wood-ink);
+  backdrop-filter: none;
+}
+
+.home-hud-chip span,
+.home-hud-steps > span:first-child,
+.home-hud-steps small {
+  color: var(--wood-ink-soft);
+}
+
+.home-hud-steps-track {
+  background: rgb(255 249 232 / 80%);
+  box-shadow: inset 0 0 0 1px rgb(138 86 41 / 30%);
+}
+
+/* 称号は、上からロープで吊り下げる */
+.home-hud-chip {
+  position: relative;
+  margin-top: 16px;
+  overflow: visible;
+}
+
+.home-hud-chip::before,
+.home-hud-chip::after {
+  position: absolute;
+  top: -22px;
+  width: 3px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--rope);
+  content: '';
+}
+
+.home-hud-chip::before {
+  left: 22%;
+}
+
+.home-hud-chip::after {
+  right: 22%;
+}
+
+/* ---------- 文字を大きくしたぶんの調整 ---------- */
+@media (max-width: 900px) {
+  /* 上の帯：名前やボタンが折り返さないように。せまい画面ではメールを出さない */
+  .app-shell .mobile-header {
+    gap: 10px;
+  }
+
+  .app-shell .mobile-header .app-brand > strong,
+  .app-shell .mobile-header .app-logout-button {
+    white-space: nowrap;
+  }
+
+  .app-shell .mobile-header .mobile-account-email {
+    overflow: hidden;
+    min-width: 0;
+    flex: 1 1 auto;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-shell .mobile-header .app-logout-button {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  /* セリフは、吊り下げた看板の下に出す */
+  .home-bubble {
+    top: 112px;
+    max-width: min(86%, 360px);
+  }
+
+  .home-evolve-badge {
+    top: 176px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-shell .mobile-header .mobile-account-email {
+    display: none;
+  }
+}
+
+@media (min-width: 901px) {
+  .home-bubble {
+    top: 110px;
+  }
+}
+/* スマホの設定は1列にして、ラベルが折り返さないようにする */
+@media (max-width: 560px) {
+  .settings-page .goal-fields,
+  .settings-page .game-settings-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-page .goal-fields > *,
+  .settings-page .game-settings-fields > * {
+    grid-column: 1 / -1;
+  }
+}

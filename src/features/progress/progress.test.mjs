@@ -407,6 +407,8 @@ test('persists and restores goals and weight records from browser storage', () =
         timeOfDay: 'night',
         showSpeech: false,
         calmMotion: true,
+        profileIcon: 'cat',
+        profilePhoto: null,
       },
     }
 
@@ -430,7 +432,23 @@ test('fills in default game settings for older saved data and rejects invalid on
       timeOfDay: 'auto',
       showSpeech: true,
       calmMotion: false,
+      profileIcon: 'sprout',
+      profilePhoto: null,
     })
+
+    // アイコンを足す前に保存した設定は、そのまま読めてアイコンだけ既定になる
+    globalThis.window.localStorage.setItem('diet-app.progress.v1', JSON.stringify({
+      ...legacy,
+      gameSettings: { characterName: 'ぽち', timeOfDay: 'night', showSpeech: true, calmMotion: false },
+    }))
+    assert.equal(loadProgressData().gameSettings.characterName, 'ぽち')
+    assert.equal(loadProgressData().gameSettings.profileIcon, 'sprout')
+
+    globalThis.window.localStorage.setItem('diet-app.progress.v1', JSON.stringify({
+      ...legacy,
+      gameSettings: { characterName: 'ぽち', timeOfDay: 'auto', showSpeech: true, calmMotion: false, profileIcon: 'dragon', profilePhoto: null },
+    }))
+    assert.throws(loadProgressData, /保存データの形式が正しくありません/)
 
     globalThis.window.localStorage.setItem('diet-app.progress.v1', JSON.stringify({
       ...legacy,

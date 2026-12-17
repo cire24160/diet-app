@@ -30,7 +30,7 @@
   flex-direction: column;
   gap: 7px;
   color: var(--progress-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .step-tracker-form input {
@@ -46,7 +46,7 @@
 .step-tracker-source {
   margin: 12px 0 0;
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .step-tracker-source {

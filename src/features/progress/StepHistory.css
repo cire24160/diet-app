@@ -34,7 +34,7 @@
 .eyebrow {
   margin: 0 0 8px;
   color: var(--progress-green);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 1.7px;
 }
@@ -54,7 +54,7 @@
 .header-description {
   margin-top: 10px;
   color: var(--progress-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .home-dashboard {
@@ -106,18 +106,18 @@
   justify-content: space-between;
   gap: 12px;
   color: #d5e8d8;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .home-step-progress-heading strong {
   color: #fff;
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
 }
 
 .home-step-progress-heading small {
   color: #c3dbc8;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -160,7 +160,7 @@
   border-radius: 12px;
   background: rgb(255 255 255 / 11%);
   color: #f4f9f3;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -168,7 +168,7 @@
   display: block;
   margin-bottom: 3px;
   color: #f2ce76;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.6px;
 }
@@ -189,7 +189,7 @@
   border-radius: 10px;
   background: #f2ce76;
   color: #2b4a3a;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 750;
   text-decoration: none;
   transition: transform 140ms ease, background-color 140ms ease;
@@ -259,7 +259,7 @@
   border-radius: 99px;
   background: rgb(40 80 60 / 78%);
   color: #f2ce76;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
 }
@@ -325,12 +325,12 @@
   border-radius: 10px;
   background: #fff7dc;
   color: #5e4510;
-  font-size: 11px;
+  font-size: 13px;
   text-decoration: none;
 }
 
 .home-evolution-notice strong {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .home-evolution-notice:focus-visible {
@@ -404,7 +404,7 @@
   border-radius: 9px;
   background: #f2f8f1;
   color: var(--progress-green-dark);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -438,7 +438,7 @@
 .home-mission-heading strong {
   overflow: hidden;
   color: var(--progress-ink);
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -446,7 +446,7 @@
 .home-mission-status {
   flex: 0 0 auto;
   color: var(--progress-muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -457,7 +457,7 @@
 .home-mission-detail {
   overflow: hidden;
   color: var(--progress-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -500,7 +500,7 @@
   padding: 0 14px;
   color: var(--progress-ink);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 750;
   list-style: none;
 }
@@ -530,7 +530,7 @@
   overflow: hidden;
   margin-left: auto;
   color: var(--progress-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -588,7 +588,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .growth-summary-card.is-ready {
@@ -640,7 +640,7 @@
 .card-label,
 .card-caption {
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .summary-card strong {
@@ -653,7 +653,7 @@
 }
 
 .summary-card strong small {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -681,7 +681,7 @@
 .evolution-next-message {
   margin: 0;
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -712,12 +712,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .evolution-requirement-heading strong {
   color: var(--progress-ink);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .evolution-requirement.is-bonus {
@@ -744,7 +744,7 @@
   border-radius: 99px;
   background: #e8f3ec;
   color: #2f6b45;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -757,7 +757,7 @@
 .evolution-help {
   margin-top: 8px;
   color: var(--progress-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .evolution-help summary {
@@ -794,7 +794,7 @@
 
 .evolution-requirement small {
   color: var(--progress-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .character-frame {
@@ -826,7 +826,7 @@
   flex-direction: column;
   gap: 7px;
   color: var(--progress-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .input-with-unit {
@@ -859,7 +859,7 @@
   background: var(--progress-green-dark);
   color: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -881,7 +881,7 @@
 .feedback-message {
   margin: 14px 0 0;
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .feedback-message {
@@ -907,13 +907,13 @@
 .legacy-import-notice h2 {
   margin: 0;
   color: var(--progress-ink);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .legacy-import-notice p {
   margin: 6px 0 0;
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -927,7 +927,7 @@
   color: white;
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -950,7 +950,7 @@
   gap: 8px;
   margin-top: 20px;
   color: var(--progress-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .weight-current strong {
@@ -980,7 +980,7 @@
   gap: 16px;
   border-top: 1px solid #eef1ee;
   color: var(--progress-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .weight-row time,
@@ -1009,7 +1009,7 @@
 
 .history-count {
   color: var(--progress-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .chart-legend {
@@ -1018,7 +1018,7 @@
   gap: 16px;
   margin-top: 18px;
   color: var(--progress-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .chart-legend span {
@@ -1046,7 +1046,7 @@
   gap: 14px;
   border-top: 1px solid #eef1ee;
   color: var(--progress-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .history-row time {
@@ -1084,7 +1084,7 @@
   border-radius: 99px;
   background: #f1f3f1;
   color: var(--progress-muted);
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
   white-space: nowrap;
 }
@@ -1102,7 +1102,7 @@
 
 .data-note {
   color: var(--progress-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .data-note {
@@ -1138,7 +1138,7 @@
   background: #fff;
   color: var(--progress-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1174,7 +1174,7 @@
 .records-chart-total {
   margin: 10px 0 0;
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .records-chart-total strong {
@@ -1186,7 +1186,7 @@
 .records-chart-empty {
   margin: 10px 0 0;
   color: var(--progress-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .records-chart {
@@ -1208,13 +1208,13 @@
   justify-items: center;
   gap: 5px;
   color: var(--progress-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
 }
 
 .records-chart-value {
   color: var(--progress-ink);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1248,7 +1248,7 @@
 .records-chart-label {
   overflow: hidden;
   max-width: 100%;
-  font-size: 9px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1294,7 +1294,7 @@
   background: #fff;
   color: var(--progress-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1319,7 +1319,7 @@
   background: #fff;
   color: var(--progress-green-dark);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1340,7 +1340,7 @@
 .empty-history-note {
   margin: 0;
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -1412,7 +1412,7 @@
   padding-top: 6px;
   border-top: 1px solid #e5ecdc;
   color: #6d826f;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -1426,7 +1426,7 @@
   border-color: #dfe8da;
   background: #fffefa;
   color: #527b4e;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0;
 }
 
@@ -1673,7 +1673,7 @@
   .records-page .header-description,
   .character-page .header-description {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .home-dashboard {
@@ -1699,11 +1699,11 @@
 
   .home-step-progress-heading {
     gap: 5px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .home-step-progress-heading strong {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .home-character-frame {
@@ -1721,7 +1721,7 @@
     max-width: 100%;
     overflow: hidden;
     padding: 4px 7px;
-    font-size: 8px;
+    font-size: 10px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1729,7 +1729,7 @@
   .home-character-message {
     margin-top: 8px;
     padding: 8px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .home-character-button {
@@ -1741,7 +1741,7 @@
     gap: 6px;
     margin-top: 10px;
     padding: 0 10px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .home-side-panel {
@@ -1762,11 +1762,11 @@
   }
 
   .home-side-panel .today-step-panel .panel-heading h2 {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .home-side-panel .today-step-panel .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
     letter-spacing: 1px;
   }
 
@@ -1779,18 +1779,18 @@
 
   .home-side-panel .step-tracker-form label {
     gap: 4px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .home-side-panel .step-tracker-form input {
     padding: 7px 8px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .home-side-panel .step-tracker-form .primary-button {
     min-height: 32px;
     padding: 6px 8px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .home-missions-panel .panel-heading {
@@ -1798,12 +1798,12 @@
   }
 
   .home-missions-panel .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
     letter-spacing: 1px;
   }
 
   .home-missions-panel .panel-heading h2 {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .home-mission-link {
@@ -1813,7 +1813,7 @@
   }
 
   .home-mission-heading strong {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .home-mission-detail {
@@ -1821,11 +1821,11 @@
   }
 
   .home-mission-status {
-    font-size: 8px;
+    font-size: 10px;
   }
 
   .home-mission-detail {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .home-mission-icon {
@@ -1833,7 +1833,7 @@
     height: 20px;
     flex-basis: 20px;
     border-radius: 7px;
-    font-size: 8px;
+    font-size: 10px;
   }
 
   .home-mission-list {
@@ -1848,11 +1848,11 @@
     gap: 2px;
     margin-bottom: 6px;
     padding: 6px 7px;
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .home-evolution-notice strong {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .home-summary-grid {
@@ -1880,7 +1880,7 @@
 
   .home-summary-grid .card-label {
     overflow: hidden;
-    font-size: 9px;
+    font-size: 11px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1891,18 +1891,18 @@
   }
 
   .home-summary-grid .summary-card strong small {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .home-details-toggle {
     min-height: 38px;
     gap: 6px;
     padding: 0 10px;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .home-details-hint {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .home-details[open] {
@@ -1975,7 +1975,7 @@
   .history-row {
     grid-template-columns: 48px minmax(24px, 1fr) minmax(78px, auto) 62px;
     gap: 8px;
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 
@@ -2019,7 +2019,7 @@
   .home-character-message {
     margin-top: 7px;
     padding: 7px 8px;
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .home-missions-panel .panel-heading {
@@ -2048,12 +2048,12 @@
     gap: 1px;
     margin-bottom: 4px;
     padding: 4px 6px;
-    font-size: 8px;
+    font-size: 10px;
     line-height: 1.2;
   }
 
   .home-evolution-notice strong {
-    font-size: 9px;
+    font-size: 11px;
   }
 
 }
@@ -2076,7 +2076,7 @@
   .history-row {
     grid-template-columns: 43px minmax(18px, 1fr) minmax(72px, auto) 56px;
     gap: 6px;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .achievement-badge {
@@ -2124,7 +2124,7 @@
 
   .records-chart-total {
     margin-top: 4px;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .records-chart-total strong {
@@ -2133,7 +2133,7 @@
 
   .records-chart-empty {
     margin-top: 4px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .records-chart {
@@ -2149,7 +2149,7 @@
 
   .records-chart-value,
   .records-chart-label {
-    font-size: 8px;
+    font-size: 10px;
   }
 
   .records-chart-line {
@@ -2159,7 +2159,7 @@
 
   .records-chart-panel .chart-legend {
     margin-top: 4px;
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 
@@ -2175,13 +2175,13 @@
   display: grid;
   gap: 1px;
   color: var(--progress-muted);
-  font-size: 9px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
 .home-weekly-pace-heading strong {
   color: #4f8052;
-  font-size: 14px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2200,7 +2200,7 @@
   justify-items: center;
   gap: 2px;
   color: #77889a;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .home-weekly-marker {
@@ -2212,7 +2212,7 @@
   border-radius: 50%;
   background: #fffefa;
   color: transparent;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -2300,13 +2300,13 @@
 
 .home-hud-chip span {
   color: #5f8a6f;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .home-hud-chip strong {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2328,7 +2328,7 @@
 .home-hud-steps > span:first-child {
   margin-right: auto;
   color: #5f8a6f;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -2339,7 +2339,7 @@
 
 .home-hud-steps small {
   color: #5f8a6f;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .home-hud-steps-track {
@@ -2371,7 +2371,7 @@
   border-radius: 16px;
   background: rgb(255 255 255 / 90%);
   color: #2b4a3a;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.5;
   text-align: center;
@@ -2398,7 +2398,7 @@
   border-radius: 99px;
   background: linear-gradient(180deg, #ffe08a, #f2b84b);
   color: #5a3c00;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   text-decoration: none;
   transform: translateX(-50%);
@@ -2428,7 +2428,7 @@
   background: linear-gradient(180deg, #ffe08a, #f2b84b);
   color: #4f3600;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 0 #c98b12, 0 10px 22px rgb(120 90 20 / 25%);
@@ -2522,7 +2522,7 @@
 
   .home-bubble {
     top: 74px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .home-evolve-badge {
@@ -2613,15 +2613,15 @@
 
   .missions-page .home-mission-detail {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .missions-page .home-mission-heading strong {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .missions-page .home-mission-status {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .missions-page .home-mission-link {
@@ -2633,7 +2633,7 @@
     width: 26px;
     height: 26px;
     flex-basis: 26px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .missions-page .home-mission-list {
@@ -2652,7 +2652,7 @@
   width: 100%;
   margin-top: 3px;
   color: #5f8a6f;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-align: right;
 }
@@ -2661,14 +2661,14 @@
   display: block;
   margin-bottom: 1px;
   color: #4f9a62;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
 .home-evolve-badge {
   border: 0;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -2695,7 +2695,7 @@
   background: transparent;
   color: #4d6b57;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2716,7 +2716,7 @@
   display: grid;
   gap: 7px;
   color: var(--progress-muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .home-weight-form input {
@@ -2732,7 +2732,7 @@
 .home-weight-hint {
   margin: 0;
   color: var(--progress-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .home-weight-hint a {
@@ -2767,7 +2767,7 @@
   align-items: center;
   gap: 8px;
   color: var(--progress-ink);
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -2794,7 +2794,7 @@
   display: inline-block;
   margin-top: 6px;
   color: var(--progress-green-dark);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -2887,12 +2887,12 @@
 
   .settings-page .game-settings-toggle {
     grid-column: 1 / -1;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .settings-page .goal-field {
     gap: 4px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .settings-page .primary-button {
@@ -2901,6 +2901,258 @@
 
   .settings-page .storage-note {
     margin-top: 6px;
-    font-size: 11px;
+    font-size: 13px;
   }
+}
+
+/* =====================================================
+   記録シート：浮いたカードにして、下に続きがないことを分かりやすくする
+   ===================================================== */
+.home-sheet-backdrop {
+  align-items: flex-end;
+  padding: 12px 12px 14px;
+  box-sizing: border-box;
+  background: rgb(30 50 40 / 32%);
+}
+
+.home-sheet {
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 18px;
+  border-radius: 22px;
+  box-shadow: 0 14px 40px rgb(30 50 40 / 28%);
+}
+
+/* 今の記録（1回目か2回目以降かが一目で分かるように） */
+.record-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f2f8f1;
+  color: var(--progress-muted);
+  font-size: 15px;
+}
+
+.record-current strong {
+  color: var(--progress-ink);
+  font-size: 18px;
+}
+
+.record-current span {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+
+/* 2回目以降：足すか直すか */
+.record-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.record-mode button {
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 2px solid #dcebdc;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--progress-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.record-mode button b {
+  font-size: 15px;
+}
+
+.record-mode button small {
+  color: var(--progress-muted);
+  font-size: 13px;
+}
+
+.record-mode button.is-active {
+  border-color: var(--progress-green);
+  background: #eef7ec;
+}
+
+.record-preview {
+  margin: 0;
+  color: var(--progress-muted);
+  font-size: 15px;
+}
+
+.record-preview strong {
+  color: var(--progress-green-dark);
+  font-size: 16px;
+}
+
+.home-sheet .step-tracker-form {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.home-sheet .step-tracker-form .input-with-unit input,
+.home-weight-form .input-with-unit input {
+  flex: 1;
+}
+
+.home-sheet .home-weight-form {
+  gap: 10px;
+  margin-top: 0;
+}
+/* 記録シートを開いている間は「記録する」ボタンを隠す（シートの下からのぞかないように） */
+.home-hud-bottom[hidden] {
+  display: none;
+}
+/* =====================================================
+   ホームは画面いっぱい。浮いているメニューに重ならないよう、下の要素を持ち上げる
+   ===================================================== */
+@media (min-width: 901px) {
+  .is-home .progress-page.home-page {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* 左上の称号は、浮いているメニューの右に出す */
+  .is-home .home-hud-top {
+    left: 230px;
+  }
+}
+
+@media (max-width: 900px) {
+  .is-home .progress-page.home-page {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .is-home .home-hud-top {
+    top: calc(10px + env(safe-area-inset-top));
+  }
+
+  /* メニュー（高さ約64px＋下の余白）の上に出す */
+  .is-home .home-hud-bottom {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .is-home .home-sheet-backdrop {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .is-home .home-page > .feedback-message {
+    bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+}
+/* =====================================================
+   設定：メニューのアイコンを選ぶ・自分の写真を使う
+   ===================================================== */
+.profile-icon-field {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.profile-icon-field legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: #45634f;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.profile-icon-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-icon-option {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #e0ebdb;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.profile-icon-option:hover {
+  border-color: #b9d3ad;
+}
+
+.profile-icon-option.is-selected {
+  border-color: #6f9a63;
+  background: #eef7ec;
+}
+
+.profile-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-photo-preview {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #6f9a63;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.profile-photo-button,
+.profile-photo-remove {
+  padding: 8px 14px;
+  border: 1px solid #cfe0c6;
+  border-radius: 999px;
+  background: #fff;
+  color: #45634f;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-photo-button:focus-within {
+  outline: 2px solid #6f9a63;
+  outline-offset: 2px;
+}
+
+.profile-photo-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.profile-photo-note {
+  color: #6b7f72;
+  font-size: 13px;
+}
+
+.profile-photo-error {
+  color: #a33d36;
+  font-size: 14px;
+}
+/* アイコン選びは2列のゲーム設定の中で横いっぱいに使う */
+.game-settings-fields .profile-icon-field {
+  grid-column: 1 / -1;
+}
+
+.profile-icon-options {
+  max-width: 420px;
 }

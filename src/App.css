@@ -37,7 +37,7 @@
 
 .app-brand small {
   color: var(--yasecchi-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -67,7 +67,7 @@
   padding: 0 12px;
   border-radius: 12px;
   color: #58718a;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   transition: background-color 140ms ease, color 140ms ease;
@@ -97,7 +97,7 @@
 .sidebar-note {
   margin: auto 8px 0;
   color: #72877b;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -130,7 +130,7 @@
 .local-mode-label {
   margin-left: auto;
   color: var(--yasecchi-muted);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -170,7 +170,7 @@
   }
 
   .mobile-header .app-brand > strong {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .mobile-navigation {
@@ -197,7 +197,7 @@
     gap: 3px;
     padding: 4px 2px;
     border-radius: 10px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .mobile-navigation .navigation-icon {
@@ -211,4 +211,147 @@
   .navigation-link {
     transition: none;
   }
+}
+
+/* 写真のアイコン */
+.brand-mark.brand-photo {
+  box-sizing: border-box;
+  padding: 0;
+  object-fit: cover;
+}
+
+/* =====================================================
+   ホーム：草原を画面いっぱいに出し、メニューは草原の上に浮かせる
+   上の「称号」「今日の歩数」と同じ白いカードにそろえ、
+   ほぼ不透明にして朝・昼・夕方・夜のどの背景でも同じ見やすさにする
+   ===================================================== */
+.app-shell.is-home {
+  --home-card: rgb(255 255 255 / 90%);
+  --home-card-text: #2b4a3a;
+  --home-card-muted: #557060;
+  --home-card-active: #6f9a63;
+  --home-card-shadow: 0 6px 18px rgb(40 80 60 / 16%);
+}
+
+@media (min-width: 901px) {
+  .app-shell.is-home {
+    display: block;
+  }
+
+  .app-shell.is-home .app-sidebar {
+    position: fixed;
+    z-index: 10;
+    top: 16px;
+    left: 16px;
+    width: 196px;
+    height: auto;
+    max-height: calc(100vh - 32px);
+    padding: 16px 12px 14px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--home-card);
+    box-shadow: var(--home-card-shadow);
+    backdrop-filter: blur(6px);
+  }
+
+  .app-shell.is-home .app-brand,
+  .app-shell.is-home .navigation-link {
+    color: var(--home-card-text);
+  }
+
+  .app-shell.is-home .app-brand small,
+  .app-shell.is-home .app-account-email {
+    color: var(--home-card-muted);
+  }
+
+  .app-shell.is-home .app-navigation {
+    margin-top: 18px;
+  }
+
+  .app-shell.is-home .navigation-link {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .app-shell.is-home .navigation-link:hover {
+    background: rgb(111 154 99 / 14%);
+  }
+
+  .app-shell.is-home .navigation-link[aria-current='page'] {
+    background: var(--home-card-active);
+    color: #fff;
+  }
+
+  .app-shell.is-home .sidebar-note {
+    display: none;
+  }
+
+  .app-shell.is-home .app-account {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  /* 草原を一番下まで出す（ほかの画面ではメニューの分だけ下を空けている） */
+  .app-shell.is-home {
+    padding-bottom: 0;
+  }
+
+  /* 上の白いヘッダーはホームでは出さない（ログアウトはほかの画面のヘッダーから） */
+  .app-shell.is-home .mobile-header {
+    display: none;
+  }
+
+  .app-shell.is-home .mobile-navigation {
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 12px;
+    padding: 6px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--home-card);
+    box-shadow: var(--home-card-shadow);
+    backdrop-filter: blur(6px);
+  }
+
+  .app-shell.is-home .mobile-navigation .navigation-link {
+    min-height: 52px;
+    gap: 2px;
+    border-radius: 14px;
+    color: var(--home-card-text);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .app-shell.is-home .mobile-navigation .navigation-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 21px;
+  }
+
+  .app-shell.is-home .mobile-navigation .navigation-link[aria-current='page'] {
+    background: var(--home-card-active);
+    color: #fff;
+  }
+}
+/* ホームのメニュー：アイコンも文字と同じ色にして、選ばれた項目でも消えないようにする */
+.app-shell.is-home .navigation-icon {
+  color: inherit;
+}
+
+.app-shell.is-home {
+  --home-card-active: #5f8c55;
+}
+/* イラストのアイコンに合わせて、選んでいる項目は薄い緑＋濃い文字にする */
+.navigation-icon {
+  width: 26px;
+  height: 26px;
+  color: inherit;
+}
+
+.app-shell.is-home .navigation-link[aria-current='page'],
+.app-shell.is-home .mobile-navigation .navigation-link[aria-current='page'] {
+  background: #e2f1d6;
+  color: #2b4a3a;
+  box-shadow: inset 0 0 0 2px #b9dba5;
 }

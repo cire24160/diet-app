@@ -1,3 +1,4 @@
+import { Icon } from './components/Icon.tsx'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -102,7 +103,7 @@ export function LoginPage() {
     <main className="login-page">
       <section className="login-card" aria-labelledby="login-title">
         <div className="login-brand" aria-label="やせっち">
-          <span className="login-brand-mark" aria-hidden="true">🌱</span>
+          <span className="login-brand-mark" aria-hidden="true"><Icon name="sprout" size={28} /></span>
           <span className="login-brand-name">やせっち</span>
         </div>
         <p className="login-eyebrow">歩数と体重の記録</p>

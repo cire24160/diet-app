@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/zen-maru-gothic": "^5.3.2",
     "firebase": "^13.4.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

@@ -1,0 +1,7 @@
+/* 手描き風アイコン：線の色は文字の色に合わせる */
+.icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  overflow: visible;
+  vertical-align: middle;
+}

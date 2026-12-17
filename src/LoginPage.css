@@ -56,7 +56,7 @@
 .login-eyebrow {
   margin: 24px 0 8px;
   color: #568751;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: .03em;
 }
@@ -71,7 +71,7 @@
 .login-description {
   margin: 10px 0 26px;
   color: #71829a;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -83,7 +83,7 @@
 .login-form label {
   margin-top: 7px;
   color: #344861;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -98,7 +98,7 @@
   background: #fff;
   color: #20354e;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -116,7 +116,7 @@
   color: #23476b;
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 800;
   transition: filter 140ms ease, transform 140ms ease;
 }
@@ -134,7 +134,7 @@
 .login-message {
   margin: 5px 0 0;
   color: #a33d36;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -151,7 +151,7 @@
   color: #526b87;
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -170,7 +170,7 @@
 .app-account-email {
   overflow: hidden;
   color: #c4d0df;
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -184,7 +184,7 @@
   color: #e3eaf2;
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -195,7 +195,7 @@
 .app-logout-error {
   margin: 0;
   color: #ffd6a5;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -209,7 +209,7 @@
     max-width: 120px;
     overflow: hidden;
     color: #718096;
-    font-size: 10px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -219,7 +219,7 @@
     padding: 0 9px;
     border-color: #dce4eb;
     color: #40566e;
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 

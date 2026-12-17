@@ -1,4 +1,5 @@
 import { DEFAULT_DAILY_STEP_GOAL, MAX_EVOLUTION_STAGE } from './evolutionConfig.ts'
+import { DEFAULT_PROFILE_ICON, isProfileIconId, isProfilePhoto } from './profileIcon.ts'
 import { isValidDateKey } from './stepRecords.ts'
 import type {
   EvolutionRoute,
@@ -17,6 +18,8 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
   timeOfDay: 'auto',
   showSpeech: true,
   calmMotion: false,
+  profileIcon: DEFAULT_PROFILE_ICON,
+  profilePhoto: null,
 }
 
 export function createDefaultProgressData(): ProgressData {
@@ -44,8 +47,21 @@ export function isGameSettings(value: unknown): value is GameSettings {
     settings.characterName.length <= CHARACTER_NAME_MAX_LENGTH &&
     isTimeOfDaySetting(settings.timeOfDay) &&
     typeof settings.showSpeech === 'boolean' &&
-    typeof settings.calmMotion === 'boolean'
+    typeof settings.calmMotion === 'boolean' &&
+    isProfileIconId(settings.profileIcon) &&
+    (settings.profilePhoto === null || isProfilePhoto(settings.profilePhoto))
   )
+}
+
+/** 保存済みのゲーム設定。アイコンと写真は後から足したので、無くても受け付ける */
+function isStoredGameSettings(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const settings = value as Partial<GameSettings>
+  return isGameSettings({
+    ...settings,
+    profileIcon: settings.profileIcon ?? DEFAULT_PROFILE_ICON,
+    profilePhoto: settings.profilePhoto ?? null,
+  })
 }
 
 function isEvolutionRoute(value: unknown): value is EvolutionRoute {
@@ -91,7 +107,7 @@ function isProgressData(value: unknown): value is ProgressData {
     data.weightRecords.every(isWeightRecord) &&
     (hasLegacyEvolutionState || hasValidEvolutionState) &&
     // ゲーム設定は後から追加したので、無い古いデータも受け付ける
-    (data.gameSettings === undefined || isGameSettings(data.gameSettings))
+    (data.gameSettings === undefined || isStoredGameSettings(data.gameSettings))
   )
 }
 
@@ -104,7 +120,7 @@ export function normalizeProgressData(value: unknown): ProgressData {
     ...value,
     evolutionStage: value.evolutionStage ?? null,
     evolutionRoute: value.evolutionRoute ?? null,
-    gameSettings: value.gameSettings ?? { ...DEFAULT_GAME_SETTINGS },
+    gameSettings: { ...DEFAULT_GAME_SETTINGS, ...value.gameSettings },
   }
 }
 
