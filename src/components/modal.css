@@ -1,0 +1,359 @@
+/* =====================================================
+   モーダル（今日の記録・アイコン選び・達成のお祝い）
+   木の枠と花の飾りは src/theme.css の「木の枠のカード」
+   ===================================================== */
+.modal {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 16px 16px 30px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-ink);
+  overflow: hidden;
+  place-items: center;
+}
+
+.modal:not([open]) {
+  display: none;
+}
+
+.modal::backdrop {
+  background: rgb(38 66 72 / 46%);
+  animation: modal-fade .2s backwards;
+}
+
+.modal-stack {
+  display: flex;
+  width: min(100%, 460px);
+  min-height: 0;
+  max-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  animation: modal-pop .32s cubic-bezier(.3, 1.4, .6, 1) backwards;
+}
+
+.modal-buddy {
+  flex: 0 0 auto;
+  margin-bottom: -2px;
+}
+
+.modal-frame {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+
+.modal-card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 18px 34px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.modal-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 21px;
+}
+
+.modal-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.modal-error {
+  margin: 12px 0 0;
+  padding: 9px 13px;
+  border-radius: 13px;
+  background: #fdeae5;
+  color: #96392d;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.app-shell .progress-page .modal-actions > button {
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+}
+
+/* ---------- アイコンをえらぶ ---------- */
+.icon-picker-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 60% 60% at 20% 118%, #b9e29b 98%, transparent),
+    radial-gradient(ellipse 70% 50% at 84% 118%, #a4d78a 98%, transparent),
+    linear-gradient(180deg, #bfe1f8, #eef8fe);
+}
+
+.icon-picker-preview img {
+  width: 92px;
+  height: 92px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ui-sky-edge), 0 6px 14px rgb(62 92 84 / 25%);
+  object-fit: cover;
+}
+
+.icon-picker-preview p {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 88%);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.icon-picker-preview small {
+  display: block;
+  color: var(--ui-ink-soft);
+  font-size: 13px;
+}
+
+.icon-picker-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.icon-picker-option {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ui-line), 0 4px 0 1px #dcc7a1;
+  cursor: pointer;
+  transition: translate .12s;
+}
+
+.icon-picker-option:hover {
+  translate: 0 -2px;
+}
+
+.icon-picker-option img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.icon-picker-option.is-selected {
+  box-shadow: 0 0 0 4px var(--ui-sky), 0 4px 0 4px var(--ui-sky-edge);
+}
+
+.icon-picker-check {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ui-sky-edge);
+  color: #fff;
+}
+
+.icon-picker-photo {
+  margin-top: 18px;
+}
+
+.icon-picker-note {
+  margin: 8px 0 0;
+  color: var(--ui-ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- 達成のお祝い ---------- */
+.celebration .modal-card {
+  text-align: center;
+}
+
+.celebration-body {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+}
+
+.celebration-stamp {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 150px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #fff3cc;
+}
+
+/* 後ろでゆっくり回る光 */
+.celebration-stamp::before {
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffe394 0 15deg, transparent 15deg 30deg);
+  content: '';
+  animation: celebration-rays 24s linear infinite;
+}
+
+.celebration-stamp .mission-stamp {
+  position: relative;
+}
+
+.celebration-body p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.celebration-body .celebration-note {
+  color: var(--ui-ink-soft);
+  font-size: 15px;
+}
+
+.celebration-body .primary-button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -24px;
+  width: 11px;
+  height: 17px;
+  border-radius: 3px;
+  animation: confetti-fall 3.2s cubic-bezier(.3, .4, .7, 1) both;
+}
+
+.confetti i:nth-child(3n) {
+  width: 13px;
+  height: 13px;
+  border-radius: 50% 0;
+}
+
+@keyframes modal-fade {
+  from { opacity: 0; }
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: translateY(26px) scale(.94); }
+}
+
+@keyframes celebration-rays {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes confetti-fall {
+  from { transform: translateY(0) rotate(0); }
+  80% { opacity: 1; }
+  to { opacity: 0; transform: translateY(105vh) rotate(760deg); }
+}
+
+/* スマホ：親指が届くように、下に寄せる */
+@media (max-width: 560px) {
+  .modal {
+    padding: 10px 12px calc(24px + env(safe-area-inset-bottom));
+    align-items: end;
+  }
+
+  .modal-card {
+    padding: 12px 13px 30px;
+  }
+
+  .icon-picker-preview img {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+/* 低い画面：中身がスクロールしても、決定のボタンはいつも見せる */
+@media (max-height: 700px) {
+  .modal-actions {
+    position: sticky;
+    z-index: 2;
+    bottom: -8px;
+    margin-top: 8px;
+    padding: 10px 0 8px;
+    background: #fff5e3;
+  }
+}
+
+@media (max-width: 359px) {
+  .modal-heading h2 {
+    font-size: 18px;
+  }
+
+  .icon-picker-preview {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .icon-picker-preview small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal::backdrop,
+  .modal-stack,
+  .celebration-stamp::before {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
+  }
+}

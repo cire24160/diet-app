@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ChangeEvent, FormEvent, ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Icon } from '../../components/Icon.tsx'
 import type { IconName } from '../../components/Icon.tsx'
 import { Buddy } from './Buddy.tsx'
@@ -19,7 +19,7 @@ const TABS: { value: SettingsTab; label: string; icon: IconName; buddy: BuddyExp
   { value: 'goals', label: '目標', icon: 'target', buddy: 'smile' },
   { value: 'character', label: 'キャラ', icon: 'smile', buddy: 'happy' },
   { value: 'display', label: '表示', icon: 'sunCloud', buddy: 'curious' },
-  { value: 'account', label: 'アカウント', icon: 'gear', buddy: 'sleepy' },
+  { value: 'account', label: 'アカウント', icon: 'user', buddy: 'sleepy' },
 ]
 
 const TIMES: { value: TimeOfDaySetting; label: string }[] = [
@@ -59,9 +59,7 @@ export function SettingsPage({
   draft,
   onDraftChange,
   onSaveGameSettings,
-  photoProcessing,
-  photoError,
-  onPhotoChange,
+  onOpenIconPicker,
   userEmail,
   onLogout,
   logoutError,
@@ -77,9 +75,7 @@ export function SettingsPage({
   draft: GameSettings
   onDraftChange: (change: Partial<GameSettings>) => void
   onSaveGameSettings: (event: FormEvent<HTMLFormElement>, section: GameSettingsSection) => void
-  photoProcessing: boolean
-  photoError: string
-  onPhotoChange: (event: ChangeEvent<HTMLInputElement>) => void
+  onOpenIconPicker: () => void
   userEmail?: string
   onLogout?: () => void
   logoutError?: string
@@ -88,9 +84,7 @@ export function SettingsPage({
   const [confirmingLogout, setConfirmingLogout] = useState(false)
   const dirty: Record<SettingsTab, boolean> = {
     goals: goalsDirty,
-    character: draft.characterName !== saved.characterName ||
-      draft.profileIcon !== saved.profileIcon ||
-      draft.profilePhoto !== saved.profilePhoto,
+    character: draft.characterName !== saved.characterName,
     display: draft.timeOfDay !== saved.timeOfDay ||
       draft.showSpeech !== saved.showSpeech ||
       draft.calmMotion !== saved.calmMotion,
@@ -99,7 +93,7 @@ export function SettingsPage({
 
   return (
     <div className="settings-layout">
-      <div className="records-tabs settings-tabs" role="group" aria-label="設定の種類">
+      <div className="page-tabs settings-tabs" role="group" aria-label="設定の種類">
         {TABS.map(({ value, label, icon }) => (
           <button
             key={value}
@@ -111,7 +105,7 @@ export function SettingsPage({
               setConfirmingLogout(false)
             }}
           >
-            <Icon name={icon} size={26} />
+            <Icon name={icon} size={28} />
             <span>{label}</span>
             {dirty[value] && tab !== value && (
               <i className="settings-tab-mark" role="img" aria-label="保存していない変更があります" />
@@ -178,50 +172,16 @@ export function SettingsPage({
             />
             <small>称号の「やせっち」の部分も、この名前になります。</small>
           </label>
-          <fieldset className="profile-icon-field">
-            <legend><SettingLabel icon="smile">自分のアイコン</SettingLabel></legend>
-            <div className="profile-icon-options">
-              {PROFILE_ICONS.map((icon) => {
-                const selected = draft.profilePhoto === null && draft.profileIcon === icon.id
-                return (
-                  <button
-                    type="button"
-                    key={icon.id}
-                    className={selected ? 'profile-icon-option is-selected' : 'profile-icon-option'}
-                    aria-pressed={selected}
-                    aria-label={icon.label}
-                    title={icon.label}
-                    onClick={() => onDraftChange({ profileIcon: icon.id, profilePhoto: null })}
-                  >
-                    <img src={PROFILE_ICON_IMAGES[icon.id]} alt="" />
-                  </button>
-                )
-              })}
+          <div className="goal-field icon-field">
+            <img
+              src={saved.profilePhoto ?? PROFILE_ICON_IMAGES[saved.profileIcon]}
+              alt={saved.profilePhoto ? '自分の写真' : PROFILE_ICONS.find(({ id }) => id === saved.profileIcon)?.label ?? ''}
+            />
+            <div>
+              <SettingLabel icon="smile">自分のアイコン</SettingLabel>
+              <button type="button" className="history-toggle" onClick={onOpenIconPicker}>アイコンを変える</button>
             </div>
-            <div className="profile-photo-row">
-              {draft.profilePhoto !== null && (
-                <img className="profile-photo-preview" src={draft.profilePhoto} alt="選んだ写真" />
-              )}
-              <label className="profile-photo-button">
-                <Icon name="camera" size={18} />
-                {photoProcessing ? '読み込み中…' : draft.profilePhoto ? '写真を変える' : '自分の写真を使う'}
-                <input type="file" accept="image/*" disabled={photoProcessing} onChange={onPhotoChange} />
-              </label>
-              {draft.profilePhoto !== null && (
-                <button
-                  type="button"
-                  className="profile-photo-remove"
-                  onClick={() => onDraftChange({ profilePhoto: null })}
-                >
-                  写真をやめる
-                </button>
-              )}
-            </div>
-            <small className="profile-photo-note">
-              写真は真ん中を小さく切り抜いて、自分だけが見られる場所に保存します。
-            </small>
-            {photoError && <small className="profile-photo-error" role="alert">{photoError}</small>}
-          </fieldset>
+          </div>
           <SaveRow label="キャラクターを保存" dirty={dirty.character} />
         </form>
       )}
@@ -229,7 +189,7 @@ export function SettingsPage({
       {tab === 'display' && (
         <form className="panel settings-panel" onSubmit={(event) => onSaveGameSettings(event, 'display')}>
           <h2>表示</h2>
-          <fieldset className="profile-icon-field">
+          <fieldset className="choice-field">
             <legend><SettingLabel icon="sunCloud">ホームの草原の時間帯</SettingLabel></legend>
             <div className="time-options">
               {TIMES.map(({ value, label }) => (
@@ -271,7 +231,7 @@ export function SettingsPage({
         <section className="panel settings-panel" aria-labelledby="account-title">
           <h2 id="account-title">アカウント</h2>
           <div className="goal-field">
-            <SettingLabel icon="smile">ログイン中のメールアドレス</SettingLabel>
+            <SettingLabel icon="user">ログイン中のメールアドレス</SettingLabel>
             <strong className="account-email">{userEmail ?? '—'}</strong>
             <small>記録はこのアカウントに保存されるので、ほかの端末からも見られます。</small>
           </div>
@@ -294,7 +254,7 @@ export function SettingsPage({
               </button>
             )
           )}
-          {logoutError && <p className="profile-photo-error" role="alert">{logoutError}</p>}
+          {logoutError && <p className="settings-error" role="alert">{logoutError}</p>}
         </section>
       )}
     </div>

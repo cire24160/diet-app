@@ -48,7 +48,7 @@ function Navigation({ currentPage, mobile = false }: { currentPage: AppPage; mob
           aria-current={currentPage === item.page ? 'page' : undefined}
           key={item.page}
         >
-          <span className="navigation-icon" aria-hidden="true"><Icon name={item.icon} size={24} /></span>
+          <span className="navigation-icon" aria-hidden="true"><Icon name={item.icon} size={28} /></span>
           <span>{item.label}</span>
         </a>
       ))}
@@ -122,7 +122,6 @@ function App() {
           </span>
         </a>
         <Navigation currentPage={currentPage} />
-        <p className="sidebar-note">毎日の一歩を、楽しく続けよう。</p>
       </aside>
 
       <div className="app-main">

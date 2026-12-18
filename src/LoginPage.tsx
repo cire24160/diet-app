@@ -116,6 +116,7 @@ export function LoginPage() {
     <main className="login-page">
       <div className="scene-backdrop" aria-hidden="true" />
       <header className="login-sign">
+        <span className="sign-leaves" aria-hidden="true" />
         <h1><Icon name="sprout" size={32} />やせっち</h1>
         <p>歩数と体重の記録</p>
       </header>

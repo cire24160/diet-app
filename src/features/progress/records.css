@@ -4,7 +4,7 @@
    ===================================================== */
 .app-shell .records-page .records-tabs {
   width: min(100%, 420px);
-  margin: 14px auto 0;
+  margin: 0 auto;
 }
 
 .app-shell .records-page .records-tab {
@@ -58,11 +58,11 @@
 /* ---------- グラフ ---------- */
 .app-shell .records-page .trend-panel {
   margin: 0;
-  padding: 20px 22px 16px;
+  padding: 20px 22px 38px;
 }
 
 /* 王冠はグラフのいちばんの日につけるので、カードの飾りは出さない */
-.app-shell .progress-page.records-page .panel::after {
+.app-shell .progress-page .trend-panel::after {
   content: none;
 }
 
@@ -225,7 +225,9 @@
   font-weight: 700;
   line-height: 1.3;
   /* 目標の線とかさなっても読めるように */
-  text-shadow: 0 0 3px var(--ui-cream), 0 0 3px var(--ui-cream), 0 0 4px var(--ui-cream);
+  padding: 0 4px;
+  border-radius: 7px;
+  background: rgb(255 249 237 / 88%);
   white-space: nowrap;
 }
 
@@ -301,12 +303,40 @@
   color: var(--ui-ink);
 }
 
+.record-stat {
+  position: relative;
+  padding-left: 76px;
+}
+
 .record-stat dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font-size: 14px;
   font-weight: 700;
+}
+
+/* 数字の絵：丸い台にのせる */
+.record-stat-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e9f5fd, #c9e5f8);
+  box-shadow: 0 0 0 2px #d5e6f1;
+  translate: 0 -50%;
+}
+
+.record-stat:nth-child(2) .record-stat-icon {
+  background: linear-gradient(180deg, #fff3cf, #ffe09a);
+  box-shadow: 0 0 0 2px #f0dba9;
+}
+
+.record-stat:nth-child(3) .record-stat-icon {
+  background: linear-gradient(180deg, #ffece6, #fbcfc5);
+  box-shadow: 0 0 0 2px #f2d3ca;
 }
 
 .record-stat dd {
@@ -317,13 +347,46 @@
 }
 
 .record-stat b {
-  font-size: 23px;
+  font-size: 24px;
 }
 
 .record-stat .record-stat-note {
   color: var(--ui-ink-soft);
   font-size: 12px;
   white-space: normal;
+}
+
+/* パソコン：左に数字、右にグラフ */
+@media (min-width: 901px) {
+  .records-layout {
+    display: grid;
+    align-items: start;
+    grid-template-columns: 212px minmax(0, 1fr);
+    column-gap: 22px;
+  }
+
+  .records-layout > * {
+    grid-column: 2;
+  }
+
+  .records-layout > .record-stats {
+    margin: 10px 0 0;
+    grid-area: 3 / 1;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .record-stat {
+    padding-block: 18px;
+  }
+
+  .app-shell .records-page .records-layout ~ * {
+    margin-top: 34px;
+  }
+
+  .app-shell .records-page .records-layout ~ * ~ * {
+    margin-top: 16px;
+  }
 }
 
 /* ---------- 入力と履歴 ---------- */
@@ -378,7 +441,11 @@
 /* ---------- スマホ ---------- */
 @media (max-width: 560px) {
   .app-shell .records-page .trend-panel {
-    padding: 16px 12px 14px;
+    padding: 16px 10px 36px;
+  }
+
+  .record-stats {
+    margin-top: 26px;
   }
 
   .trend-heading h2 {
@@ -417,19 +484,20 @@
   }
 
   .record-stat {
-    padding: 9px 9px 10px;
-    border-radius: 16px;
+    padding: 52px 4px 10px;
+    border-radius: 18px;
+    text-align: center;
   }
 
-  .record-stat dt {
-    font-size: 12px;
-    gap: 3px;
+  .record-stat-icon {
+    top: 7px;
+    left: 50%;
+    width: 42px;
+    height: 42px;
+    translate: -50% 0;
   }
 
-  .record-stat dt .icon {
-    display: none;
-  }
-
+  .record-stat dt,
   .record-stat dd {
     font-size: 12px;
   }

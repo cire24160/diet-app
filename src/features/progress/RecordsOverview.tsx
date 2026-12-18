@@ -54,7 +54,7 @@ function StatTile({ icon, label, children, note }: {
 }) {
   return (
     <div className="record-stat">
-      <dt><Icon name={icon} size={24} />{label}</dt>
+      <dt><span className="record-stat-icon"><Icon name={icon} size={32} /></span>{label}</dt>
       <dd>{children}</dd>
       {note && <dd className="record-stat-note">{note}</dd>}
     </div>
@@ -126,7 +126,7 @@ export function RecordsOverview({
   }
 
   return (
-    <>
+    <div className="records-layout">
       <div className="records-tabs" role="group" aria-label="表示するデータ">
         {VIEWS.map(({ value, label, icon }) => (
           <button
@@ -244,9 +244,9 @@ export function RecordsOverview({
       <dl className="record-stats">
         {isSteps ? (
           <>
-            <StatTile icon="shoe" label="累計"><b>{format(summary.totalSteps)}</b> 歩</StatTile>
-            <StatTile icon="chart" label="今月"><b>{format(summary.monthSteps)}</b> 歩</StatTile>
-            <StatTile icon="target" label="今日の目標まで">
+            <StatTile icon="footprints" label="累計"><b>{format(summary.totalSteps)}</b> 歩</StatTile>
+            <StatTile icon="calendar" label="今月"><b>{format(summary.monthSteps)}</b> 歩</StatTile>
+            <StatTile icon="flag" label="今日の目標まで">
               {summary.stepsToGoal === 0 ? <b>達成！</b> : <><b>{format(summary.stepsToGoal)}</b> 歩</>}
             </StatTile>
           </>
@@ -272,6 +272,6 @@ export function RecordsOverview({
           </>
         )}
       </dl>
-    </>
+    </div>
   )
 }

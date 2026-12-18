@@ -510,16 +510,13 @@ body.calm-mode .field-leaf { display: none; }
   .field-leaf { display: none; }
 }
 
-/* 進化後専用パーツは初期状態で非表示 */
-.stage-part { opacity: 0; transition: opacity .4s; }
+/* 進化した芽（つぼみ・花）は上にのびる。葉っぱの位置は変えない */
+#character:is([data-stage="2"], [data-stage="3"]) #sprout { top: -65px; height: 72px; transform-origin: 32px 71px; }
 
 /* ステージ2 */
-#character[data-stage="2"] .s2         { opacity: 1; }
 #character[data-stage="2"] #rig        { scale: 1.12; }  /* 少し大きく */
 
 /* ステージ3 */
-#character[data-stage="3"] .s2         { opacity: 1; }
-#character[data-stage="3"] .s3         { opacity: 1; }
 #character[data-stage="3"] #rig        { scale: 1.25; }
 #character[data-stage="3"] #body       { filter: drop-shadow(0 0 8px #ffe98a); }
 

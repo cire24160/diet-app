@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getBestPointIndex, getWeightScale, summarizeRecords } from './records.ts'
-import { getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
+import { getCelebration, getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
 import { determineEvolution, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import { calculateLongestStreakDays, calculateStreakDays } from './streak.ts'
 import { aggregateStepRecords } from './stepRecords.ts'
@@ -602,4 +602,21 @@ test('places the crown and scales the weight chart', () => {
   assert.ok(scale.toPercent(63) < 100)
   // 目標が遠いときは線を入れず、体重の変化が見えるようにする
   assert.equal(getWeightScale([point(null, 90)], 58).showTarget, false)
+})
+
+test('celebrates only when the goal or the whole day is newly completed', () => {
+  const today = '2026-09-23'
+  const input = (steps, weightKg) => ({
+    stepRecords: steps === null ? [] : [{ date: today, steps }],
+    weightRecords: weightKg === null ? [] : [{ date: today, weightKg }],
+    goal: 7_000,
+    today,
+  })
+
+  assert.equal(getCelebration(input(null, null), input(4_200, null)), null)
+  assert.equal(getCelebration(input(4_200, null), input(7_000, null)), 'goal')
+  assert.equal(getCelebration(input(7_000, null), input(9_000, null)), null)
+  assert.equal(getCelebration(input(7_000, null), input(7_000, 60)), 'all')
+  assert.equal(getCelebration(input(4_200, 60), input(7_000, 60)), 'all')
+  assert.equal(getCelebration(input(7_000, 60), input(8_000, 59)), null)
 })

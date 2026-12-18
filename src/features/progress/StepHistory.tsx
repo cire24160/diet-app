@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import { StepTracker } from '../../components/StepTracker.tsx'
 import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import {
@@ -23,11 +23,15 @@ import './scene.css'
 import './home.css'
 import { MissionsPage } from './MissionsPage.tsx'
 import type { MissionsTab } from './MissionsPage.tsx'
-import { getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
+import { getCelebration, getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
+import type { CelebrationKind, MissionInput } from './missions.ts'
 import { Buddy } from './Buddy.tsx'
+import { BuddyStageContext } from './buddyStage.ts'
+import { Celebration } from './Celebration.tsx'
+import { IconPicker } from './IconPicker.tsx'
+import { Modal } from '../../components/Modal.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import type { IconName } from '../../components/Icon.tsx'
-import { createProfilePhoto } from './profileIcon.ts'
 import { PROFILE_ICON_IMAGES } from './profileIconImages.ts'
 import type { ProfileIconId } from './profileIcon.ts'
 import { RecordsOverview } from './RecordsOverview.tsx'
@@ -37,27 +41,11 @@ import type { RecordsView } from './RecordsOverview.tsx'
 
 type CharacterReaction = 'happy' | 'jump'
 
-const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; description: string }> = {
-  home: {
-    eyebrow: '',
-    title: '今日の冒険',
-    description: '',
-  },
-  missions: {
-    eyebrow: "TODAY'S MISSIONS",
-    title: 'ミッション',
-    description: '今日やることと、これまでの成長をまとめて確認できます。',
-  },
-  records: {
-    eyebrow: 'これまでの記録',
-    title: '記録',
-    description: '',
-  },
-  settings: {
-    eyebrow: '',
-    title: '設定',
-    description: '',
-  },
+const PAGE_TITLES: Record<AppPage, string> = {
+  home: '今日の冒険',
+  missions: 'ミッション',
+  records: '記録',
+  settings: '設定',
 }
 
 /** 各画面の看板に出すアイコン */
@@ -94,16 +82,11 @@ function getDataLoadErrorMessage(error: unknown): string {
       ? String((error as { code: unknown }).code)
       : ''
 
-  if (code === 'permission-denied') {
-    return 'Firestoreの読み取りが拒否されました。Firestoreのルールを公開したか確認してください。'
-  }
-  if (code === 'not-found' || code === 'failed-precondition') {
-    return 'Firestore Databaseが未作成か、接続先プロジェクトが違います。Firebase Consoleを確認してください。'
-  }
-  if (code === 'unavailable' || code === 'deadline-exceeded' || code === 'firestore-timeout') {
-    return 'Firestoreから応答がありません。ネットワークとFirestore Databaseの状態を確認してください。'
-  }
-  return `Firebaseから記録を読み込めません。Firestore Database、ルール、プロジェクト設定を確認してください。${code ? `（${code}）` : ''}`
+  // くわしい理由はコンソールに出し、画面には次にすることだけを書く
+  const reason = code ? `（${code}）` : ''
+  return code === 'permission-denied'
+    ? `記録を見る許可がありませんでした。一度ログアウトして、ログインし直してください。${reason}`
+    : `通信の状態を確認して、もう一度ためしてください。${reason}`
 }
 
 function formatDate(date: string): string {
@@ -189,8 +172,8 @@ export function StepHistory({
   const stepRecords = stepRecordSummary.dailyRecords
   const [stepGoalInput, setStepGoalInput] = useState(() => String(createDefaultProgressData().dailyStepGoal))
   const [weightGoalInput, setWeightGoalInput] = useState('')
-  const [photoProcessing, setPhotoProcessing] = useState(false)
-  const [photoError, setPhotoError] = useState('')
+  const [iconPickerOpen, setIconPickerOpen] = useState(false)
+  const [celebration, setCelebration] = useState<CelebrationKind | null>(null)
   const [gameSettingsDraft, setGameSettingsDraft] = useState<GameSettings>(
     () => ({ ...DEFAULT_GAME_SETTINGS }),
   )
@@ -374,7 +357,7 @@ export function StepHistory({
       sendCharacterReaction(stepData.steps >= goal ? 'jump' : 'happy')
     } catch (error) {
       console.error('歩数記録を保存できませんでした。', error)
-      setStorageError('歩数記録をFirebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
+      setStorageError('歩数を保存できませんでした。通信の状態を確認して、もう一度ためしてください。')
       setStatusMessage('')
       throw error
     }
@@ -382,7 +365,7 @@ export function StepHistory({
 
   const persistProgressData = useCallback(async (nextData: ProgressData, message: string): Promise<boolean> => {
     if (!userId) {
-      setStorageError('プレビュー画面ではFirebase保存を利用できません。')
+      setStorageError('プレビュー画面では保存できません。')
       setStatusMessage('')
       return false
     }
@@ -398,7 +381,7 @@ export function StepHistory({
     }
     progressSaveInFlight.current = true
     setStorageError('')
-    setStatusMessage('Firebaseに保存中…')
+    setStatusMessage('保存中…')
     try {
       await saveUserProgressData(userId, nextData)
       setProgressData(nextData)
@@ -407,7 +390,7 @@ export function StepHistory({
       return true
     } catch (error: unknown) {
       console.error('データをFirebaseに保存できませんでした。', error)
-      setStorageError('Firebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
+      setStorageError('保存できませんでした。通信の状態を確認して、もう一度ためしてください。')
       setStatusMessage('')
       return false
     } finally {
@@ -486,6 +469,7 @@ export function StepHistory({
     setSheetWeightInput(todayWeight !== undefined
       ? String(todayWeight)
       : latest ? String(latest.weightKg) : '')
+    setStorageError('')
     setRecordSheet(tab)
   }
 
@@ -513,6 +497,7 @@ export function StepHistory({
       // 前回より軽くなっていたら大喜び
       sendCharacterReaction(previous && weightKg < previous.weightKg ? 'jump' : 'happy')
       setRecordSheet(null)
+      celebrate({ weightRecords })
     }
   }
 
@@ -525,31 +510,34 @@ export function StepHistory({
     window.setTimeout(() => setEvolutionStarting(false), 9_000)
   }
 
-  async function handleProfilePhotoChange(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget
-    const file = input.files?.[0]
-    // 同じファイルを選び直しても反応するように空にしておく
-    input.value = ''
-    if (!file) return
-    setPhotoProcessing(true)
-    setPhotoError('')
-    try {
-      const profilePhoto = await createProfilePhoto(file)
-      setGameSettingsDraft((draft) => ({ ...draft, profilePhoto }))
-    } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : '画像を読み込めませんでした。')
-    } finally {
-      setPhotoProcessing(false)
+  function openIconPicker() {
+    setStorageError('')
+    setIconPickerOpen(true)
+  }
+
+  async function handleSaveProfileIcon(icon: ProfileIconId, photo: string | null) {
+    const change = { profileIcon: icon, profilePhoto: photo }
+    if (await persistProgressData(
+      { ...progressData, gameSettings: { ...gameSettings, ...change } },
+      'アイコンを変えました。',
+    )) {
+      setGameSettingsDraft((draft) => ({ ...draft, ...change }))
+      setIconPickerOpen(false)
     }
+  }
+
+  /** 記録したことで、今日はじめて目標やミッションを達成したらお祝いする */
+  function celebrate(change: Partial<MissionInput>) {
+    setCelebration(getCelebration(missionInput, { ...missionInput, ...change }))
   }
 
   /** 開いているタブの項目だけを保存する。ほかのタブの保存していない変更は、下書きのまま残す */
   async function handleSaveGameSettings(event: FormEvent<HTMLFormElement>, section: GameSettingsSection) {
     event.preventDefault()
-    const { timeOfDay, showSpeech, calmMotion, profileIcon: icon, profilePhoto: photo } = gameSettingsDraft
+    const { timeOfDay, showSpeech, calmMotion } = gameSettingsDraft
     const characterName = gameSettingsDraft.characterName.trim()
     const settings: GameSettings = section === 'character'
-      ? { ...gameSettings, characterName, profileIcon: icon, profilePhoto: photo }
+      ? { ...gameSettings, characterName }
       : { ...gameSettings, timeOfDay, showSpeech, calmMotion }
     if (!isGameSettings(settings)) {
       setStorageError(`キャラクターの名前は1〜${CHARACTER_NAME_MAX_LENGTH}文字で入力してください。`)
@@ -629,7 +617,7 @@ export function StepHistory({
     }
 
     if (!userId) {
-      setStorageError('プレビュー画面ではFirebase保存を利用できません。')
+      setStorageError('プレビュー画面では保存できません。')
       setStatusMessage('')
       return
     }
@@ -646,10 +634,10 @@ export function StepHistory({
       sendCharacterReaction(steps >= goal ? 'jump' : 'happy')
       setStepRecordInput('')
       setStorageError('')
-      setStatusMessage('歩数をFirebaseに保存しました。同じ日付の記録は更新されます。')
+      setStatusMessage('歩数を保存しました。')
     } catch (error) {
       console.error('歩数記録を保存できませんでした。', error)
-      setStorageError('歩数記録をFirebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
+      setStorageError('歩数を保存できませんでした。通信の状態を確認して、もう一度ためしてください。')
       setStatusMessage('')
     }
   }
@@ -663,7 +651,7 @@ export function StepHistory({
     if (!userId || isImportingLegacyData) return
     setIsImportingLegacyData(true)
     setStorageError('')
-    setStatusMessage('このブラウザーの記録をFirebaseへ移行中…')
+    setStatusMessage('このブラウザーの記録を移しています…')
     try {
       const loaded = await waitForFirestore(loadUserData(userId, true))
       let data = loaded.progressData
@@ -683,7 +671,7 @@ export function StepHistory({
       setGameSettingsDraft(data.gameSettings)
       setHasUnclaimedLegacyData(false)
       setStorageError('')
-      setStatusMessage('記録をFirebaseへ移行しました。')
+      setStatusMessage('記録を移しました。')
     } catch (error) {
       console.error('以前の記録を移行できませんでした。', error)
       setStorageError('記録を移行できませんでした。通信状態を確認して、もう一度お試しください。')
@@ -733,18 +721,15 @@ export function StepHistory({
   }
 
   return (
+    <BuddyStageContext value={currentStage}>
     <main className={`progress-page ${page}-page`}>
       {page !== 'home' && <SceneBackdrop />}
-      <header className="progress-header">
-        <div>
-          <h1 className={`page-sign page-sign-${page}`}>
-            <Icon name={PAGE_SIGN_ICON[page]} size={30} className="page-sign-icon" />
-            {PAGE_CONTENT[page].title}
-          </h1>
-          {PAGE_CONTENT[page].description && (
-            <p className="header-description">{PAGE_CONTENT[page].description}</p>
-          )}
-        </div>
+      <header className="progress-header" key={page}>
+        <h1 className="page-sign">
+          <span className="sign-leaves" aria-hidden="true" />
+          <Icon name={PAGE_SIGN_ICON[page]} size={36} className="page-sign-icon" />
+          {PAGE_TITLES[page]}
+        </h1>
       </header>
 
       {page === 'settings' && (
@@ -762,9 +747,7 @@ export function StepHistory({
           draft={gameSettingsDraft}
           onDraftChange={(change) => setGameSettingsDraft((draft) => ({ ...draft, ...change }))}
           onSaveGameSettings={(event, section) => void handleSaveGameSettings(event, section)}
-          photoProcessing={photoProcessing}
-          photoError={photoError}
-          onPhotoChange={(event) => void handleProfilePhotoChange(event)}
+          onOpenIconPicker={openIconPicker}
           userEmail={userEmail}
           onLogout={onLogout}
           logoutError={logoutError}
@@ -809,9 +792,12 @@ export function StepHistory({
 
           <div className="home-hud-top">
             <div className="home-hud-growth">
-              <a className="home-hud-profile" href="#/missions" onClick={() => setMissionsTab('evolution')}>
-                <img className="home-hud-avatar" src={profilePhoto ?? PROFILE_ICON_IMAGES[profileIcon]} alt="" />
-                <span className="home-hud-evolution">
+              <div className="home-hud-profile">
+                <button type="button" className="home-hud-avatar" aria-label="アイコンを変える" onClick={openIconPicker}>
+                  <img src={profilePhoto ?? PROFILE_ICON_IMAGES[profileIcon]} alt="" />
+                  <span className="home-hud-avatar-edit"><Icon name="pencil" size={16} /></span>
+                </button>
+                <a className="home-hud-evolution" href="#/missions" onClick={() => setMissionsTab('evolution')}>
                   <span className="home-hud-evolution-label">
                     {nextEvolutionPercent === null
                       ? 'さいごの姿に到達！'
@@ -829,9 +815,10 @@ export function StepHistory({
                   >
                     <span style={{ width: `${nextEvolutionPercent ?? 100}%` }} />
                   </span>
-                </span>
-              </a>
+                </a>
+              </div>
               <a className="home-hud-sign" href="#/missions" onClick={() => setMissionsTab('evolution')}>
+                <i className="sign-leaves" aria-hidden="true" />
                 <span>第{currentStage}段階</span>
                 <strong>{currentStageLabel}</strong>
               </a>
@@ -900,33 +887,13 @@ export function StepHistory({
               className="home-record-button"
               onClick={() => openRecordSheet(hasStepRecordToday && !hasWeightRecordToday ? 'weight' : 'steps')}
             >
-              ＋ 記録する
+              <span className="home-record-plus" aria-hidden="true">＋</span>記録する
             </button>
           </div>
 
           {recordSheet !== null && (
-            <div className="home-sheet-backdrop" onClick={() => setRecordSheet(null)}>
-              <div className="home-sheet-stack">
-              <Buddy expression="smile" width={92} className="sheet-buddy" />
-              <section
-                className="home-sheet"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="home-sheet-title"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <div className="home-sheet-heading">
-                  <h2 id="home-sheet-title"><Icon name="sprout" size={22} />今日の記録</h2>
-                  <button
-                    type="button"
-                    className="home-sheet-close"
-                    aria-label="閉じる"
-                    onClick={() => setRecordSheet(null)}
-                  >
-                    ×
-                  </button>
-                </div>
-                <div className="home-sheet-tabs" role="tablist" aria-label="記録する項目">
+            <Modal title="今日の記録" icon="sprout" error={storageError} onClose={() => setRecordSheet(null)}>
+                <div className="modal-tabs" role="tablist" aria-label="記録する項目">
                   <button
                     type="button"
                     role="tab"
@@ -955,6 +922,12 @@ export function StepHistory({
                       await handleStepsChange(stepData)
                       setStatusMessage(message)
                       setRecordSheet(null)
+                      celebrate({
+                        stepRecords: [
+                          ...stepRecords.filter(({ date }) => date !== todayDate),
+                          { date: todayDate, steps: stepData.steps },
+                        ],
+                      })
                     }}
                   />
                 ) : (
@@ -1002,9 +975,7 @@ export function StepHistory({
                     )}
                   </form>
                 )}
-              </section>
-              </div>
-            </div>
+            </Modal>
           )}
         </div>
       )}
@@ -1228,6 +1199,27 @@ export function StepHistory({
           歩数は手入力です。記録はアカウントに保存されるので、ほかの端末からも見られます。
         </p>
       )}
+
+      {iconPickerOpen && (
+        <IconPicker
+          icon={profileIcon}
+          photo={profilePhoto}
+          error={storageError}
+          onSave={handleSaveProfileIcon}
+          onClose={() => setIconPickerOpen(false)}
+        />
+      )}
+      {celebration !== null && (
+        <Celebration
+          kind={celebration}
+          steps={todaySteps}
+          evolutionNote={nextEvolutionPercent === null
+            ? null
+            : canEvolve ? 'やせっちが進化できるようになったよ！' : `次の進化まで ${nextEvolutionPercent}%`}
+          onClose={() => setCelebration(null)}
+        />
+      )}
     </main>
+    </BuddyStageContext>
   )
 }

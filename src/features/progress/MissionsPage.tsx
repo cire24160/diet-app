@@ -2,32 +2,20 @@ import type { ReactNode } from 'react'
 import { Icon } from '../../components/Icon.tsx'
 import type { IconName } from '../../components/Icon.tsx'
 import { Buddy } from './Buddy.tsx'
+import { MissionPicture } from './MissionPicture.tsx'
+import { Stamp } from './Stamp.tsx'
+import { STAGE_SPROUTS } from './buddyStage.ts'
 import type { Mission, WeekDay } from './missions.ts'
 import type { EvolutionCriterion, EvolutionRequirementProgress, EvolutionStatus } from './types.ts'
 import './missions.css'
 
 export type MissionsTab = 'today' | 'week' | 'evolution'
 
-const TABS: { value: MissionsTab; label: string }[] = [
-  { value: 'today', label: '今日' },
-  { value: 'week', label: '今週' },
-  { value: 'evolution', label: '進化' },
+const TABS: { value: MissionsTab; label: string; icon: IconName }[] = [
+  { value: 'today', label: '今日', icon: 'calendar' },
+  { value: 'week', label: '今週', icon: 'trophy' },
+  { value: 'evolution', label: '進化', icon: 'sprout' },
 ]
-
-const MISSION_ICONS: Record<Mission['kind'], IconName> = {
-  steps: 'shoe',
-  weight: 'scale',
-  goal: 'target',
-  total: 'chart',
-}
-
-const CRITERION_ICONS: Record<EvolutionCriterion, IconName> = {
-  totalSteps: 'shoe',
-  streakDays: 'flag',
-  longestStreakDays: 'flag',
-  weightProgress: 'scale',
-  weightGoal: 'scale',
-}
 
 const DAY_STATE_LABELS: Record<WeekDay['state'], string> = {
   achieved: '目標達成',
@@ -36,7 +24,7 @@ const DAY_STATE_LABELS: Record<WeekDay['state'], string> = {
   future: 'これから',
 }
 
-const STAGE_ICONS: IconName[] = ['sprout', 'leaf', 'crown']
+const STAGES = [1, 2, 3]
 
 const format = (value: number) => value.toLocaleString('ja-JP')
 
@@ -46,29 +34,9 @@ function getCriterionUnit(criterion: EvolutionCriterion): string {
   return '日'
 }
 
-/** お花の形の達成スタンプ */
-function Stamp({ size, label }: { size: number; label?: string }) {
-  return (
-    <svg className="mission-stamp" width={size} height={size} viewBox="0 0 80 80" aria-hidden="true" focusable="false">
-      <g fill="#ef8d7f">
-        {Array.from({ length: 12 }, (_, index) => {
-          const angle = (index * Math.PI) / 6
-          return <circle key={index} cx={40 + Math.cos(angle) * 29} cy={40 + Math.sin(angle) * 29} r="9.5" />
-        })}
-        <circle cx="40" cy="40" r="31" />
-      </g>
-      <circle cx="40" cy="40" r="27" fill="none" stroke="#fff" strokeWidth="2.4" strokeDasharray="4 4.5" strokeLinecap="round" />
-      {label
-        ? <text x="40" y="48.5" fill="#fff" fontSize="24" fontWeight="700" textAnchor="middle">{label}</text>
-        : <path d="M27 41l9 9 18-20" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />}
-    </svg>
-  )
-}
-
 /** 絵・題名・進み具合・スタンプ（またはボタン）をならべたカード */
 function MissionCard({
-  icon,
-  tone,
+  kind,
   title,
   detail,
   current,
@@ -78,8 +46,7 @@ function MissionCard({
   reward,
   action,
 }: {
-  icon: IconName
-  tone: string
+  kind: Mission['kind']
   title: string
   detail: string
   current: number
@@ -92,9 +59,7 @@ function MissionCard({
   const percent = required === 0 ? 100 : Math.min(100, (current / required) * 100)
   return (
     <li className={complete ? 'mission-card is-complete' : 'mission-card'}>
-      <span className={`mission-picture is-${tone}`} aria-hidden="true">
-        <Icon name={icon} size={40} />
-      </span>
+      <MissionPicture kind={kind} />
       <div className="mission-body">
         <h3>{title}</h3>
         <p className="mission-detail">
@@ -140,12 +105,11 @@ function MissionList({
       {missions.map(({ key, kind, action, ...mission }) => (
         <MissionCard
           key={key}
-          icon={MISSION_ICONS[kind]}
-          tone={kind}
+          kind={kind}
           {...mission}
           action={action && (
             <button type="button" className="mission-button" onClick={() => onRecord(action.tab)}>
-              {action.label}
+              {action.label}<span className="mission-button-arrow" aria-hidden="true" />
             </button>
           )}
         />
@@ -220,8 +184,7 @@ export function MissionsPage({
     return (
       <MissionCard
         key={requirement.key}
-        icon={CRITERION_ICONS[requirement.criterion]}
-        tone={isWeight ? 'weight' : requirement.criterion === 'totalSteps' ? 'steps' : 'goal'}
+        kind={isWeight ? 'weight' : requirement.criterion === 'totalSteps' ? 'total' : 'goal'}
         title={requirement.criterionLabel}
         detail={detail}
         current={requirement.current}
@@ -238,8 +201,8 @@ export function MissionsPage({
 
   return (
     <div className="missions-layout">
-      <div className="records-tabs missions-tabs" role="group" aria-label="ミッションの種類">
-        {TABS.map(({ value, label }) => (
+      <div className="page-tabs" role="group" aria-label="ミッションの種類">
+        {TABS.map(({ value, label, icon }) => (
           <button
             key={value}
             type="button"
@@ -247,7 +210,8 @@ export function MissionsPage({
             aria-pressed={tab === value}
             onClick={() => onTabChange(value)}
           >
-            {label}
+            <Icon name={icon} size={28} />
+            <span>{label}</span>
             {value === 'evolution' && evolution.canEvolve && (
               <span className="missions-tab-mark"><span aria-hidden="true">!</span><span className="visually-hidden">進化できます</span></span>
             )}
@@ -311,13 +275,13 @@ export function MissionsPage({
           </div>
 
           <ol className="stage-path" aria-hidden="true">
-            {STAGE_ICONS.map((icon, index) => (
+            {STAGES.map((stage) => (
               <li
-                key={icon}
-                className={index + 1 === currentStage ? 'is-current' : index + 1 < currentStage ? 'is-passed' : ''}
+                key={stage}
+                className={stage === currentStage ? 'is-current' : stage < currentStage ? 'is-passed' : ''}
               >
-                <span className="stage-node"><Icon name={icon} size={30} /></span>
-                <span>{index === 2 ? '最終形態' : `第${index + 1}段階`}</span>
+                <span className="stage-node"><img src={STAGE_SPROUTS[stage]} alt="" /></span>
+                <span>{stage === 3 ? '最終形態' : `第${stage}段階`}</span>
               </li>
             ))}
           </ol>

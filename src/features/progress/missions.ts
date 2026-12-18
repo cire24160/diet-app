@@ -148,3 +148,14 @@ export function getWeeklyMissions(input: MissionInput): Mission[] {
       targets.weightDays, '日'),
   ]
 }
+
+export type CelebrationKind = 'goal' | 'all'
+
+/** 記録の前と後をくらべて、今日はじめて達成したときだけお祝いする */
+export function getCelebration(before: MissionInput, after: MissionInput): CelebrationKind | null {
+  const was = getDailyMissions(before)
+  const now = getDailyMissions(after)
+  if (now.every(({ complete }) => complete) && !was.every(({ complete }) => complete)) return 'all'
+  const isGoalDone = (missions: Mission[]) => missions.some(({ kind, complete }) => kind === 'goal' && complete)
+  return isGoalDone(now) && !isGoalDone(was) ? 'goal' : null
+}

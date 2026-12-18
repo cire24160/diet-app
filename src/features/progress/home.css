@@ -30,29 +30,62 @@
 .home-hud-profile {
   display: flex;
   box-sizing: border-box;
-  width: 218px;
+  width: 236px;
   max-width: 100%;
   align-items: center;
-  gap: 9px;
-  padding: 5px 14px 5px 5px;
+  gap: 10px;
+  padding: 0 16px 0 0;
   border: 2px solid #fff;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--ui-cream), #fff5e2);
   box-shadow: 0 0 0 2px var(--ui-line), var(--ui-shadow-card);
   color: var(--ui-ink);
-  text-decoration: none;
 }
 
 .home-hud-avatar {
-  width: 46px;
-  height: 46px;
+  position: relative;
+  width: 64px;
+  height: 64px;
   flex: 0 0 auto;
+  margin: -5px 0 -5px -5px;
+  padding: 0;
+  border: 4px solid #fff;
   border-radius: 50%;
   background: var(--ui-sky-pale);
+  box-shadow: 0 0 0 3px var(--ui-sky-edge), 0 5px 10px rgb(62 92 84 / 25%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.home-hud-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
   object-fit: cover;
 }
 
+/* 押すとアイコンを選べることを、えんぴつで知らせる */
+.home-hud-avatar-edit {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ui-gold);
+  color: var(--ui-gold-ink);
+}
+
 .home-hud-evolution {
+  padding: 8px 0;
+  color: inherit;
+  text-decoration: none;
+
   display: grid;
   min-width: 0;
   flex: 1 1 auto;
@@ -81,9 +114,9 @@
   max-width: calc(100% - 14px);
   gap: 1px;
   margin: 16px 0 0 14px;
-  padding: 6px 16px 8px;
-  border: 3px solid var(--wood-edge);
-  border-radius: 13px;
+  padding: 7px 22px 9px;
+  border: 4px solid var(--wood-edge);
+  border-radius: 16px;
   background: var(--wood-board);
   box-shadow: 0 3px 0 var(--wood-shadow), 0 8px 18px rgb(70 45 20 / 24%);
   color: var(--wood-ink);
@@ -272,7 +305,7 @@
   position: fixed;
   z-index: 30;
   bottom: 28px;
-  left: calc(50% + 118px);
+  left: calc(50% + 109px);
   margin: 0;
   transform: translateX(-50%);
 }
@@ -309,7 +342,7 @@
 @media (min-width: 901px) {
   /* 左のメニューの右に出す */
   .is-home .home-hud-top {
-    left: 232px;
+    left: 240px;
   }
 }
 
@@ -334,12 +367,13 @@
 
 @media (max-width: 420px) {
   .home-hud-profile {
-    width: 178px;
+    width: 188px;
+    padding-right: 12px;
   }
 
   .home-hud-avatar {
-    width: 40px;
-    height: 40px;
+    width: 54px;
+    height: 54px;
   }
 
   .home-hud-evolution-label {
@@ -423,5 +457,36 @@
 
   .home-hud-track > span {
     transition: none;
+  }
+}
+
+.home-hud-sign .sign-leaves::before {
+  top: -19px;
+  left: -22px;
+  width: 46px;
+  height: 38px;
+}
+
+.home-hud-sign .sign-leaves::after {
+  right: -15px;
+  bottom: -13px;
+  width: 32px;
+  height: 27px;
+}
+
+.home-record-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-record-plus {
+  font-size: 1.15em;
+}
+
+/* 記録ボタンの下で、足元の草を見せる余白 */
+@media (min-width: 901px) {
+  .home-hud-bottom {
+    bottom: 30px;
   }
 }

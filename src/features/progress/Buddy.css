@@ -21,7 +21,7 @@
   transform-origin: 0 0;
   /* あごはカードの後ろにもぐらせる（カードが上にかさなる）。単位は拡大前のキャラクター座標 */
   z-index: 1;
-  clip-path: inset(-40px -40px 144px -40px);
+  clip-path: inset(-90px -40px 144px -40px);
 }
 
 .buddy-part {
@@ -44,6 +44,9 @@
 .buddy-ear-left { left: 159px; top: 3px; width: 77px; height: 96px; transform-origin: 15px 12px; }
 .buddy-face { left: 0; top: 0; width: 232px; height: 172px; }
 .buddy-sprout { left: 96px; top: -29px; width: 65px; height: 36px; transform-origin: 32px 35px; }
+
+/* つぼみ・花は上にのびる。葉っぱの位置は変えない */
+.buddy-sprout.has-flower { top: -65px; height: 72px; transform-origin: 32px 71px; }
 
 /* 手と持ちものの層：顔とおなじ座標・おなじ拡大で、切り取らない。カードより前に出す */
 .buddy-front {

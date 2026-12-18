@@ -2,33 +2,9 @@
    設定：タブ（目標・キャラ・表示・アカウント）と、その中の項目
    色・影・ボタン・入力の基本は src/theme.css
    ===================================================== */
-.settings-layout {
-  width: 100%;
-  max-width: 620px;
-  margin: 14px auto 0;
-}
-
-.app-shell .settings-page .settings-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-
-.app-shell .settings-page .settings-tabs .records-tab {
-  position: relative;
-  display: grid;
-  min-height: 62px;
-  justify-items: center;
-  align-content: center;
-  gap: 1px;
-  padding: 4px 2px;
-  border-radius: 20px;
-  font-size: 14px;
-  white-space: nowrap;
-}
 
 .settings-tab-mark {
+  z-index: 1;
   position: absolute;
   top: 6px;
   right: 10px;
@@ -48,7 +24,7 @@
   display: grid;
   gap: 12px;
   margin: 0;
-  padding: 20px;
+  padding: 20px 20px 36px;
 }
 
 .settings-panel h2 {
@@ -56,12 +32,7 @@
   font-size: 20px;
 }
 
-.app-shell .settings-page .settings-panel :is(.goal-field, .game-settings-toggle, .profile-icon-field) {
-  padding: 13px 15px;
-}
-
-.settings-panel .goal-field,
-.settings-panel .profile-icon-field {
+.settings-panel .goal-field {
   display: grid;
   gap: 9px;
 }
@@ -78,15 +49,6 @@
 }
 
 /* fieldset の見出しを、ほかの項目と同じように枠の中に入れる */
-.settings-panel .profile-icon-field legend {
-  float: left;
-  width: 100%;
-  margin: 0;
-}
-
-.settings-panel .profile-icon-field legend + * {
-  clear: both;
-}
 
 .app-shell .settings-page .game-settings-toggle {
   min-height: 46px;
@@ -108,37 +70,41 @@
 }
 
 /* ---------- アイコン選び ---------- */
-.settings-panel .profile-icon-options {
-  width: 100%;
-  max-width: none;
+
+.settings-page .choice-field {
+  min-width: 0;
+  margin: 0;
+}
+
+.settings-error {
+  margin: 0;
+  color: #a2473a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- 自分のアイコン ---------- */
+.app-shell .settings-page .settings-panel .icon-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+
+.icon-field img {
+  width: 84px;
+  height: 84px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--ui-sky-edge), 0 5px 10px rgb(62 92 84 / 22%);
+  object-fit: cover;
+}
+
+.icon-field > div {
+  display: grid;
   gap: 10px;
-}
-
-.app-shell .settings-page .profile-icon-option {
-  border: 3px solid var(--ui-line);
-  border-radius: 50%;
-  background: #fff;
-  overflow: hidden;
-}
-
-.app-shell .settings-page .profile-icon-option img {
-  width: 100%;
-  height: 100%;
-}
-
-.app-shell .settings-page .profile-icon-option.is-selected {
-  border-color: var(--ui-sky-edge);
-  box-shadow: 0 0 0 4px rgb(138 195 239 / 45%);
-}
-
-.app-shell .settings-page .profile-photo-preview {
-  border: 3px solid var(--ui-sky-edge);
-  border-radius: 50%;
-}
-
-.app-shell .settings-page .profile-photo-remove {
-  border: 2px solid var(--ui-line);
-  color: var(--ui-ink);
 }
 
 /* ---------- 時間帯選び ---------- */
@@ -265,19 +231,7 @@
 
 @media (max-width: 560px) {
   .app-shell .settings-page .settings-panel {
-    padding: 16px 12px;
-  }
-
-  .app-shell .settings-page .settings-tabs {
-    gap: 6px;
-  }
-
-  .app-shell .settings-page .settings-tabs .records-tab {
-    font-size: 13px;
-  }
-
-  .settings-panel .profile-icon-options {
-    gap: 7px;
+    padding: 16px 10px 36px;
   }
 
   .time-options {

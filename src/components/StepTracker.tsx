@@ -76,7 +76,6 @@ export function StepTracker({ dailyGoal, todaySteps, hasRecordToday, onStepsChan
       setInputSteps(effectiveMode === 'set' ? String(nextTotal) : '')
     } catch (error) {
       console.error('今日の歩数をFirebaseに保存できませんでした。', error)
-      setErrorMessage('歩数をFirebaseに保存できませんでした。通信状態とFirestoreルールを確認してください。')
     } finally {
       setIsSaving(false)
     }

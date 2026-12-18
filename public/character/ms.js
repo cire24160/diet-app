@@ -60,13 +60,13 @@
   var STAGES = {
     1: { scale: 1.0, glow: null, parts: {} },
     2: { scale: 1.1, glow: null, parts: {
-      // sprout:    'assets/parts/sprout_2.png',
-      // body:      'assets/parts/body_2.png'
+      sprout:    'assets/parts/sprout_2.svg'      // つぼみ（大きさは character.css の data-stage）
+      // body:      'assets/parts/body_2.webp'
     } },
     3: { scale: 1.2, glow: null, parts: {
-      // sprout:    'assets/parts/sprout_3.png',
-      // body:      'assets/parts/body_3.png',
-      // head_base: 'assets/parts/head_base_3.png'
+      sprout:    'assets/parts/sprout_3.svg'      // 花がさく
+      // body:      'assets/parts/body_3.webp',
+      // head_base: 'assets/parts/head_base_3.webp'
     } }
   };
   // 例：段階2から光の色を変えたいときは  glow: 'rgba(255,233,138,.8)'  のように書く

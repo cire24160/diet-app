@@ -1,148 +1,112 @@
 /* =====================================================
-   木の板：メニュー・見出しの看板・ホーム上の称号と歩数
-   真っ白な板をやめて、草原の世界に合う木の看板にそろえる。
+   木の板：メニュー・見出しの看板・カードの枠で使う、木の色と看板の形
    文字は濃い茶色、板は明るい木の色にして、背景が変わっても読みやすくする。
    ===================================================== */
 :root {
   --wood-ink: #4a2e14;
   --wood-ink-soft: #7a5230;
-  --wood-edge: #a86f3c;
+  --wood-edge: #b27a45;
   --wood-shadow: #8a5629;
+  --wood-frame: #e9c48f;
   --wood-board:
-    repeating-linear-gradient(180deg, transparent 0 14px, rgb(140 90 40 / 13%) 14px 16px),
-    linear-gradient(180deg, #f5dab0 0%, #e7bd84 100%);
+    radial-gradient(ellipse 34% 9px at 22% 34%, rgb(150 96 44 / 14%) 60%, transparent 64%),
+    radial-gradient(ellipse 26% 7px at 74% 68%, rgb(150 96 44 / 13%) 60%, transparent 64%),
+    repeating-linear-gradient(180deg, transparent 0 17px, rgb(140 90 40 / 15%) 17px 19px),
+    linear-gradient(180deg, #f9e2bb 0%, #ebc58e 100%);
   --wood-nails:
-    radial-gradient(circle at 10px 10px, #8a5629 0 2px, transparent 2.6px),
-    radial-gradient(circle at calc(100% - 10px) 10px, #8a5629 0 2px, transparent 2.6px);
+    radial-gradient(circle at 12px 12px, #8a5629 0 2.5px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 12px) 12px, #8a5629 0 2.5px, transparent 3.2px);
   --rope: #8b6a48;
 }
 
-/* ---------- 下のメニュー（スマホ） ---------- */
-.app-shell .mobile-navigation,
-.app-shell.is-home .mobile-navigation {
-  border: 3px solid var(--wood-edge);
-  border-bottom-width: 0;
-  background: var(--wood-board);
-  box-shadow: 0 -4px 16px rgb(70 45 20 / 18%);
-  backdrop-filter: none;
-}
-
-.app-shell.is-home .mobile-navigation {
-  border-bottom-width: 3px;
-  border-radius: 20px;
-  box-shadow: 0 4px 0 var(--wood-shadow), 0 12px 26px rgb(70 45 20 / 26%);
-}
-
-.app-shell .mobile-navigation .navigation-link,
-.app-shell.is-home .mobile-navigation .navigation-link {
-  color: var(--wood-ink);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* 選んでいる項目は、板にはめこんだ明るい札 */
-.app-shell .mobile-navigation .navigation-link[aria-current='page'],
-.app-shell.is-home .mobile-navigation .navigation-link[aria-current='page'],
-.app-shell .app-sidebar .navigation-link[aria-current='page'],
-.app-shell.is-home .app-sidebar .navigation-link[aria-current='page'] {
-  background: rgb(255 249 232 / 88%);
-  color: var(--wood-ink);
-  box-shadow: inset 0 0 0 2px rgb(168 111 60 / 55%), 0 2px 0 rgb(138 86 41 / 25%);
-}
-
-.app-shell .navigation-link:hover {
-  background: rgb(255 249 232 / 45%);
-}
-
-/* ---------- 左のメニュー（パソコン） ---------- */
-.app-shell .app-sidebar,
-.app-shell.is-home .app-sidebar {
-  border-right: 3px solid var(--wood-edge);
+/* ---------- 各画面の見出し・ログイン：ロープで吊り下げた木の看板 ---------- */
+.page-sign,
+.login-sign {
+  position: relative;
+  border: 4px solid var(--wood-edge);
+  border-radius: 18px;
   background: var(--wood-nails), var(--wood-board);
+  box-shadow: inset 0 0 0 2px rgb(255 240 210 / 55%), 0 5px 0 var(--wood-shadow), 0 14px 24px rgb(90 60 30 / 24%);
   color: var(--wood-ink);
+  text-shadow: 0 1px 0 rgb(255 245 220 / 80%);
 }
 
-.app-shell.is-home .app-sidebar {
-  border: 3px solid var(--wood-edge);
-  box-shadow: 0 4px 0 var(--wood-shadow), 0 12px 26px rgb(70 45 20 / 26%);
-  backdrop-filter: none;
+.app-shell .progress-page:not(.home-page) .progress-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
 }
 
-.app-shell .app-sidebar .app-brand,
-.app-shell .app-sidebar .navigation-link,
-.app-shell.is-home .app-sidebar .app-brand,
-.app-shell.is-home .app-sidebar .navigation-link {
-  color: var(--wood-ink);
-}
-
-.app-shell .app-sidebar .app-brand small,
-.app-shell .app-sidebar .sidebar-note,
-.app-shell.is-home .app-sidebar .app-brand small {
-  color: var(--wood-ink-soft);
-}
-
-.app-shell .app-sidebar .navigation-link {
-  font-size: 16px;
+.app-shell .progress-page .page-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 34px 0 0;
+  padding: 9px 40px 11px 34px;
+  font-size: 28px;
   font-weight: 700;
-}
-
-/* 木の板の上のボタン・アイコンの台 */
-
-.app-shell .app-sidebar .brand-mark {
-  border: 2px solid var(--wood-edge);
-  background: #fff9e8;
-}
-
-/* ---------- 各画面の見出し：ロープで吊り下げた木の看板 ---------- */
-.progress-page .page-sign {
-  margin-top: 30px;
-  border: 3px solid var(--wood-edge);
-  border-radius: 14px;
-  background: var(--wood-nails), var(--wood-board);
-  box-shadow: 0 4px 0 var(--wood-shadow), 0 12px 22px rgb(90 60 30 / 20%);
+  letter-spacing: .03em;
   color: var(--wood-ink);
+  transform-origin: 50% -60px;
+  animation: sign-swing .9s ease-out backwards;
 }
 
-.progress-page .page-sign::before,
-.progress-page .page-sign::after {
+.page-sign::before,
+.page-sign::after {
   position: absolute;
   z-index: -1;
-  top: -33px;
-  width: 3px;
-  height: 34px;
+  top: -41px;
+  width: 4px;
+  height: 40px;
   border-radius: 2px;
   background: var(--rope);
   content: '';
 }
 
-.progress-page .page-sign::before {
+.page-sign::before {
   left: 20%;
   transform: rotate(-8deg);
   transform-origin: bottom;
 }
 
-.progress-page .page-sign::after {
+.page-sign::after {
   right: 20%;
   transform: rotate(8deg);
   transform-origin: bottom;
 }
 
-/* ---------- 文字を大きくしたぶんの調整 ---------- */
-/* やせっちのアイコン（丸い絵）：まわりの台は出さず、丸く見せる */
-.brand-mark.brand-character {
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: 0 2px 6px rgb(70 45 20 / 25%);
+/* 看板のかどの葉っぱと花（左上に大きく、右下に小さく） */
+.sign-leaves::before,
+.sign-leaves::after {
+  position: absolute;
+  background: url('/ui/sign-leaves.svg') center / contain no-repeat;
+  content: '';
+  pointer-events: none;
 }
 
-.profile-icon-option img {
-  width: 86%;
-  height: 86%;
-  border-radius: 50%;
-  object-fit: cover;
+.sign-leaves::before {
+  top: -26px;
+  left: -31px;
+  width: 64px;
+  height: 53px;
 }
 
-.profile-icon-option {
-  padding: 0;
+.sign-leaves::after {
+  right: -21px;
+  bottom: -18px;
+  width: 44px;
+  height: 37px;
+  rotate: 160deg;
+}
+
+@keyframes sign-swing {
+  0% { transform: rotate(-4deg); }
+  35% { transform: rotate(2.6deg); }
+  70% { transform: rotate(-1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .progress-page .page-sign {
+    animation: none;
+  }
 }

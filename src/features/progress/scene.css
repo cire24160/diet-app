@@ -22,43 +22,14 @@
   text-align: center;
 }
 
-/* スマホでは見出しがブロック表示になるので、横いっぱいにして真ん中に置く */
-.progress-page:not(.home-page) .progress-header > div {
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-}
-
-.progress-page .page-sign {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 28px 11px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: .01em;
-}
-
 .page-sign-icon {
   margin-left: -6px;
 }
 
 /* 看板の見た目（吊り下げの木の板）は src/wood.css */
 
-.progress-page:not(.home-page) .header-description {
-  margin: 0;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: rgb(255 248 230 / 82%);
-  color: #4d6a5b;
-  font-size: 15px;
-}
-
 /* ---------- カード（色と影は src/theme.css） ---------- */
-.progress-page:not(.home-page) .panel,
-.progress-page:not(.home-page) .summary-card {
+.progress-page:not(.home-page) .panel {
   position: relative;
 }
 
@@ -80,19 +51,9 @@
   gap: 8px;
 }
 
-.panel-icon {
-  display: inline-grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 50%;
-  background: #eaf5e4;
-  font-size: 18px;
-}
-
 /* ミッションのカードの上から、やせっちがのぞく */
 .missions-buddy {
-  margin: 6px auto -12px;
+  margin: 12px auto -2px;
 }
 
 /* ---------- 設定：アイコン付きの行 ---------- */
@@ -116,8 +77,7 @@
 }
 
 .settings-page .goal-field,
-.settings-page .game-settings-toggle,
-.settings-page .profile-icon-field {
+.settings-page .game-settings-toggle {
   box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid #e3eee0;
@@ -175,36 +135,8 @@
 }
 
 /* ---------- ホームの記録シート ---------- */
-.home-sheet-stack {
-  display: flex;
-  width: min(100%, 460px);
-  max-height: 100%;
-  min-height: 0;
-  flex-direction: column;
-  align-items: center;
-}
-
-.home-sheet-stack .home-sheet {
-  position: relative;
-  width: 100%;
-  max-height: none;
-  min-height: 0;
-  flex: 0 1 auto;
-  border: 2px solid #fff;
-  background: linear-gradient(180deg, #eef8ea 0, #fff 96px);
-}
 
 /* 草原のやせっちと重ならないよう、シートの右寄りからのぞく */
-.sheet-buddy {
-  align-self: flex-end;
-  margin: 0 56px -10px 0;
-}
-
-.home-sheet-heading h2 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .settings-page .game-settings-toggle input[type='checkbox'],
@@ -214,9 +146,6 @@
 }
 
 /* カードの小さな英語ラベルは出さない（見出しと葉っぱで十分） */
-.progress-page:not(.home-page) .panel-heading .eyebrow {
-  display: none;
-}
 /* ---------- 参考画像に合わせた細部 ---------- */
 /* 写真ボタンのカメラ */
 .profile-photo-button {
@@ -237,8 +166,7 @@
 }
 /* やせっちがのぞくカード：顔（z-index 1）より上、手（z-index 4）より下にかさねる */
 .missions-buddy + .panel,
-.card-perch + .panel,
-.sheet-buddy + .home-sheet {
+.card-perch + .panel {
   position: relative;
   z-index: 2;
 }
