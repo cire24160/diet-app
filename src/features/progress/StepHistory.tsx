@@ -91,6 +91,8 @@ function waitForFirestore<T>(operation: Promise<T>): Promise<T> {
   })
 }
 
+const NOT_LOADED_MESSAGE = '記録を読み込めていないため、保存できません。もう一度読み込んでください。'
+
 function getDataLoadErrorMessage(error: unknown): string {
   const code =
     typeof error === 'object' && error !== null && 'code' in error
@@ -258,6 +260,10 @@ export function StepHistory({
   const [hasUnclaimedLegacyData, setHasUnclaimedLegacyData] = useState(false)
   const [isImportingLegacyData, setIsImportingLegacyData] = useState(false)
   const [dataLoading, setDataLoading] = useState(() => Boolean(userId))
+  /** 読み込めなかった理由。null でない間は、初期値でクラウドを上書きしないよう保存させない */
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const canSave = userId !== null && !dataLoading && loadError === null
   const [recordSheet, setRecordSheet] = useState<'steps' | 'weight' | null>(null)
   const [sheetWeightInput, setSheetWeightInput] = useState('')
   const [evolutionStarting, setEvolutionStarting] = useState(false)
@@ -295,6 +301,7 @@ export function StepHistory({
         setWeightGoalInput(data.targetWeightKg === null ? '' : String(data.targetWeightKg))
         setGameSettingsDraft(data.gameSettings)
         setStorageError('')
+        setLoadError(null)
         if (needsEvolutionSave) {
           try {
             await waitForFirestore(saveUserProgressData(uid, data))
@@ -306,7 +313,7 @@ export function StepHistory({
       } catch (error) {
         console.error('記録を読み込めませんでした。', error)
         if (!cancelled) {
-          setStorageError(getDataLoadErrorMessage(error))
+          setLoadError(getDataLoadErrorMessage(error))
         }
       } finally {
         if (!cancelled) setDataLoading(false)
@@ -315,7 +322,7 @@ export function StepHistory({
 
     void loadData()
     return () => { cancelled = true }
-  }, [userId])
+  }, [userId, loadAttempt])
   const goal = progressData.dailyStepGoal
   const recordSummary = stepRecordSummary
   const currentStage = progressData.evolutionStage ?? 1
@@ -486,6 +493,7 @@ export function StepHistory({
 
   const handleStepsChange = useCallback(async (stepData: StepData) => {
     if (!userId) throw new Error('プレビューでは記録を保存できません。')
+    if (!canSave) throw new Error(NOT_LOADED_MESSAGE)
     try {
       const nextSummary = await upsertUserStepRecord(userId, {
         date: stepData.date,
@@ -500,11 +508,16 @@ export function StepHistory({
       setStatusMessage('')
       throw error
     }
-  }, [goal, sendCharacterReaction, userId])
+  }, [canSave, goal, sendCharacterReaction, userId])
 
   const persistProgressData = useCallback(async (nextData: ProgressData, message: string): Promise<boolean> => {
     if (!userId) {
       setStorageError('プレビュー画面ではFirebase保存を利用できません。')
+      setStatusMessage('')
+      return false
+    }
+    if (!canSave) {
+      setStorageError(NOT_LOADED_MESSAGE)
       setStatusMessage('')
       return false
     }
@@ -530,7 +543,7 @@ export function StepHistory({
     } finally {
       progressSaveInFlight.current = false
     }
-  }, [userId])
+  }, [canSave, userId])
 
   useEffect(() => {
     characterEvolutionAvailable.current = evolution.canEvolve
@@ -743,6 +756,12 @@ export function StepHistory({
       return
     }
 
+    if (!canSave) {
+      setStorageError(NOT_LOADED_MESSAGE)
+      setStatusMessage('')
+      return
+    }
+
     try {
       const nextSummary = await upsertUserStepRecord(userId, { date: stepRecordDate, steps })
       setStepRecordSummary(nextSummary)
@@ -800,6 +819,30 @@ export function StepHistory({
     return <main className="progress-page">記録を読み込んでいます…</main>
   }
 
+  // 読み込めていないのに画面を出すと、初期値のまま保存して記録を消してしまうため、ここで止める
+  if (loadError !== null) {
+    return (
+      <main className="progress-page load-error-page">
+        <SceneBackdrop />
+        <section className="panel load-error-panel" role="alert">
+          <h1>記録を読み込めませんでした</h1>
+          <p>上書きを防ぐため、読み込めるまで入力を止めています。</p>
+          <p className="load-error-detail">{loadError}</p>
+          <button
+            className="primary-button"
+            type="button"
+            onClick={() => {
+              setDataLoading(true)
+              setLoadAttempt((attempt) => attempt + 1)
+            }}
+          >
+            もう一度読み込む
+          </button>
+        </section>
+      </main>
+    )
+  }
+
   return (
     <main className={`progress-page ${page}-page`}>
       {page !== 'home' && <SceneBackdrop />}
@@ -835,7 +878,7 @@ export function StepHistory({
                   type="number"
                   min="1"
                   max="1000000"
-                  step="500"
+                  step="1"
                   value={stepGoalInput}
                   onChange={(event) => setStepGoalInput(event.currentTarget.value)}
                   required

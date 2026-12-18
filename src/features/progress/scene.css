@@ -358,3 +358,44 @@
   position: relative;
   z-index: 2;
 }
+
+/* ---------- 記録を読み込めなかったとき ---------- */
+.progress-page.load-error-page {
+  display: grid;
+  min-height: 80vh;
+  align-content: center;
+  justify-items: center;
+}
+
+.progress-page.load-error-page .load-error-panel {
+  display: grid;
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  justify-items: center;
+  gap: 14px;
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.load-error-panel h1,
+.load-error-panel p {
+  margin: 0;
+}
+
+.load-error-panel h1 {
+  font-size: 21px;
+}
+
+.load-error-panel p {
+  line-height: 1.7;
+}
+
+.load-error-panel .load-error-detail {
+  color: var(--progress-muted);
+  font-size: 14px;
+}
+
+.load-error-panel .primary-button {
+  min-height: 48px;
+  padding: 10px 26px;
+}
