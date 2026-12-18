@@ -561,16 +561,17 @@
   function buildFieldDecorations() {
     var random = seededRandom(7);
     var frag = document.createDocumentFragment();
-    var i, node, y;
+    var i, node;
 
-    for (i = 0; i < 3; i++) {
+    // 草・花・木は背景の絵（public/scenery）にある。ここでは動くものだけを足す
+    for (i = 0; i < 2; i++) {
       node = document.createElement('div');
       node.className = 'field-cloud';
-      node.style.top = (6 + i * 8 + random() * 4) + '%';
+      node.style.top = (3 + i * 13 + random() * 4) + '%';
       node.style.left = '0';
-      node.style.animationDuration = (70 + random() * 50) + 's';
-      node.style.animationDelay = (-random() * 90) + 's';
-      node.style.scale = String(0.7 + random() * 0.6);
+      node.style.animationDuration = (110 + random() * 60) + 's';
+      node.style.animationDelay = (-random() * 110) + 's';
+      node.style.scale = String(0.55 + random() * 0.4);
       frag.appendChild(node);
     }
 
@@ -578,15 +579,13 @@
     sun.className = 'field-sun';
     frag.appendChild(sun);
 
-    // 草むらと花：奥（上）ほど小さく、手前ほど大きく
-    for (i = 0; i < 26; i++) {
-      y = 0.4 + random() * 0.58;
-      node = document.createElement('div');
-      node.className = random() < 0.6 ? 'field-tuft' : 'field-flower field-flower-' + (1 + Math.floor(random() * 3));
-      node.style.left = (random() * 100) + '%';
-      node.style.top = (y * 100) + '%';
-      node.style.scale = String(lerp(0.55, 1.35, (y - 0.4) / 0.58));
-      node.style.zIndex = String(Math.round(y * 1000));
+    for (i = 0; i < 5; i++) {
+      node = document.createElement('span');
+      node.className = 'field-leaf';
+      node.style.top = (18 + random() * 44) + '%';
+      node.style.left = '0';
+      node.style.animationDuration = (15 + random() * 12) + 's';
+      node.style.animationDelay = (-random() * 26) + 's';
       frag.appendChild(node);
     }
     el.stage.appendChild(frag);
@@ -612,7 +611,7 @@
     var tx, ty, tries = 0;
     // 画面の端からはみ出さないよう、キャラクターの幅の半分だけ内側にする
     var margin = Math.max(FIELD.minX,
-      (CHAR_W * fieldBaseScale * depthOf(FIELD.maxY)) / 2 / el.stage.clientWidth + 0.02);
+      (CHAR_W * fieldBaseScale * stageScaleNow * depthOf(FIELD.maxY)) / 2 / el.stage.clientWidth + 0.02);
     do {
       tx = rand(margin, Math.max(margin, 1 - margin));
       ty = rand(FIELD.minY, FIELD.maxY);
@@ -739,7 +738,12 @@
   function fitCharacter() {
     var w = el.stage.clientWidth, h = el.stage.clientHeight;
     if (fieldMode) {
-      fieldBaseScale = Math.min(h * 0.36 / CHAR_H, w * 0.46 / CHAR_W);
+      fieldBaseScale = Math.min(h * 0.38 / CHAR_H, w * 0.46 / CHAR_W);
+      // 足元が「記録する」ボタンや下のメニューに隠れない高さまでを歩く
+      var bottomSpace = w <= 900 ? 172 : 96;
+      FIELD.maxY = Math.max(FIELD.minY + 0.08, Math.min(0.9, 1 - bottomSpace / h));
+      wander.y = Math.min(wander.y, FIELD.maxY);
+      wander.ty = Math.min(wander.ty, FIELD.maxY);
       layoutField();
       return;
     }
@@ -795,7 +799,10 @@
       document.documentElement.style.height = '100%';
       document.body.classList.add('field-mode');
       document.body.classList.add('time-' + resolveTimeOfDay(query.get('time')));
-      if (query.get('calm') === '1') reduceMotion = true;
+      if (query.get('calm') === '1') {
+        reduceMotion = true;
+        document.body.classList.add('calm-mode');
+      }
       buildFieldDecorations();
       wander.restUntil = nowSec() + 1.2;
       // キャラクターをタップすると喜ぶ

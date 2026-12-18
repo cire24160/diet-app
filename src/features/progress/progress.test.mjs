@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { determineEvolution, getEvolutionStatus } from './evolution.ts'
+import { determineEvolution, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import { calculateLongestStreakDays, calculateStreakDays } from './streak.ts'
 import { aggregateStepRecords } from './stepRecords.ts'
 import { summarizeWeek } from './weeklySummary.ts'
@@ -496,4 +496,15 @@ test('rejects invalid saved progress data instead of silently resetting it', () 
 
     assert.throws(loadProgressData, /保存データの形式が正しくありません/)
   })
+})
+
+test('shows progress to the next evolution from the closest requirement', () => {
+  const step = (current, required, bonus = false) => ({ current, required, bonus })
+  const status = (extra) => ({ nextStage: 2, canEvolve: false, requirements: [], ...extra })
+  assert.equal(getNextEvolutionPercent(status({ requirements: [step(48_300, 50_000), step(2, 7)] })), 96)
+  // 称号用のおまけの条件は数えない。達成前は 100% にしない
+  assert.equal(getNextEvolutionPercent(status({ nextStage: 3, requirements: [step(10, 100), step(9, 10, true)] })), 10)
+  assert.equal(getNextEvolutionPercent(status({ requirements: [step(49_999, 50_000)] })), 99)
+  assert.equal(getNextEvolutionPercent(status({ canEvolve: true })), 100)
+  assert.equal(getNextEvolutionPercent(status({ nextStage: null })), null)
 })

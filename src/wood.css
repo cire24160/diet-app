@@ -150,53 +150,6 @@
   transform-origin: bottom;
 }
 
-/* ---------- ホーム上の称号と歩数 ---------- */
-.home-hud-chip,
-.home-hud-steps {
-  border: 3px solid var(--wood-edge);
-  background: var(--wood-board);
-  box-shadow: 0 3px 0 var(--wood-shadow), 0 8px 18px rgb(70 45 20 / 24%);
-  color: var(--wood-ink);
-  backdrop-filter: none;
-}
-
-.home-hud-chip span,
-.home-hud-steps > span:first-child,
-.home-hud-steps small {
-  color: var(--wood-ink-soft);
-}
-
-.home-hud-steps-track {
-  background: rgb(255 249 232 / 80%);
-  box-shadow: inset 0 0 0 1px rgb(138 86 41 / 30%);
-}
-
-/* 称号は、上からロープで吊り下げる */
-.home-hud-chip {
-  position: relative;
-  margin-top: 16px;
-  overflow: visible;
-}
-
-.home-hud-chip::before,
-.home-hud-chip::after {
-  position: absolute;
-  top: -22px;
-  width: 3px;
-  height: 20px;
-  border-radius: 2px;
-  background: var(--rope);
-  content: '';
-}
-
-.home-hud-chip::before {
-  left: 22%;
-}
-
-.home-hud-chip::after {
-  right: 22%;
-}
-
 /* ---------- 文字を大きくしたぶんの調整 ---------- */
 @media (max-width: 900px) {
   /* 上の帯：名前やボタンが折り返さないように。せまい画面ではメールを出さない */
@@ -221,27 +174,11 @@
     flex: 0 0 auto;
     margin-left: auto;
   }
-
-  /* セリフは、吊り下げた看板の下に出す */
-  .home-bubble {
-    top: 112px;
-    max-width: min(86%, 360px);
-  }
-
-  .home-evolve-badge {
-    top: 176px;
-  }
 }
 
 @media (max-width: 420px) {
   .app-shell .mobile-header .mobile-account-email {
     display: none;
-  }
-}
-
-@media (min-width: 901px) {
-  .home-bubble {
-    top: 110px;
   }
 }
 /* スマホの設定は1列にして、ラベルが折り返さないようにする */

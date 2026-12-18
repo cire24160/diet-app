@@ -196,6 +196,22 @@ export function getEvolutionStatus({
   }
 }
 
+/**
+ * 次の進化までの進み具合（0〜100）。
+ * 進化の条件はどれか1つでよいので、一番進んでいるものを使う。最終形態なら null
+ */
+export function getNextEvolutionPercent(
+  status: Pick<EvolutionStatus, 'nextStage' | 'canEvolve' | 'requirements'>,
+): number | null {
+  if (status.nextStage === null) return null
+  if (status.canEvolve) return 100
+  const ratios = status.requirements
+    .filter((requirement) => !requirement.bonus && requirement.required > 0)
+    .map((requirement) => requirement.current / requirement.required)
+  // まだ進化できないうちは 100% と表示しない
+  return Math.min(99, Math.max(0, Math.floor(Math.max(0, ...ratios) * 100)))
+}
+
 export function getEvolutionStageLabel(
   stage: number,
   route: EvolutionRoute | null,

@@ -153,11 +153,6 @@
   translate: 0 3px;
 }
 
-.app-shell .progress-page .home-evolve-badge,
-.app-shell .progress-page .home-evolve-badge:active {
-  transform: translateX(-50%);
-}
-
 .app-shell .progress-page :is(.primary-button, .home-evolve-badge):disabled {
   cursor: default;
   filter: saturate(.5) opacity(.7);
@@ -272,14 +267,14 @@
 }
 
 /* ---------- 進み具合のバー ---------- */
-.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-steps-track) {
+.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-track) {
   height: 12px;
   border-radius: 999px;
   background: #eadfcb;
   box-shadow: inset 0 1px 3px rgb(110 85 50 / 24%);
 }
 
-.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-steps-track) > span {
+.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-track) > span {
   border-radius: 999px;
   background: linear-gradient(180deg, #a5d6f8, #66aee2);
 }

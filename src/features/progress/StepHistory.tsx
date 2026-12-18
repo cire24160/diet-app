@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { StepTracker } from '../../components/StepTracker.tsx'
-import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus } from './evolution.ts'
+import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import {
   CHARACTER_NAME_MAX_LENGTH,
   DEFAULT_GAME_SETTINGS,
@@ -23,6 +23,7 @@ import { summarizeWeek } from './weeklySummary.ts'
 import { calculateRecordStreakDays } from './streak.ts'
 import './StepHistory.css'
 import './scene.css'
+import './home.css'
 import { Buddy } from './Buddy.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import type { IconName } from '../../components/Icon.tsx'
@@ -326,6 +327,7 @@ export function StepHistory({
     weight: progressData,
   })
   const canEvolve = evolution.canEvolve
+  const nextEvolutionPercent = getNextEvolutionPercent(evolution)
   const nextEvolutionRoute = evolution.nextRoute
   const nextEvolutionStage = evolution.nextStage
   const gameSettings = progressData.gameSettings
@@ -1184,47 +1186,91 @@ export function StepHistory({
           />
 
           <div className="home-hud-top">
-            <a className="home-hud-chip" href="#/missions">
-              <span>第{currentStage}段階</span>
-              <strong>{currentStageLabel}</strong>
-            </a>
-            <div className="home-hud-steps">
-              <span>今日</span>
-              <strong>{todaySteps.toLocaleString('ja-JP')}</strong>
-              <small>/ {goal.toLocaleString('ja-JP')} 歩</small>
-              <span
-                className="home-hud-steps-track"
-                role="progressbar"
-                aria-label="今日の歩数目標"
-                aria-valuemin={0}
-                aria-valuemax={goal}
-                aria-valuenow={Math.min(todaySteps, goal)}
-              >
-                <span style={{ width: `${stepProgress}%` }} />
-              </span>
-              <span className="home-hud-weight">
-                {hasWeightRecordToday ? `体重 ${todayWeight?.toLocaleString('ja-JP')} kg` : '体重 未記録'}
-              </span>
+            <div className="home-hud-growth">
+              <a className="home-hud-profile" href="#/missions">
+                <img className="home-hud-avatar" src={profilePhoto ?? PROFILE_ICON_IMAGES[profileIcon]} alt="" />
+                <span className="home-hud-evolution">
+                  <span className="home-hud-evolution-label">
+                    {nextEvolutionPercent === null
+                      ? 'さいごの姿に到達！'
+                      : canEvolve
+                        ? '進化できるよ！'
+                        : <>次の進化まで <b>{nextEvolutionPercent}%</b></>}
+                  </span>
+                  <span
+                    className={nextEvolutionPercent === null || canEvolve ? 'home-hud-track is-ready' : 'home-hud-track'}
+                    role="progressbar"
+                    aria-label="次の進化までの進み具合"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={nextEvolutionPercent ?? 100}
+                  >
+                    <span style={{ width: `${nextEvolutionPercent ?? 100}%` }} />
+                  </span>
+                </span>
+              </a>
+              <a className="home-hud-sign" href="#/missions">
+                <span>第{currentStage}段階</span>
+                <strong>{currentStageLabel}</strong>
+              </a>
+            </div>
+
+            <div className="home-hud-today">
+              <p className="home-hud-row">
+                <Icon name="shoe" size={22} />
+                今日
+                <span className="home-hud-row-value">
+                  <strong>{todaySteps.toLocaleString('ja-JP')}</strong> <small>歩</small>
+                </span>
+              </p>
+              <div className="home-hud-goal">
+                <span
+                  className="home-hud-track"
+                  role="progressbar"
+                  aria-label="今日の歩数目標"
+                  aria-valuemin={0}
+                  aria-valuemax={goal}
+                  aria-valuenow={Math.min(todaySteps, goal)}
+                >
+                  <span style={{ width: `${stepProgress}%` }} />
+                </span>
+                <span className={todaySteps >= goal ? 'home-hud-goal-text is-done' : 'home-hud-goal-text'}>
+                  {todaySteps >= goal
+                    ? '目標達成！'
+                    : `目標まで ${(goal - todaySteps).toLocaleString('ja-JP')}歩`}
+                </span>
+              </div>
+              <hr className="home-hud-divider" />
+              <p className="home-hud-row">
+                <Icon name="scale" size={22} />
+                体重
+                <span className="home-hud-row-value">
+                  {hasWeightRecordToday
+                    ? <><strong>{todayWeight?.toLocaleString('ja-JP')}</strong> <small>kg</small></>
+                    : <small>未記録</small>}
+                </span>
+              </p>
             </div>
           </div>
 
-          {gameSettings.showSpeech && (
-            <p className="home-bubble" role="status">
-              <span className="home-bubble-name">{gameSettings.characterName}</span>
-              {characterMessage}
-            </p>
-          )}
-
-          {evolution.canEvolve && (
-            <button
-              type="button"
-              className="home-evolve-badge"
-              onClick={handleStartEvolution}
-              disabled={evolutionStarting}
-            >
-              {evolutionStarting ? '✦ 進化中…' : `✦ 進化させる！ →「${nextEvolutionLabel}」`}
-            </button>
-          )}
+          <div className="home-message">
+            {gameSettings.showSpeech && (
+              <p className="home-bubble" role="status">
+                <span className="home-bubble-name">{gameSettings.characterName}</span>
+                {characterMessage}
+              </p>
+            )}
+            {canEvolve && (
+              <button
+                type="button"
+                className="home-evolve-badge"
+                onClick={handleStartEvolution}
+                disabled={evolutionStarting}
+              >
+                {evolutionStarting ? '進化中…' : `「${nextEvolutionLabel}」に進化させる`}
+              </button>
+            )}
+          </div>
 
           <div className="home-hud-bottom" hidden={recordSheet !== null}>
             <button

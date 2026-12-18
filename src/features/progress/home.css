@@ -1,0 +1,406 @@
+/* =====================================================
+   ホーム：草原の上に浮かせる表示（成長・称号・今日の記録・セリフ）
+   色・影・ボタンは src/theme.css、木の板の見た目は src/wood.css
+   ===================================================== */
+.home-hud-top {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  right: 18px;
+  left: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.home-hud-top a,
+.home-hud-today {
+  pointer-events: auto;
+}
+
+/* ---------- 左上：自分のアイコンと、次の進化まで ---------- */
+.home-hud-growth {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+}
+
+.home-hud-profile {
+  display: flex;
+  box-sizing: border-box;
+  width: 218px;
+  max-width: 100%;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 14px 5px 5px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--ui-cream), #fff5e2);
+  box-shadow: 0 0 0 2px var(--ui-line), var(--ui-shadow-card);
+  color: var(--ui-ink);
+  text-decoration: none;
+}
+
+.home-hud-avatar {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--ui-sky-pale);
+  object-fit: cover;
+}
+
+.home-hud-evolution {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 4px;
+}
+
+.home-hud-evolution-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-hud-evolution-label b {
+  font-size: 15px;
+}
+
+/* 称号：アイコンの札から、ロープで吊り下げた木の看板 */
+.home-hud-sign {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  max-width: calc(100% - 14px);
+  gap: 1px;
+  margin: 16px 0 0 14px;
+  padding: 6px 16px 8px;
+  border: 3px solid var(--wood-edge);
+  border-radius: 13px;
+  background: var(--wood-board);
+  box-shadow: 0 3px 0 var(--wood-shadow), 0 8px 18px rgb(70 45 20 / 24%);
+  color: var(--wood-ink);
+  text-decoration: none;
+}
+
+.home-hud-sign::before,
+.home-hud-sign::after {
+  position: absolute;
+  top: -19px;
+  width: 3px;
+  height: 17px;
+  border-radius: 2px;
+  background: var(--rope);
+  content: '';
+}
+
+.home-hud-sign::before { left: 22%; }
+.home-hud-sign::after { right: 22%; }
+
+.home-hud-sign span {
+  color: var(--wood-ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-hud-sign strong {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* ---------- 右上：今日の歩数と体重 ---------- */
+.home-hud-today {
+  display: grid;
+  box-sizing: border-box;
+  width: 176px;
+  flex: 0 0 auto;
+  gap: 7px;
+  padding: 9px 13px 10px;
+  border: 2px solid #fff;
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--ui-cream), #fff5e2);
+  box-shadow: 0 0 0 2px var(--ui-line), var(--ui-shadow-card);
+  color: var(--ui-ink);
+}
+
+.home-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-hud-row > .icon,
+.home-hud-row > svg {
+  flex: 0 0 auto;
+}
+
+.home-hud-row-value {
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.home-hud-row-value strong {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.home-hud-row-value small {
+  color: var(--ui-ink-soft);
+  font-size: 12px;
+}
+
+.home-hud-goal {
+  display: grid;
+  gap: 4px;
+}
+
+.home-hud-goal-text {
+  color: var(--ui-ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.home-hud-goal-text.is-done {
+  color: #3f7a3d;
+}
+
+.home-hud-divider {
+  height: 2px;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ui-line);
+}
+
+.home-hud-track {
+  display: block;
+  overflow: hidden;
+}
+
+.home-hud-track > span {
+  display: block;
+  height: 100%;
+  transition: width .5s ease;
+}
+
+.app-shell .progress-page .home-hud-track.is-ready > span {
+  background: linear-gradient(180deg, var(--ui-gold-light), var(--ui-gold));
+}
+
+/* ---------- セリフと、進化のボタン ---------- */
+.home-message {
+  position: absolute;
+  z-index: 2;
+  top: 44px;
+  left: 50%;
+  display: grid;
+  width: max-content;
+  max-width: min(86%, 340px);
+  justify-items: center;
+  gap: 20px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.home-bubble {
+  position: relative;
+  margin: 0;
+  padding: 10px 20px 12px;
+  border: 2px solid #fff;
+  border-radius: 26px;
+  background: var(--ui-cream);
+  box-shadow: 0 0 0 2px var(--ui-line), 0 8px 18px rgb(62 92 84 / 16%);
+  color: var(--ui-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.home-bubble::after {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-right: 2px solid var(--ui-line);
+  border-bottom: 2px solid var(--ui-line);
+  border-bottom-right-radius: 5px;
+  background: var(--ui-cream);
+  content: '';
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.home-bubble-name {
+  display: block;
+  color: #3d7fb5;
+  font-size: 13px;
+}
+
+.home-evolve-badge {
+  padding: 8px 22px;
+  font-size: 16px;
+  pointer-events: auto;
+  animation: home-evolve-pulse 1.6s ease-in-out infinite;
+}
+
+.home-evolve-badge:disabled {
+  animation: none;
+}
+
+@keyframes home-evolve-pulse {
+  50% { scale: 1.05; }
+}
+
+/* 進化・保存などのお知らせ */
+.app-shell .home-page > .feedback-message {
+  width: max-content;
+  max-width: min(84%, 340px);
+  box-sizing: border-box;
+  padding: 10px 18px;
+  border: 2px solid var(--ui-line);
+  border-radius: 18px;
+  background: var(--ui-cream);
+  box-shadow: var(--ui-shadow-card);
+  color: var(--ui-ink);
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+/* ---------- 画面の幅 ---------- */
+@media (min-width: 901px) {
+  /* 左のメニューの右に出す */
+  .is-home .home-hud-top {
+    left: 232px;
+  }
+}
+
+/* 中央に出すと左右の札に重なる幅では、セリフを札の下に出す */
+@media (max-width: 1260px) {
+  .home-message {
+    top: 172px;
+  }
+}
+
+@media (max-width: 900px) {
+  .home-hud-top {
+    top: calc(12px + env(safe-area-inset-top));
+    right: 12px;
+    left: 12px;
+  }
+
+  .home-message {
+    top: calc(162px + env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 420px) {
+  .home-hud-profile {
+    width: 178px;
+  }
+
+  .home-hud-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .home-hud-evolution-label {
+    font-size: 12px;
+  }
+
+  .home-hud-today {
+    width: 156px;
+    padding: 8px 10px 9px;
+  }
+
+  .home-hud-row {
+    gap: 4px;
+  }
+
+  .home-hud-row-value strong {
+    font-size: 18px;
+  }
+
+  .home-hud-sign {
+    margin-left: 6px;
+    padding: 5px 12px 7px;
+  }
+
+  .home-hud-sign strong {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 359px) {
+  .home-hud-profile {
+    width: 100%;
+    padding-right: 10px;
+  }
+
+  .home-hud-today {
+    width: 132px;
+  }
+
+  .home-hud-row > :is(.icon, svg) {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .home-hud-sign {
+    max-width: none;
+    margin-left: 0;
+    padding-inline: 9px;
+  }
+
+  .home-hud-sign strong {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .app-shell .progress-page .home-evolve-badge {
+    padding-inline: 14px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .app-shell .mobile-navigation .navigation-link {
+    padding-inline: 2px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* 低い画面では、進化のボタンがあるあいだセリフをしまって、やせっちを見せる */
+@media (max-width: 900px) and (max-height: 640px) {
+  .home-message:has(.home-evolve-badge) .home-bubble {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-evolve-badge {
+    animation: none;
+  }
+
+  .home-hud-track > span {
+    transition: none;
+  }
+}

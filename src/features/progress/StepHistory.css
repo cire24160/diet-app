@@ -2264,149 +2264,10 @@
   border: 0;
 }
 
-.home-hud-top {
-  position: absolute;
-  z-index: 2;
-  top: 14px;
-  right: 14px;
-  left: 14px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  pointer-events: none;
-}
-
-.home-hud-chip,
-.home-hud-steps,
-.home-bubble,
-.home-record-button,
-.home-evolve-badge {
+.home-record-button {
   pointer-events: auto;
   box-shadow: 0 6px 18px rgb(40 80 60 / 16%);
   backdrop-filter: blur(6px);
-}
-
-.home-hud-chip {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-  padding: 7px 13px 8px;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 82%);
-  color: #2b4a3a;
-  text-decoration: none;
-}
-
-.home-hud-chip span {
-  color: #5f8a6f;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.home-hud-chip strong {
-  overflow: hidden;
-  font-size: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-hud-steps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 4px;
-  width: 132px;
-  flex: 0 0 auto;
-  padding: 7px 12px 9px;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 82%);
-  color: #2b4a3a;
-}
-
-.home-hud-steps > span:first-child {
-  margin-right: auto;
-  color: #5f8a6f;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.home-hud-steps strong {
-  font-size: 17px;
-  line-height: 1;
-}
-
-.home-hud-steps small {
-  color: #5f8a6f;
-  font-size: 12px;
-}
-
-.home-hud-steps-track {
-  display: block;
-  width: 100%;
-  height: 6px;
-  overflow: hidden;
-  margin-top: 4px;
-  border-radius: 99px;
-  background: #dcebdc;
-}
-
-.home-hud-steps-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #7cc47a, #f2ce76);
-  transition: width 200ms ease;
-}
-
-.home-bubble {
-  position: absolute;
-  z-index: 2;
-  top: 86px;
-  left: 50%;
-  max-width: min(78%, 360px);
-  margin: 0;
-  padding: 9px 14px;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 90%);
-  color: #2b4a3a;
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.5;
-  text-align: center;
-  transform: translateX(-50%);
-}
-
-.home-bubble::after {
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  background: inherit;
-  content: '';
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.home-evolve-badge {
-  position: absolute;
-  z-index: 2;
-  top: 146px;
-  left: 50%;
-  padding: 7px 14px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, #ffe08a, #f2b84b);
-  color: #5a3c00;
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-  transform: translateX(-50%);
-  animation: homeEvolvePulse 1.6s ease-in-out infinite;
-}
-
-@keyframes homeEvolvePulse {
-  50% { transform: translateX(-50%) scale(1.06); }
 }
 
 .home-hud-bottom {
@@ -2439,9 +2300,7 @@
   box-shadow: 0 1px 0 #c98b12;
 }
 
-.home-record-button:focus-visible,
-.home-hud-chip:focus-visible,
-.home-evolve-badge:focus-visible {
+.home-record-button:focus-visible {
   outline: 3px solid #3d8152;
   outline-offset: 3px;
 }
@@ -2514,29 +2373,8 @@
     padding: 0;
   }
 
-  .home-hud-top {
-    top: 10px;
-    right: 10px;
-    left: 10px;
-  }
-
-  .home-bubble {
-    top: 74px;
-    font-size: 14px;
-  }
-
-  .home-evolve-badge {
-    top: 128px;
-  }
-
   .home-hud-bottom {
     bottom: 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-evolve-badge {
-    animation: none;
   }
 }
 
@@ -2648,35 +2486,6 @@
 /* =====================================================
    記録シート（歩数・体重）、ゲーム設定、ミッションの進化パネル
    ===================================================== */
-.home-hud-weight {
-  width: 100%;
-  margin-top: 3px;
-  color: #5f8a6f;
-  font-size: 12px;
-  font-weight: 700;
-  text-align: right;
-}
-
-.home-bubble-name {
-  display: block;
-  margin-bottom: 1px;
-  color: #4f9a62;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.home-evolve-badge {
-  border: 0;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.home-evolve-badge:disabled {
-  cursor: default;
-  animation: none;
-}
 
 .home-sheet-tabs {
   display: grid;
@@ -3022,21 +2831,12 @@
     height: 100vh;
     height: 100dvh;
   }
-
-  /* 左上の称号は、浮いているメニューの右に出す */
-  .is-home .home-hud-top {
-    left: 230px;
-  }
 }
 
 @media (max-width: 900px) {
   .is-home .progress-page.home-page {
     height: 100vh;
     height: 100dvh;
-  }
-
-  .is-home .home-hud-top {
-    top: calc(10px + env(safe-area-inset-top));
   }
 
   /* メニュー（高さ約64px＋下の余白）の上に出す */
