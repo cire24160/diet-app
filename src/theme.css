@@ -91,6 +91,7 @@
 .app-shell .progress-page .primary-button,
 .app-shell .progress-page .home-record-button,
 .app-shell .progress-page .home-evolve-badge,
+.app-shell .progress-page .mission-button,
 .app-shell .progress-page .history-toggle,
 .app-shell .progress-page .profile-photo-button {
   --button-edge: var(--ui-leaf-edge);
@@ -115,6 +116,7 @@
 /* 一番大事な操作（黄色） */
 .app-shell .progress-page .home-record-button,
 .app-shell .progress-page .home-evolve-badge,
+.app-shell .progress-page .mission-button,
 .app-shell .progress-page .home-sheet .primary-button,
 .app-shell .progress-page .weight-entry-form .primary-button {
   --button-edge: var(--ui-gold-edge);
@@ -142,12 +144,12 @@
   font-size: 15px;
 }
 
-.app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .history-toggle, .profile-photo-button):hover {
+.app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .mission-button, .history-toggle, .profile-photo-button):hover {
   filter: brightness(1.04);
 }
 
 /* 押すと沈む */
-.app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .history-toggle, .profile-photo-button):active {
+.app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .mission-button, .history-toggle, .profile-photo-button):active {
   box-shadow: inset 0 2px 0 rgb(255 255 255 / 40%), 0 1px 0 var(--button-edge);
   transform: none;
   translate: 0 3px;
@@ -267,14 +269,14 @@
 }
 
 /* ---------- 進み具合のバー ---------- */
-.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-track) {
+.app-shell .progress-page :is(.mission-track, .home-hud-track) {
   height: 12px;
   border-radius: 999px;
   background: #eadfcb;
   box-shadow: inset 0 1px 3px rgb(110 85 50 / 24%);
 }
 
-.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-track) > span {
+.app-shell .progress-page :is(.mission-track, .home-hud-track) > span {
   border-radius: 999px;
   background: linear-gradient(180deg, #a5d6f8, #66aee2);
 }
@@ -295,7 +297,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .history-toggle, .profile-photo-button) {
+  .app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .mission-button, .history-toggle, .profile-photo-button) {
     transition: none;
   }
 }

@@ -290,198 +290,6 @@
   font-size: 18px;
 }
 
-.home-side-panel .home-missions-panel {
-  display: flex;
-  overflow: hidden;
-  flex-direction: column;
-  min-height: 0;
-  margin: 0;
-  padding: 18px;
-  border-color: #e6d9b8;
-  background:
-    radial-gradient(ellipse at 100% 0%, rgb(243 211 125 / 14%), transparent 34%),
-    #fff;
-}
-
-.home-missions-panel .panel-heading {
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.home-missions-panel .eyebrow {
-  margin-bottom: 4px;
-}
-
-.home-missions-panel .panel-heading h2 {
-  font-size: 18px;
-}
-
-.home-evolution-notice {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  border: 1px solid #e8c15e;
-  border-radius: 10px;
-  background: #fff7dc;
-  color: #5e4510;
-  font-size: 13px;
-  text-decoration: none;
-}
-
-.home-evolution-notice strong {
-  font-size: 15px;
-}
-
-.home-evolution-notice:focus-visible {
-  outline: 2px solid var(--progress-green);
-  outline-offset: 2px;
-}
-
-.home-mission-list {
-  display: grid;
-  min-height: 0;
-  flex: 1 1 auto;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-mission {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid var(--progress-border);
-  border-radius: 12px;
-  background: #fff;
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-
-.home-mission.is-ready {
-  border-color: #e6c46e;
-  background: #fffaf0;
-}
-
-.home-mission.is-complete {
-  background: #f7fbf6;
-}
-
-.home-mission-link {
-  box-sizing: border-box;
-  display: flex;
-  height: 100%;
-  min-height: 58px;
-  align-items: center;
-  gap: 11px;
-  padding: 10px 12px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.home-mission a.home-mission-link:hover {
-  background: rgb(233 245 234 / 55%);
-}
-
-.home-mission.is-ready a.home-mission-link:hover {
-  background: #fff3d4;
-}
-
-.home-mission-link:focus-visible {
-  outline: 2px solid var(--progress-green);
-  outline-offset: -3px;
-}
-
-.home-mission-icon {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  place-items: center;
-  border: 1px solid #d6e8d9;
-  border-radius: 9px;
-  background: #f2f8f1;
-  color: var(--progress-green-dark);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.home-mission.is-complete .home-mission-icon {
-  border-color: var(--progress-green-dark);
-  background: var(--progress-green-dark);
-  color: #fff;
-}
-
-.home-mission.is-ready .home-mission-icon {
-  border-color: #e6c46e;
-  background: #f3d37d;
-  color: #473512;
-}
-
-.home-mission-content {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-  gap: 4px;
-}
-
-.home-mission-heading {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-}
-
-.home-mission-heading strong {
-  overflow: hidden;
-  color: var(--progress-ink);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-mission-status {
-  flex: 0 0 auto;
-  color: var(--progress-muted);
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.home-mission-status.is-ready {
-  color: #8a6410;
-}
-
-.home-mission-detail {
-  overflow: hidden;
-  color: var(--progress-muted);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-mission-track {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: #e2eee3;
-}
-
-.home-mission-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--progress-green);
-  transition: width 180ms ease;
-}
-
-.home-mission.is-ready .home-mission-track span {
-  background: #eab753;
-}
-
 .home-details {
   grid-column: 1 / -1;
   min-width: 0;
@@ -671,130 +479,6 @@
 
 .character-panel {
   overflow: hidden;
-}
-
-.evolution-progress {
-  margin-top: 12px;
-}
-
-.evolution-ready-message,
-.evolution-next-message {
-  margin: 0;
-  color: var(--progress-muted);
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.evolution-ready-message {
-  color: #8a6410;
-}
-
-.evolution-requirements {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.evolution-requirement {
-  display: grid;
-  gap: 5px;
-  padding: 10px 12px;
-  border: 1px solid var(--progress-border);
-  border-radius: 10px;
-  background: #f6faf5;
-}
-
-.evolution-requirement-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.evolution-requirement-heading strong {
-  color: var(--progress-ink);
-  font-size: 13px;
-}
-
-.evolution-requirement.is-bonus {
-  border-style: dashed;
-  background: #fffbea;
-}
-
-.evolution-requirement.is-done {
-  border-color: #b9e3c6;
-  background: #f1fbf4;
-}
-
-.evolution-requirement-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-}
-
-.evolution-reward-chip {
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: #e8f3ec;
-  color: #2f6b45;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.evolution-requirement.is-bonus .evolution-reward-chip {
-  background: #fbefc4;
-  color: #8a6410;
-}
-
-.evolution-help {
-  margin-top: 8px;
-  color: var(--progress-muted);
-  font-size: 13px;
-}
-
-.evolution-help summary {
-  width: fit-content;
-  cursor: pointer;
-  font-weight: 650;
-}
-
-.evolution-help ul {
-  display: grid;
-  gap: 4px;
-  margin: 6px 0 0;
-  padding-left: 1.2em;
-  line-height: 1.5;
-}
-
-.evolution-help b {
-  color: var(--progress-ink);
-}
-
-.evolution-progress-track {
-  height: 6px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: #e1eee0;
-}
-
-.evolution-progress-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--progress-green);
-}
-
-.evolution-requirement small {
-  color: var(--progress-muted);
-  font-size: 12px;
 }
 
 .character-frame {
@@ -1390,8 +1074,7 @@
 }
 
 .home-step-progress-track span,
-.growth-summary-track span,
-.home-mission-track span {
+.growth-summary-track span {
   background: #78a96a;
 }
 
@@ -1442,58 +1125,6 @@
   background: #618b59;
 }
 
-.home-side-panel .home-missions-panel {
-  border-color: var(--progress-border);
-  background: var(--progress-panel);
-}
-
-.home-evolution-notice {
-  border-color: #d9e8c9;
-  background: #f3f7e9;
-  color: #456c48;
-}
-
-.home-mission {
-  border-radius: 10px;
-}
-
-.home-mission.is-ready {
-  border-color: #d4e3c4;
-  background: #f8faef;
-}
-
-.home-mission.is-complete {
-  background: #f7faf5;
-}
-
-.home-mission a.home-mission-link:hover,
-.home-mission.is-ready a.home-mission-link:hover {
-  background: #f2f7ed;
-}
-
-.home-mission-icon {
-  border-color: #d9e5d4;
-  border-radius: 8px;
-  background: #f2f6ec;
-}
-
-.home-mission.is-complete .home-mission-icon {
-  border-color: #82a97a;
-  background: #82a97a;
-}
-
-.home-mission.is-ready .home-mission-icon {
-  border-color: #d4e3c4;
-  background: #e8f0d8;
-  color: #456c48;
-}
-
-.home-mission-status.is-ready,
-.evolution-ready-message {
-  color: #568751;
-}
-
-.home-mission.is-ready .home-mission-track span,
 .growth-summary-card .growth-summary-track span {
   background: #9ab96f;
 }
@@ -1511,8 +1142,7 @@
   font-weight: 650;
 }
 
-.total-card,
-.evolution-requirement {
+.total-card {
   background: #f2f7f2;
 }
 
@@ -1527,10 +1157,6 @@
 
 .character-frame {
   background: #e7f4f7;
-}
-
-.evolution-ready-message {
-  font-weight: 700;
 }
 
 .records-note {
@@ -1559,8 +1185,7 @@
 }
 
 .records-chart-bar,
-.history-progress-fill.achieved,
-.evolution-progress-track span {
+.history-progress-fill.achieved {
   background: #78a96a;
 }
 
@@ -1631,8 +1256,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-step-progress-track span,
-  .growth-summary-track span,
-  .home-mission-track span {
+  .growth-summary-track span {
     transition: none;
   }
 }
@@ -1756,11 +1380,6 @@
     padding: 12px 10px;
   }
 
-  .home-side-panel .home-missions-panel {
-    min-width: 0;
-    padding: 12px 10px;
-  }
-
   .home-side-panel .today-step-panel .panel-heading h2 {
     font-size: 15px;
   }
@@ -1790,68 +1409,6 @@
   .home-side-panel .step-tracker-form .primary-button {
     min-height: 32px;
     padding: 6px 8px;
-    font-size: 12px;
-  }
-
-  .home-missions-panel .panel-heading {
-    margin-bottom: 7px;
-  }
-
-  .home-missions-panel .eyebrow {
-    font-size: 10px;
-    letter-spacing: 1px;
-  }
-
-  .home-missions-panel .panel-heading h2 {
-    font-size: 15px;
-  }
-
-  .home-mission-link {
-    min-height: 0;
-    gap: 6px;
-    padding: 4px 6px;
-  }
-
-  .home-mission-heading strong {
-    font-size: 11px;
-  }
-
-  .home-mission-detail {
-    display: none;
-  }
-
-  .home-mission-status {
-    font-size: 10px;
-  }
-
-  .home-mission-detail {
-    font-size: 11px;
-  }
-
-  .home-mission-icon {
-    width: 20px;
-    height: 20px;
-    flex-basis: 20px;
-    border-radius: 7px;
-    font-size: 10px;
-  }
-
-  .home-mission-list {
-    gap: 4px;
-  }
-
-  .home-mission-track {
-    height: 3px;
-  }
-
-  .home-evolution-notice {
-    gap: 2px;
-    margin-bottom: 6px;
-    padding: 6px 7px;
-    font-size: 11px;
-  }
-
-  .home-evolution-notice strong {
     font-size: 12px;
   }
 
@@ -1968,10 +1525,6 @@
     margin-top: 8px;
   }
 
-  .evolution-requirements {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .history-row {
     grid-template-columns: 48px minmax(24px, 1fr) minmax(78px, auto) 62px;
     gap: 8px;
@@ -2019,40 +1572,6 @@
   .home-character-message {
     margin-top: 7px;
     padding: 7px 8px;
-    font-size: 11px;
-  }
-
-  .home-missions-panel .panel-heading {
-    margin-bottom: 4px;
-  }
-
-  .home-side-panel .home-missions-panel {
-    padding: 8px;
-  }
-
-  .home-mission-list {
-    gap: 3px;
-  }
-
-  .home-mission-link {
-    padding: 4px 5px;
-  }
-
-  .home-mission-icon {
-    width: 18px;
-    height: 18px;
-    flex-basis: 18px;
-  }
-
-  .home-evolution-notice {
-    gap: 1px;
-    margin-bottom: 4px;
-    padding: 4px 6px;
-    font-size: 10px;
-    line-height: 1.2;
-  }
-
-  .home-evolution-notice strong {
     font-size: 11px;
   }
 
@@ -2381,31 +1900,8 @@
 /* =====================================================
    ミッション：今日やることと成長の詳細
    ===================================================== */
-.missions-layout {
-  display: grid;
-  gap: 14px;
-  margin-top: 18px;
-}
-
-.missions-main {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 14px;
-}
-
-.missions-main > .panel {
-  margin: 0;
-}
-
-.missions-summary-grid {
-  margin-top: 0;
-}
 
 @media (max-width: 760px) {
-  .missions-main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
 
   .progress-page.missions-page {
     padding: 14px 0 12px;
@@ -2418,68 +1914,6 @@
 
   .missions-page .progress-header h1 {
     font-size: 26px;
-  }
-
-  .missions-layout {
-    margin-top: 10px;
-    gap: 10px;
-  }
-
-  .missions-page .home-missions-panel {
-    padding: 14px 12px;
-  }
-
-  .missions-summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .missions-summary-grid .summary-card {
-    min-height: 0;
-    gap: 2px;
-    padding: 10px 12px;
-  }
-
-  .missions-summary-grid .summary-card strong {
-    font-size: 20px;
-  }
-
-  .missions-summary-grid .card-caption,
-  .missions-summary-grid .growth-summary-track {
-    display: none;
-  }
-
-  .missions-page .home-mission-detail {
-    display: block;
-    font-size: 13px;
-  }
-
-  .missions-page .home-mission-heading strong {
-    font-size: 14px;
-  }
-
-  .missions-page .home-mission-status {
-    font-size: 12px;
-  }
-
-  .missions-page .home-mission-link {
-    gap: 10px;
-    padding: 8px 10px;
-  }
-
-  .missions-page .home-mission-icon {
-    width: 26px;
-    height: 26px;
-    flex-basis: 26px;
-    font-size: 12px;
-  }
-
-  .missions-page .home-mission-list {
-    gap: 6px;
-  }
-
-  .missions-page .home-mission-track {
-    height: 5px;
   }
 }
 
@@ -2591,26 +2025,6 @@
   justify-self: start;
 }
 
-.missions-layout .panel {
-  margin: 0;
-}
-
-.evolution-panel .panel-heading h2 {
-  font-size: 18px;
-}
-
-.evolution-go-home {
-  display: inline-block;
-  margin-top: 6px;
-  color: var(--progress-green-dark);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.missions-summary-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 /* 全体をやわらかく：角を丸く、影をうすく */
 .progress-page .panel,
 .progress-page .summary-card {
@@ -2621,46 +2035,6 @@
   .game-settings-fields {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-  }
-
-  .missions-layout .panel {
-    padding: 12px;
-  }
-
-  .missions-page .home-missions-panel .panel-heading,
-  .evolution-panel .panel-heading {
-    margin-bottom: 6px;
-  }
-
-  .missions-page .home-mission-detail {
-    display: none;
-  }
-
-  .missions-page .home-mission-link {
-    padding: 6px 10px;
-  }
-
-  .missions-page .evolution-requirement {
-    gap: 4px;
-    padding: 8px 10px;
-  }
-
-  .missions-page .evolution-requirements {
-    gap: 6px;
-    margin-top: 6px;
-  }
-
-  .missions-summary-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .missions-summary-grid .summary-card {
-    padding: 8px 10px;
-  }
-
-  .missions-summary-grid .summary-card strong {
-    font-size: 17px;
   }
 }
 /* 設定：スマホでも1画面に収める */

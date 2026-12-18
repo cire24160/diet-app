@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
 import { determineEvolution, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import { calculateLongestStreakDays, calculateStreakDays } from './streak.ts'
 import { aggregateStepRecords } from './stepRecords.ts'
@@ -507,4 +508,51 @@ test('shows progress to the next evolution from the closest requirement', () => 
   assert.equal(getNextEvolutionPercent(status({ requirements: [step(49_999, 50_000)] })), 99)
   assert.equal(getNextEvolutionPercent(status({ canEvolve: true })), 100)
   assert.equal(getNextEvolutionPercent(status({ nextStage: null })), null)
+})
+
+test('builds daily missions from the saved records', () => {
+  const base = { weightRecords: [], goal: 7_000, today: '2026-09-23' }
+  const before = getDailyMissions({ ...base, stepRecords: [] })
+  assert.deepEqual(before.map(({ complete }) => complete), [false, false, false])
+  assert.deepEqual(before.map(({ action }) => action?.tab ?? null), ['steps', 'weight', null])
+
+  const halfway = getDailyMissions({ ...base, stepRecords: [{ date: '2026-09-23', steps: 4_200 }] })
+  assert.deepEqual(halfway.map(({ complete }) => complete), [true, false, false])
+  assert.equal(halfway[2].detail, 'あと2,800歩')
+  assert.equal(halfway[2].action?.tab, 'steps')
+
+  const done = getDailyMissions({
+    ...base,
+    stepRecords: [{ date: '2026-09-23', steps: 9_000 }],
+    weightRecords: [{ date: '2026-09-23', weightKg: 60 }],
+  })
+  assert.ok(done.every(({ complete, action }) => complete && action === null))
+  assert.equal(done[2].current, 7_000)
+})
+
+test('builds weekly missions from Monday to today only', () => {
+  // 2026-09-23 は水曜日。日曜日（9/20）と、先の日付（9/24）は数えない
+  const input = {
+    stepRecords: [
+      { date: '2026-09-20', steps: 20_000 },
+      { date: '2026-09-21', steps: 8_000 },
+      { date: '2026-09-23', steps: 3_000 },
+      { date: '2026-09-24', steps: 9_000 },
+    ],
+    weightRecords: [
+      { date: '2026-09-20', weightKg: 61 },
+      { date: '2026-09-21', weightKg: 60.8 },
+      { date: '2026-09-22', weightKg: 60.6 },
+    ],
+    goal: 7_000,
+    today: '2026-09-23',
+  }
+  assert.deepEqual(
+    getWeekDays(input).map(({ state }) => state),
+    ['achieved', 'empty', 'recorded', 'future', 'future', 'future', 'future'],
+  )
+  const missions = getWeeklyMissions(input)
+  assert.deepEqual(missions.map(({ current }) => current), [2, 1, 11_000, 2])
+  assert.deepEqual(missions.map(({ required }) => required), [5, 3, 35_000, 2])
+  assert.deepEqual(missions.map(({ complete }) => complete), [false, false, false, true])
 })

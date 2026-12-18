@@ -1,0 +1,513 @@
+/* =====================================================
+   ミッション：タブ（今日・今週・進化）と、絵つきのカード
+   色・影・ボタン・タブの基本は src/theme.css
+   ===================================================== */
+.missions-layout {
+  display: grid;
+  width: 100%;
+  max-width: 680px;
+  margin: 14px auto 0;
+}
+
+.missions-page .missions-tabs {
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.missions-page .missions-tabs .records-tab {
+  position: relative;
+  width: 100%;
+}
+
+.missions-tab-mark {
+  position: absolute;
+  top: -6px;
+  right: 8px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #cf5a49;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.app-shell .missions-page .missions-panel {
+  margin: 0;
+  padding: 20px;
+}
+
+/* ---------- 見出し ---------- */
+.missions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.missions-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.missions-heading p {
+  margin: 2px 0 0;
+  color: var(--ui-ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.missions-count {
+  flex: 0 0 auto;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--ui-sky-pale);
+  color: var(--ui-sky-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.missions-count b {
+  font-size: 19px;
+}
+
+.missions-count.is-done {
+  background: linear-gradient(180deg, var(--ui-gold-light), var(--ui-gold));
+  color: var(--ui-gold-ink);
+}
+
+.missions-subheading {
+  margin: 20px 0 10px;
+  font-size: 16px;
+}
+
+/* ---------- カード ---------- */
+.mission-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 2px solid var(--ui-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgb(196 168 122 / 24%);
+}
+
+.mission-card.is-complete {
+  border-color: #f0dca6;
+  background: #fffbeb;
+}
+
+/* 空と丘の小さな絵の上に、アイコンをのせる */
+.mission-picture {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 90% 46% at 24% 104%, #b9e29b 98%, transparent),
+    radial-gradient(ellipse 90% 40% at 90% 104%, #9fd485 98%, transparent),
+    linear-gradient(180deg, #bfe1f8, #eaf6fd);
+  box-shadow: 0 0 0 2px var(--ui-line);
+}
+
+.mission-picture.is-weight {
+  background:
+    radial-gradient(ellipse 90% 46% at 24% 104%, #c8e8a6 98%, transparent),
+    radial-gradient(ellipse 90% 40% at 90% 104%, #aedb8c 98%, transparent),
+    linear-gradient(180deg, #ffd9d2, #fff1e6);
+}
+
+.mission-picture.is-goal {
+  background:
+    radial-gradient(ellipse 90% 46% at 24% 104%, #b9e29b 98%, transparent),
+    radial-gradient(ellipse 90% 40% at 90% 104%, #9fd485 98%, transparent),
+    linear-gradient(180deg, #ffe29a, #fff6d8);
+}
+
+.mission-picture.is-total {
+  background:
+    radial-gradient(ellipse 90% 46% at 24% 104%, #b9e29b 98%, transparent),
+    radial-gradient(ellipse 90% 40% at 90% 104%, #9fd485 98%, transparent),
+    linear-gradient(180deg, #d5cdf2, #f3effc);
+}
+
+.mission-body {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 5px;
+}
+
+.mission-body h3 {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: 16px;
+  line-height: 1.4;
+  word-break: auto-phrase;
+}
+
+.mission-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  margin: 0;
+  color: var(--ui-ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mission-count {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.mission-count b {
+  color: var(--ui-ink);
+  font-size: 15px;
+}
+
+.mission-track,
+.mission-track > span {
+  display: block;
+  overflow: hidden;
+}
+
+.mission-track > span {
+  height: 100%;
+}
+
+.app-shell .progress-page .mission-card.is-complete .mission-track > span {
+  background: linear-gradient(180deg, var(--ui-gold-light), var(--ui-gold));
+}
+
+.mission-reward {
+  justify-self: start;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: var(--ui-cream-deep);
+  color: #6b4d1e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mission-side {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.mission-stamp {
+  display: block;
+  font-family: inherit;
+  rotate: -12deg;
+  animation: mission-stamp .35s cubic-bezier(.3, 1.5, .6, 1) both;
+}
+
+@keyframes mission-stamp {
+  from { opacity: 0; scale: 1.7; }
+}
+
+.app-shell .progress-page .mission-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ---------- 今週のスタンプ帳 ---------- */
+.week-card {
+  margin-bottom: 14px;
+  padding: 12px 12px 10px;
+  border: 2px dashed #e6d1a8;
+  border-radius: 20px;
+  background: #fffdf6;
+}
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 0 6px;
+  border-radius: 14px;
+}
+
+.week-day.is-today {
+  background: var(--ui-sky-pale);
+}
+
+.week-day-name {
+  color: var(--ui-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.week-day-mark {
+  display: grid;
+  width: 42px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  place-items: center;
+  border: 2px solid var(--ui-line);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.week-day.is-achieved .week-day-mark {
+  border-color: transparent;
+  background: none;
+}
+
+.week-day.is-future .week-day-mark {
+  border-style: dashed;
+  background: transparent;
+}
+
+.week-day .mission-stamp {
+  max-width: 100%;
+  height: auto;
+}
+
+.week-card p {
+  margin: 8px 0 0;
+  color: var(--ui-ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+/* ---------- 進化の道 ---------- */
+.stage-path {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-path::before {
+  position: absolute;
+  top: 27px;
+  right: 17%;
+  left: 17%;
+  border-top: 5px dotted #dcc59b;
+  content: '';
+}
+
+.stage-path li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: var(--ui-ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.stage-node {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  box-sizing: border-box;
+  place-items: center;
+  border: 3px solid var(--ui-line);
+  border-radius: 50%;
+  background: #f6efe2;
+}
+
+.stage-path li:not(.is-current, .is-passed) .stage-node .icon {
+  opacity: .45;
+}
+
+.stage-path .is-passed .stage-node {
+  background: #e6f4da;
+}
+
+.stage-path .is-current {
+  color: var(--ui-ink);
+}
+
+.stage-path .is-current .stage-node {
+  border-color: var(--ui-gold-edge);
+  background: linear-gradient(180deg, #fff6d6, var(--ui-gold-light));
+  box-shadow: 0 0 0 5px rgb(247 198 84 / 28%);
+}
+
+.evolution-next {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--ui-sky-pale);
+  color: var(--ui-sky-ink);
+  text-align: center;
+}
+
+.evolution-next p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.evolution-next.is-ready {
+  padding-bottom: 16px;
+  background: #fff3cc;
+  color: var(--ui-gold-ink);
+}
+
+.missions-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+.missions-facts > div {
+  padding: 10px 14px;
+  border-radius: var(--ui-radius-row);
+  background: var(--ui-cream-deep);
+}
+
+.missions-facts dt,
+.missions-facts .missions-fact-note {
+  color: #66583f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.missions-facts dd {
+  margin: 0;
+}
+
+.missions-facts b {
+  font-size: 21px;
+}
+
+.evolution-help {
+  margin-top: 14px;
+  color: var(--ui-ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.evolution-help summary {
+  width: fit-content;
+  padding: 6px 2px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.evolution-help ul {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.missions-page .visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- スマホ ---------- */
+@media (max-width: 560px) {
+  .app-shell .missions-page .missions-panel {
+    padding: 16px 12px;
+  }
+
+  .mission-card {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .mission-picture {
+    width: 56px;
+    height: 56px;
+    border-radius: 17px;
+  }
+
+  .mission-picture .icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mission-body h3 {
+    font-size: 15px;
+  }
+
+  .mission-side .mission-stamp {
+    width: 56px;
+    height: 56px;
+  }
+
+  /* ボタンは、押しやすいようにカードの下いっぱいに出す */
+  .mission-card:has(.mission-button) {
+    flex-wrap: wrap;
+  }
+
+  .mission-card:has(.mission-button) .mission-body {
+    flex-basis: calc(100% - 66px);
+  }
+
+  .mission-card:has(.mission-button) .mission-side,
+  .mission-card .mission-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-stamp {
+    animation: none;
+  }
+}
