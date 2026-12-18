@@ -1,0 +1,306 @@
+/* =====================================================
+   やせっちの共通デザイン（色・影・ボタン・カード・タブ・入力・背景）
+   App.tsx で最後に読み込む。全画面の基準なので、色や影を変えるときはここを直す。
+
+   - 黄色のボタン：その画面で一番大事な操作（記録する・進化する）
+   - 緑のボタン　：保存などの決定
+   - クリームのボタン：閉じる・もっと見るなどの補助
+   - 水色　　　　：選んでいる項目と、進み具合
+   - 木　　　　　：看板とメニューだけ（wood.css）
+   ===================================================== */
+:root {
+  /* 文字 */
+  --ui-ink: #34506f;
+  --ui-ink-soft: #5f748b;
+
+  /* 面 */
+  --ui-cream: #fffaf0;
+  --ui-cream-deep: #fbefd9;
+  --ui-line: #efdfc4;
+  --ui-inset: #fffdf8;
+
+  /* 水色：選択中・進み具合 */
+  --ui-sky-pale: #e2f1fb;
+  --ui-sky-light: #b5dcf8;
+  --ui-sky: #8ac3ef;
+  --ui-sky-edge: #5f9fd2;
+  --ui-sky-ink: #1f4a70;
+
+  /* 緑：決定 */
+  --ui-leaf-light: #5f9658;
+  --ui-leaf: #4a8248;
+  --ui-leaf-edge: #356237;
+
+  /* 黄色：一番大事な操作 */
+  --ui-gold-light: #ffe9a3;
+  --ui-gold: #f7c654;
+  --ui-gold-edge: #cf9427;
+  --ui-gold-ink: #553708;
+
+  /* 形 */
+  --ui-radius-card: 24px;
+  --ui-radius-row: 16px;
+  --ui-shadow-card: 0 3px 0 rgb(196 168 122 / 42%), 0 12px 26px rgb(62 92 84 / 17%);
+
+  /* 背景の絵。差し替えるときは public/scenery に置いて、ここのファイル名を変える */
+  --scene-image: url('/scenery/meadow-portrait.svg');
+}
+
+@media (min-aspect-ratio: 4/5) {
+  :root {
+    --scene-image: url('/scenery/meadow-landscape.svg');
+  }
+}
+
+/* ---------- 背景 ---------- */
+.scene-backdrop {
+  background: #b5e08f var(--scene-image) center bottom / cover no-repeat;
+}
+
+/* ---------- 文字の色と、読みやすい幅 ---------- */
+.app-shell .progress-page {
+  --progress-ink: var(--ui-ink);
+  --progress-muted: var(--ui-ink-soft);
+}
+
+/* パソコンでも広げすぎず、両わきに草原を見せる */
+.app-shell .progress-page:not(.home-page) {
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 920px);
+  margin-inline: auto;
+}
+
+/* ---------- カード ---------- */
+.app-shell .progress-page:not(.home-page) .panel,
+.app-shell .progress-page:not(.home-page) .summary-card,
+.app-shell .home-sheet-stack .home-sheet {
+  border: 2px solid #fff;
+  border-radius: var(--ui-radius-card);
+  background: linear-gradient(180deg, var(--ui-cream) 0%, #fff7e8 100%);
+  box-shadow: 0 0 0 2px var(--ui-line), var(--ui-shadow-card);
+  color: var(--ui-ink);
+  backdrop-filter: none;
+}
+
+.app-shell .progress-page .panel-icon,
+.app-shell .progress-page .setting-icon {
+  background: var(--ui-sky-pale);
+}
+
+/* ---------- ボタン ---------- */
+.app-shell .progress-page .primary-button,
+.app-shell .progress-page .home-record-button,
+.app-shell .progress-page .home-evolve-badge,
+.app-shell .progress-page .history-toggle,
+.app-shell .progress-page .profile-photo-button {
+  --button-edge: var(--ui-leaf-edge);
+
+  min-height: 46px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 700;
+  transition: filter .15s, translate .1s, box-shadow .1s;
+  cursor: pointer;
+}
+
+/* 決定（緑） */
+.app-shell .progress-page .primary-button {
+  padding: 8px 24px;
+  background: linear-gradient(180deg, var(--ui-leaf-light), var(--ui-leaf));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 28%), 0 4px 0 var(--button-edge), 0 8px 14px rgb(50 80 50 / 18%);
+  color: #fff;
+  font-size: 16px;
+}
+
+/* 一番大事な操作（黄色） */
+.app-shell .progress-page .home-record-button,
+.app-shell .progress-page .home-evolve-badge,
+.app-shell .progress-page .home-sheet .primary-button,
+.app-shell .progress-page .weight-entry-form .primary-button {
+  --button-edge: var(--ui-gold-edge);
+
+  background: linear-gradient(180deg, var(--ui-gold-light), var(--ui-gold));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 70%), 0 4px 0 var(--button-edge), 0 9px 18px rgb(110 80 20 / 22%);
+  color: var(--ui-gold-ink);
+}
+
+.app-shell .progress-page .home-record-button {
+  min-height: 56px;
+  padding: 0 36px;
+  font-size: 19px;
+}
+
+/* 補助（クリーム） */
+.app-shell .progress-page .history-toggle,
+.app-shell .progress-page .profile-photo-button {
+  --button-edge: #dcc7a1;
+
+  padding: 8px 18px;
+  background: linear-gradient(180deg, #fff, var(--ui-cream-deep));
+  box-shadow: inset 0 0 0 2px var(--ui-line), 0 3px 0 var(--button-edge);
+  color: var(--ui-ink);
+  font-size: 15px;
+}
+
+.app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .history-toggle, .profile-photo-button):hover {
+  filter: brightness(1.04);
+}
+
+/* 押すと沈む */
+.app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .history-toggle, .profile-photo-button):active {
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 40%), 0 1px 0 var(--button-edge);
+  transform: none;
+  translate: 0 3px;
+}
+
+.app-shell .progress-page .home-evolve-badge,
+.app-shell .progress-page .home-evolve-badge:active {
+  transform: translateX(-50%);
+}
+
+.app-shell .progress-page :is(.primary-button, .home-evolve-badge):disabled {
+  cursor: default;
+  filter: saturate(.5) opacity(.7);
+}
+
+.app-shell .progress-page .delete-button {
+  min-height: 36px;
+  border: 2px solid #efcfc6;
+  border-radius: 999px;
+  background: #fffaf7;
+  color: #a2473a;
+}
+
+.app-shell .progress-page .home-sheet-close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff, var(--ui-cream-deep));
+  box-shadow: inset 0 0 0 2px var(--ui-line), 0 3px 0 #dcc7a1;
+  color: var(--ui-ink);
+  place-items: center;
+}
+
+/* ---------- タブ：選んでいる札は水色 ---------- */
+.app-shell .progress-page .records-tab,
+.app-shell .progress-page .records-period-tab,
+.app-shell .progress-page .home-sheet-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, var(--ui-cream));
+  box-shadow: inset 0 0 0 2px var(--ui-line), 0 3px 0 rgb(196 168 122 / 45%);
+  color: var(--ui-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 期間は、上の「歩数・体重」より小さく */
+.app-shell .progress-page .records-period-tabs {
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+
+.app-shell .progress-page .records-period-tab {
+  min-height: 40px;
+  font-size: 15px;
+}
+
+.app-shell .progress-page .records-tab.active,
+.app-shell .progress-page .records-period-tab.active,
+.app-shell .progress-page .home-sheet-tabs button.is-active {
+  background: linear-gradient(180deg, var(--ui-sky-light), var(--ui-sky));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 60%), 0 3px 0 var(--ui-sky-edge);
+  color: var(--ui-sky-ink);
+}
+
+.app-shell .progress-page .home-sheet-tabs {
+  gap: 8px;
+  padding: 0 0 4px;
+  background: transparent;
+}
+
+/* 2択（合計を入れる・足す） */
+.app-shell .progress-page .record-mode button {
+  border-color: var(--ui-line);
+  border-radius: var(--ui-radius-row);
+  background: var(--ui-inset);
+  color: var(--ui-ink);
+}
+
+.app-shell .progress-page .record-mode button.is-active {
+  border-color: var(--ui-sky-edge);
+  background: var(--ui-sky-pale);
+}
+
+/* ---------- 入力・スイッチ・行 ---------- */
+.app-shell .progress-page :is(input[type='number'], input[type='text'], input[type='date'], select) {
+  box-sizing: border-box;
+  height: 46px;
+  min-height: 46px;
+  border: 2px solid var(--ui-line);
+  border-radius: 14px;
+  background: var(--ui-inset);
+  color: var(--ui-ink);
+}
+
+.app-shell .progress-page :is(input, select):focus-visible {
+  border-color: var(--ui-sky-edge);
+  outline: 3px solid rgb(138 195 239 / 50%);
+  outline-offset: 0;
+}
+
+.app-shell .settings-page :is(.goal-field, .game-settings-toggle, .profile-icon-field) {
+  border: 2px solid var(--ui-line);
+  border-radius: var(--ui-radius-row);
+  background: rgb(255 255 255 / 62%);
+}
+
+.app-shell .settings-page .setting-label {
+  color: var(--ui-ink);
+}
+
+.app-shell .settings-page .game-settings-toggle input[type='checkbox'] {
+  background: #d9d3c6;
+}
+
+.app-shell .settings-page .game-settings-toggle input[type='checkbox']:checked {
+  background: var(--ui-sky-edge);
+}
+
+/* ---------- 進み具合のバー ---------- */
+.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-steps-track) {
+  height: 12px;
+  border-radius: 999px;
+  background: #eadfcb;
+  box-shadow: inset 0 1px 3px rgb(110 85 50 / 24%);
+}
+
+.app-shell .progress-page :is(.home-mission-track, .evolution-progress-track, .home-hud-steps-track) > span {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #a5d6f8, #66aee2);
+}
+
+.app-shell .progress-page .records-chart-bar {
+  border-radius: 9px 9px 3px 3px;
+  background: linear-gradient(180deg, #a9d8f9, #68afe3);
+}
+
+.app-shell .progress-page .records-chart-line :is(polyline, circle) {
+  stroke: var(--ui-sky-edge);
+}
+
+/* ---------- キーボード操作の枠 ---------- */
+.app-shell .progress-page :is(button, a, summary):focus-visible {
+  outline: 3px solid #3c84bd;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .progress-page :is(.primary-button, .home-record-button, .home-evolve-badge, .history-toggle, .profile-photo-button) {
+    transition: none;
+  }
+}

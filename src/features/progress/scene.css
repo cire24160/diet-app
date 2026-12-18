@@ -13,84 +13,8 @@
   position: fixed;
   z-index: -1;
   inset: 0;
-  overflow: hidden;
-  background: linear-gradient(180deg, #bfe3f7 0%, #d9effb 34%, #eaf7f6 54%, #d4edc3 66%, #bfe2a6 100%);
   pointer-events: none;
 }
-
-.scene-hill {
-  position: absolute;
-  border-radius: 50%;
-}
-
-.scene-hill-back {
-  right: -30%;
-  bottom: 14%;
-  left: 20%;
-  height: 36%;
-  background: radial-gradient(ellipse at 50% 30%, #cbe9b2 0%, #b4dd98 70%);
-}
-
-.scene-hill-front {
-  right: -20%;
-  bottom: -18%;
-  left: -40%;
-  height: 46%;
-  background: radial-gradient(ellipse at 50% 20%, #c4e7a8 0%, #a7d68a 75%);
-}
-
-/* 小さな花（白・ピンク・黄色） */
-.scene-flowers {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 30%;
-  background-image:
-    radial-gradient(circle, #fff 0 3px, transparent 4px),
-    radial-gradient(circle, #f7b8c8 0 3px, transparent 4px),
-    radial-gradient(circle, #ffe07a 0 2.5px, transparent 3.5px);
-  background-position: 18px 30px, 90px 80px, 150px 20px;
-  background-size: 190px 110px, 230px 130px, 170px 120px;
-  opacity: .9;
-}
-
-/* 雲：丸を3つ重ねる */
-.scene-cloud {
-  position: absolute;
-  width: 120px;
-  height: 34px;
-  border-radius: 999px;
-  background: #fff;
-  opacity: .92;
-  box-shadow: 0 6px 16px rgb(120 170 210 / 14%);
-}
-
-.scene-cloud::before,
-.scene-cloud::after {
-  position: absolute;
-  border-radius: 50%;
-  background: #fff;
-  content: '';
-}
-
-.scene-cloud::before {
-  bottom: 12px;
-  left: 18px;
-  width: 46px;
-  height: 46px;
-}
-
-.scene-cloud::after {
-  bottom: 8px;
-  left: 52px;
-  width: 58px;
-  height: 58px;
-}
-
-.scene-cloud-1 { top: 9%; left: 6%; transform: scale(.9); }
-.scene-cloud-2 { top: 20%; right: 8%; transform: scale(.7); }
-.scene-cloud-3 { top: 46%; left: 58%; transform: scale(.55); opacity: .75; }
 
 /* ---------- 看板の見出し ---------- */
 .progress-page:not(.home-page) .progress-header {
@@ -132,15 +56,10 @@
   font-size: 15px;
 }
 
-/* ---------- ふんわりしたカード ---------- */
+/* ---------- カード（色と影は src/theme.css） ---------- */
 .progress-page:not(.home-page) .panel,
 .progress-page:not(.home-page) .summary-card {
   position: relative;
-  border: 2px solid rgb(255 255 255 / 95%);
-  border-radius: 24px;
-  background: rgb(255 255 255 / 86%);
-  box-shadow: 0 10px 28px rgb(60 110 90 / 13%);
-  backdrop-filter: blur(8px);
 }
 
 /* カードのかどに葉っぱ */
@@ -174,21 +93,6 @@
 /* ミッションのカードの上から、やせっちがのぞく */
 .missions-buddy {
   margin: 6px auto -12px;
-}
-
-/* 記録のタブ */
-.progress-page:not(.home-page) .records-tab {
-  border: 2px solid rgb(255 255 255 / 95%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 78%);
-  color: #35557a;
-  font-weight: 700;
-}
-
-.progress-page:not(.home-page) .records-tab.active {
-  border-color: #6f9a63;
-  background: #6f9a63;
-  color: #fff;
 }
 
 /* ---------- 設定：アイコン付きの行 ---------- */
@@ -314,13 +218,6 @@
   display: none;
 }
 /* ---------- 参考画像に合わせた細部 ---------- */
-/* ミッション：クリーム色の紙のようなカード */
-.progress-page.missions-page .panel,
-.progress-page.missions-page .summary-card {
-  border-color: #f6ead2;
-  background: rgb(255 250 238 / 94%);
-}
-
 /* 記録：カードの左上に王冠（葉っぱの代わり） */
 .progress-page.records-page .panel::after {
   right: auto;

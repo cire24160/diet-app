@@ -65,19 +65,11 @@ const PAGE_SIGN_ICON: Record<AppPage, IconName> = {
   settings: 'gear',
 }
 
-/** ミッション・記録・設定の後ろに敷く、空と草原 */
+/** ミッション・記録・設定の後ろに敷く、空と草原の絵（絵の指定は src/theme.css） */
 function SceneBackdrop() {
-  return (
-    <div className="scene-backdrop" aria-hidden="true">
-      <span className="scene-cloud scene-cloud-1" />
-      <span className="scene-cloud scene-cloud-2" />
-      <span className="scene-cloud scene-cloud-3" />
-      <span className="scene-hill scene-hill-back" />
-      <span className="scene-hill scene-hill-front" />
-      <span className="scene-flowers" />
-    </div>
-  )
+  return <div className="scene-backdrop" aria-hidden="true" />
 }
+
 function waitForFirestore<T>(operation: Promise<T>): Promise<T> {
   let timerId: number | undefined
   const timeout = new Promise<T>((_, reject) => {

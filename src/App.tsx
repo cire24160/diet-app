@@ -12,6 +12,8 @@ import type { ProfileIconId } from './features/progress/profileIcon.ts'
 import './App.css'
 // 木の板のメニュー・看板（ほかの見た目より後に読み込んで上書きする）
 import './wood.css'
+// 全画面で共通の色・ボタン・カード・タブ。必ず最後に読み込む
+import './theme.css'
 
 const NAV_ITEMS: { page: AppPage; label: string; icon: IconName }[] = [
   { page: 'home', label: 'ホーム', icon: 'home' },
