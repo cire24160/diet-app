@@ -15,7 +15,6 @@ import type {
   GameSettings,
   ProgressData,
   StepRecordSummary,
-  TimeOfDaySetting,
 } from './types.ts'
 import type { StepData } from '../../types/health.ts'
 import { calculateRecordStreakDays } from './streak.ts'
@@ -28,10 +27,12 @@ import { getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
 import { Buddy } from './Buddy.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import type { IconName } from '../../components/Icon.tsx'
-import { PROFILE_ICONS, createProfilePhoto } from './profileIcon.ts'
+import { createProfilePhoto } from './profileIcon.ts'
 import { PROFILE_ICON_IMAGES } from './profileIconImages.ts'
 import type { ProfileIconId } from './profileIcon.ts'
 import { RecordsOverview } from './RecordsOverview.tsx'
+import { SettingsPage } from './SettingsPage.tsx'
+import type { GameSettingsSection } from './SettingsPage.tsx'
 import type { RecordsView } from './RecordsOverview.tsx'
 
 type CharacterReaction = 'happy' | 'jump'
@@ -53,9 +54,9 @@ const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; descriptio
     description: '',
   },
   settings: {
-    eyebrow: '目標の設定',
-    title: '目標設定',
-    description: '自分のペースに合わせて目標を設定しましょう。',
+    eyebrow: '',
+    title: '設定',
+    description: '',
   },
 }
 
@@ -117,11 +118,17 @@ export function StepHistory({
   page,
   userId,
   onProfileChange,
+  userEmail,
+  onLogout,
+  logoutError,
 }: {
   page: AppPage
   userId: string | null
   /** メニューのアイコン（写真があれば写真）が変わったときに知らせる */
   onProfileChange?: (profile: { icon: ProfileIconId; photo: string | null }) => void
+  userEmail?: string
+  onLogout?: () => void
+  logoutError?: string
 }) {
   const characterFrameRef = useRef<HTMLIFrameElement | null>(null)
   const progressSaveInFlight = useRef(false)
@@ -536,16 +543,24 @@ export function StepHistory({
     }
   }
 
-  async function handleSaveGameSettings(event: FormEvent<HTMLFormElement>) {
+  /** 開いているタブの項目だけを保存する。ほかのタブの保存していない変更は、下書きのまま残す */
+  async function handleSaveGameSettings(event: FormEvent<HTMLFormElement>, section: GameSettingsSection) {
     event.preventDefault()
-    const settings = { ...gameSettingsDraft, characterName: gameSettingsDraft.characterName.trim() }
+    const { timeOfDay, showSpeech, calmMotion, profileIcon: icon, profilePhoto: photo } = gameSettingsDraft
+    const characterName = gameSettingsDraft.characterName.trim()
+    const settings: GameSettings = section === 'character'
+      ? { ...gameSettings, characterName, profileIcon: icon, profilePhoto: photo }
+      : { ...gameSettings, timeOfDay, showSpeech, calmMotion }
     if (!isGameSettings(settings)) {
       setStorageError(`キャラクターの名前は1〜${CHARACTER_NAME_MAX_LENGTH}文字で入力してください。`)
       setStatusMessage('')
       return
     }
-    setGameSettingsDraft(settings)
-    await persistProgressData({ ...progressData, gameSettings: settings }, 'ゲーム設定を保存しました。')
+    if (section === 'character') setGameSettingsDraft((draft) => ({ ...draft, characterName }))
+    await persistProgressData(
+      { ...progressData, gameSettings: settings },
+      section === 'character' ? 'キャラクターの設定を保存しました。' : '表示の設定を保存しました。',
+    )
   }
 
   async function handleSaveGoals(event: FormEvent<HTMLFormElement>) {
@@ -679,7 +694,13 @@ export function StepHistory({
   }
 
   if (dataLoading) {
-    return <main className="progress-page">記録を読み込んでいます…</main>
+    return (
+      <main className="progress-page loading-page">
+        <SceneBackdrop />
+        <Buddy expression="curious" width={118} className="missions-buddy" />
+        <p className="panel" role="status">記録を読み込んでいます…</p>
+      </main>
+    )
   }
 
   // 読み込めていないのに画面を出すと、初期値のまま保存して記録を消してしまうため、ここで止める
@@ -701,6 +722,11 @@ export function StepHistory({
           >
             もう一度読み込む
           </button>
+          {/* 設定を開けないので、ここからもログアウトできるようにする */}
+          {onLogout && (
+            <button className="history-toggle logout-button" type="button" onClick={onLogout}>ログアウト</button>
+          )}
+          {logoutError && <p className="load-error-detail">{logoutError}</p>}
         </section>
       </main>
     )
@@ -722,172 +748,27 @@ export function StepHistory({
       </header>
 
       {page === 'settings' && (
-        <div className="card-perch">
-          <Buddy expression="sleepy" width={108} />
-        </div>
-      )}
-      {page === 'settings' && (
-        <form className="panel goal-panel" onSubmit={handleSaveGoals}>
-          <div className="panel-heading">
-            <div>
-              <h2><span className="panel-icon" aria-hidden="true"><Icon name="target" size={22} /></span>目標</h2>
-            </div>
-          </div>
-          <div className="goal-fields">
-            <label className="goal-field">
-              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="shoe" size={20} /></span>1日の歩数目標</span>
-              <span className="input-with-unit">
-                <input
-                  type="number"
-                  min="1"
-                  max="1000000"
-                  step="1"
-                  value={stepGoalInput}
-                  onChange={(event) => setStepGoalInput(event.currentTarget.value)}
-                  required
-                />
-                <span>歩</span>
-              </span>
-            </label>
-            <label className="goal-field">
-              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="scale" size={20} /></span>目標体重</span>
-              <span className="input-with-unit">
-                <input
-                  type="number"
-                  min="1"
-                  max="500"
-                  step="0.1"
-                  value={weightGoalInput}
-                  onChange={(event) => setWeightGoalInput(event.currentTarget.value)}
-                  placeholder="未設定"
-                />
-                <span>kg</span>
-              </span>
-            </label>
-            <button className="primary-button" type="submit">目標を保存</button>
-          </div>
-          <p className="storage-note">
-            目標体重は、最終形態への進化の条件になります。
-          </p>
-        </form>
-      )}
-
-      {page === 'settings' && (
-        <form className="panel goal-panel game-settings-panel" onSubmit={handleSaveGameSettings}>
-          <div className="panel-heading">
-            <div>
-              <h2><span className="panel-icon" aria-hidden="true"><Icon name="gamepad" size={22} /></span>ゲーム設定</h2>
-            </div>
-          </div>
-          <div className="game-settings-fields">
-            <label className="goal-field">
-              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="tag" size={20} /></span>キャラクターの名前</span>
-              <input
-                type="text"
-                maxLength={CHARACTER_NAME_MAX_LENGTH}
-                value={gameSettingsDraft.characterName}
-                onChange={(event) => {
-                  const characterName = event.currentTarget.value
-                  setGameSettingsDraft((draft) => ({ ...draft, characterName }))
-                }}
-                required
-              />
-            </label>
-            <label className="goal-field">
-              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="sunCloud" size={20} /></span>草原の時間帯</span>
-              <select
-                value={gameSettingsDraft.timeOfDay}
-                onChange={(event) => {
-                  const timeOfDay = event.currentTarget.value as TimeOfDaySetting
-                  setGameSettingsDraft((draft) => ({ ...draft, timeOfDay }))
-                }}
-              >
-                <option value="auto">今の時刻に合わせる</option>
-                <option value="morning">朝</option>
-                <option value="day">昼</option>
-                <option value="evening">夕方</option>
-                <option value="night">夜</option>
-              </select>
-            </label>
-            <fieldset className="profile-icon-field">
-              <legend className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="smile" size={20} /></span>メニューのアイコン</legend>
-              <div className="profile-icon-options">
-                {PROFILE_ICONS.map((icon) => (
-                  <button
-                    type="button"
-                    key={icon.id}
-                    className={
-                      gameSettingsDraft.profilePhoto === null && gameSettingsDraft.profileIcon === icon.id
-                        ? 'profile-icon-option is-selected'
-                        : 'profile-icon-option'
-                    }
-                    aria-pressed={gameSettingsDraft.profilePhoto === null && gameSettingsDraft.profileIcon === icon.id}
-                    aria-label={icon.label}
-                    title={icon.label}
-                    onClick={() => setGameSettingsDraft((draft) => ({
-                      ...draft,
-                      profileIcon: icon.id,
-                      profilePhoto: null,
-                    }))}
-                  >
-                    <img src={PROFILE_ICON_IMAGES[icon.id]} alt="" />
-                  </button>
-                ))}
-              </div>
-              <div className="profile-photo-row">
-                {gameSettingsDraft.profilePhoto !== null && (
-                  <img className="profile-photo-preview" src={gameSettingsDraft.profilePhoto} alt="選んだ写真" />
-                )}
-                <label className="profile-photo-button">
-                  <Icon name="camera" size={18} />
-                  {photoProcessing ? '読み込み中…' : gameSettingsDraft.profilePhoto ? '写真を変える' : '自分の写真を使う'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    disabled={photoProcessing}
-                    onChange={(event) => void handleProfilePhotoChange(event)}
-                  />
-                </label>
-                {gameSettingsDraft.profilePhoto !== null && (
-                  <button
-                    type="button"
-                    className="profile-photo-remove"
-                    onClick={() => setGameSettingsDraft((draft) => ({ ...draft, profilePhoto: null }))}
-                  >
-                    写真をやめる
-                  </button>
-                )}
-              </div>
-              <small className="profile-photo-note">
-                写真は真ん中を小さく切り抜いて、自分だけが見られる場所に保存します。
-              </small>
-              {photoError && <small className="profile-photo-error" role="alert">{photoError}</small>}
-            </fieldset>
-            <label className="game-settings-toggle">
-              <input
-                type="checkbox"
-                checked={gameSettingsDraft.showSpeech}
-                onChange={(event) => {
-                  const showSpeech = event.currentTarget.checked
-                  setGameSettingsDraft((draft) => ({ ...draft, showSpeech }))
-                }}
-              />
-              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="speech" size={20} /></span>ホームでセリフを表示する</span>
-            </label>
-            <label className="game-settings-toggle">
-              <input
-                type="checkbox"
-                checked={gameSettingsDraft.calmMotion}
-                onChange={(event) => {
-                  const calmMotion = event.currentTarget.checked
-                  setGameSettingsDraft((draft) => ({ ...draft, calmMotion }))
-                }}
-              />
-              <span className="setting-label"><span className="setting-icon" aria-hidden="true"><Icon name="moon" size={20} /></span>動きを控えめにする（歩き回らない）</span>
-            </label>
-            <button className="primary-button" type="submit">ゲーム設定を保存</button>
-          </div>
-        </form>
+        <SettingsPage
+          stepGoalInput={stepGoalInput}
+          onStepGoalInputChange={setStepGoalInput}
+          weightGoalInput={weightGoalInput}
+          onWeightGoalInputChange={setWeightGoalInput}
+          onSaveGoals={(event) => void handleSaveGoals(event)}
+          goalsDirty={
+            stepGoalInput !== String(goal) ||
+            weightGoalInput !== (progressData.targetWeightKg === null ? '' : String(progressData.targetWeightKg))
+          }
+          saved={gameSettings}
+          draft={gameSettingsDraft}
+          onDraftChange={(change) => setGameSettingsDraft((draft) => ({ ...draft, ...change }))}
+          onSaveGameSettings={(event, section) => void handleSaveGameSettings(event, section)}
+          photoProcessing={photoProcessing}
+          photoError={photoError}
+          onPhotoChange={(event) => void handleProfilePhotoChange(event)}
+          userEmail={userEmail}
+          onLogout={onLogout}
+          logoutError={logoutError}
+        />
       )}
 
       {hasUnclaimedLegacyData && (

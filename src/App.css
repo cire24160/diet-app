@@ -105,33 +105,8 @@
   min-width: 0;
 }
 
-.mobile-header,
 .mobile-navigation {
   display: none;
-}
-
-.app-account-email {
-  color: var(--yasecchi-muted);
-}
-
-.app-account .app-logout-button {
-  border-color: #d5e2d8;
-  color: #45634f;
-}
-
-.app-account .app-logout-button:hover {
-  background: #edf4e9;
-}
-
-.app-logout-error {
-  color: #a33d36;
-}
-
-.local-mode-label {
-  margin-left: auto;
-  color: var(--yasecchi-muted);
-  font-size: 13px;
-  white-space: nowrap;
 }
 
 @media (max-width: 900px) {
@@ -143,34 +118,6 @@
 
   .app-sidebar {
     display: none;
-  }
-
-  .mobile-header {
-    position: sticky;
-    z-index: 5;
-    top: 0;
-    display: flex;
-    min-height: 60px;
-    align-items: center;
-    padding: 0 18px;
-    border-bottom: 1px solid #e0eae3;
-    background: rgb(250 252 247 / 96%);
-    backdrop-filter: blur(10px);
-  }
-
-  .mobile-header .app-brand {
-    gap: 9px;
-  }
-
-  .mobile-header .brand-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    font-size: 18px;
-  }
-
-  .mobile-header .app-brand > strong {
-    font-size: 15px;
   }
 
   .mobile-navigation {
@@ -259,8 +206,7 @@
     color: var(--home-card-text);
   }
 
-  .app-shell.is-home .app-brand small,
-  .app-shell.is-home .app-account-email {
+  .app-shell.is-home .app-brand small {
     color: var(--home-card-muted);
   }
 
@@ -285,21 +231,12 @@
   .app-shell.is-home .sidebar-note {
     display: none;
   }
-
-  .app-shell.is-home .app-account {
-    margin-top: 16px;
-  }
 }
 
 @media (max-width: 900px) {
   /* 草原を一番下まで出す（ほかの画面ではメニューの分だけ下を空けている） */
   .app-shell.is-home {
     padding-bottom: 0;
-  }
-
-  /* 上の白いヘッダーはホームでは出さない（ログアウトはほかの画面のヘッダーから） */
-  .app-shell.is-home .mobile-header {
-    display: none;
   }
 
   .app-shell.is-home .mobile-navigation {

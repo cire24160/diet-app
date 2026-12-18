@@ -491,18 +491,6 @@
   background: #e8f6e6;
 }
 
-.goal-panel {
-  margin-top: 26px;
-}
-
-.goal-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: end;
-  gap: 14px;
-  margin-top: 20px;
-}
-
 .goal-field,
 .weight-entry-form label {
   display: flex;
@@ -1282,11 +1270,6 @@
     box-shadow: 0 12px 32px rgb(40 80 60 / 22%);
   }
 
-  .goal-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .goal-fields .primary-button,
   .weight-entry-form .primary-button {
     grid-column: 1 / -1;
   }
@@ -1394,7 +1377,6 @@
     display: none;
   }
 
-  .goal-fields,
   .weight-entry-form {
     grid-template-columns: 1fr;
   }
@@ -1738,28 +1720,6 @@
   font-weight: 700;
 }
 
-.game-settings-panel {
-  margin-top: 14px;
-}
-
-.game-settings-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
-  margin-top: 14px;
-}
-
-.game-settings-fields input[type='text'],
-.game-settings-fields select {
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--progress-border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--progress-ink);
-  font: inherit;
-}
-
 .game-settings-toggle {
   display: flex;
   align-items: center;
@@ -1775,72 +1735,10 @@
   accent-color: var(--progress-green);
 }
 
-.game-settings-fields .primary-button {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-
 /* 全体をやわらかく：角を丸く、影をうすく */
 .progress-page .panel,
 .progress-page .summary-card {
   border-radius: 20px;
-}
-
-@media (max-width: 760px) {
-  .game-settings-fields {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-}
-/* 設定：スマホでも1画面に収める */
-@media (max-width: 760px) {
-  .progress-page.settings-page {
-    padding: 14px 0 12px;
-  }
-
-  .settings-page .header-description,
-  .settings-page .eyebrow {
-    display: none;
-  }
-
-  .settings-page .progress-header h1 {
-    font-size: 26px;
-  }
-
-  .settings-page .goal-panel {
-    margin-top: 10px;
-    padding: 14px;
-  }
-
-  .settings-page .panel-heading h2 {
-    font-size: 17px;
-  }
-
-  .settings-page .goal-fields,
-  .settings-page .game-settings-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 10px;
-    margin-top: 8px;
-  }
-
-  .settings-page .game-settings-toggle {
-    grid-column: 1 / -1;
-    font-size: 14px;
-  }
-
-  .settings-page .goal-field {
-    gap: 4px;
-    font-size: 14px;
-  }
-
-  .settings-page .primary-button {
-    min-height: 38px;
-  }
-
-  .settings-page .storage-note {
-    margin-top: 6px;
-    font-size: 13px;
-  }
 }
 
 /* =====================================================
@@ -2076,10 +1974,6 @@
 .profile-photo-error {
   color: #a33d36;
   font-size: 14px;
-}
-/* アイコン選びは2列のゲーム設定の中で横いっぱいに使う */
-.game-settings-fields .profile-icon-field {
-  grid-column: 1 / -1;
 }
 
 .profile-icon-options {

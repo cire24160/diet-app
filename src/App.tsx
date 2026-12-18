@@ -94,16 +94,21 @@ function App() {
     try {
       await signOut(auth)
       setLogoutError('')
+      // 次にログインしたときは、設定ではなくホームから始める
+      window.location.hash = '#/home'
     } catch {
       setLogoutError('ログアウトできませんでした。時間をおいて再度お試しください。')
     }
   }
 
-  if (!authReady) return <main className="auth-loading">ログイン状態を確認中…</main>
+  if (!authReady) return (
+    <main className="login-page">
+      <div className="scene-backdrop" aria-hidden="true" />
+      <p className="login-loading" role="status">ログイン状態を確認中…</p>
+    </main>
+  )
   if (!auth || !user) return <LoginPage />
 
-  const currentLabel = NAV_ITEMS.find((item) => item.page === currentPage)?.label ?? 'ホーム'
-  const userEmail = user.email ?? 'ログイン中'
 
   return (
     // ホームは草原を画面いっぱいに出し、メニューをその上に浮かせる
@@ -117,32 +122,18 @@ function App() {
           </span>
         </a>
         <Navigation currentPage={currentPage} />
-        <div className="app-account">
-          <span className="app-account-email" title={userEmail}>{userEmail}</span>
-          <button className="app-logout-button" type="button" onClick={() => void handleLogout()}>
-            ログアウト
-          </button>
-          {logoutError && <p className="app-logout-error" role="status">{logoutError}</p>}
-        </div>
         <p className="sidebar-note">毎日の一歩を、楽しく続けよう。</p>
       </aside>
 
       <div className="app-main">
-        <header className="mobile-header">
-          <a className="app-brand" href="#/home">
-            <ProfileMark profile={profile} />
-            <strong>{currentLabel}</strong>
-          </a>
-          <span className="mobile-account-email" title={userEmail}>{userEmail}</span>
-          <button className="app-logout-button" type="button" onClick={() => void handleLogout()}>
-            ログアウト
-          </button>
-        </header>
         <StepHistory
           key={user.uid}
           page={currentPage}
           userId={user.uid}
           onProfileChange={handleProfileChange}
+          userEmail={user.email ?? undefined}
+          onLogout={() => void handleLogout()}
+          logoutError={logoutError}
         />
       </div>
 

@@ -76,10 +76,8 @@
 }
 
 .app-shell .app-sidebar .app-brand small,
-.app-shell .app-sidebar .app-account-email,
 .app-shell .app-sidebar .sidebar-note,
-.app-shell.is-home .app-sidebar .app-brand small,
-.app-shell.is-home .app-sidebar .app-account-email {
+.app-shell.is-home .app-sidebar .app-brand small {
   color: var(--wood-ink-soft);
 }
 
@@ -88,30 +86,9 @@
   font-weight: 700;
 }
 
-/* ---------- 上の帯（スマホ、ホーム以外） ---------- */
-.app-shell .mobile-header {
-  border-bottom: 3px solid var(--wood-edge);
-  background: var(--wood-board);
-  color: var(--wood-ink);
-  box-shadow: 0 4px 14px rgb(70 45 20 / 16%);
-}
-
-.app-shell .mobile-header .app-brand,
-.app-shell .mobile-header .mobile-account-email {
-  color: var(--wood-ink);
-}
-
 /* 木の板の上のボタン・アイコンの台 */
-.app-shell .app-sidebar .app-logout-button,
-.app-shell .mobile-header .app-logout-button {
-  border: 2px solid var(--wood-edge);
-  background: rgb(255 249 232 / 90%);
-  color: var(--wood-ink);
-  font-weight: 700;
-}
 
-.app-shell .app-sidebar .brand-mark,
-.app-shell .mobile-header .brand-mark {
+.app-shell .app-sidebar .brand-mark {
   border: 2px solid var(--wood-edge);
   background: #fff9e8;
 }
@@ -151,48 +128,6 @@
 }
 
 /* ---------- 文字を大きくしたぶんの調整 ---------- */
-@media (max-width: 900px) {
-  /* 上の帯：名前やボタンが折り返さないように。せまい画面ではメールを出さない */
-  .app-shell .mobile-header {
-    gap: 10px;
-  }
-
-  .app-shell .mobile-header .app-brand > strong,
-  .app-shell .mobile-header .app-logout-button {
-    white-space: nowrap;
-  }
-
-  .app-shell .mobile-header .mobile-account-email {
-    overflow: hidden;
-    min-width: 0;
-    flex: 1 1 auto;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .app-shell .mobile-header .app-logout-button {
-    flex: 0 0 auto;
-    margin-left: auto;
-  }
-}
-
-@media (max-width: 420px) {
-  .app-shell .mobile-header .mobile-account-email {
-    display: none;
-  }
-}
-/* スマホの設定は1列にして、ラベルが折り返さないようにする */
-@media (max-width: 560px) {
-  .settings-page .goal-fields,
-  .settings-page .game-settings-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .settings-page .goal-fields > *,
-  .settings-page .game-settings-fields > * {
-    grid-column: 1 / -1;
-  }
-}
 /* やせっちのアイコン（丸い絵）：まわりの台は出さず、丸く見せる */
 .brand-mark.brand-character {
   border: 0;
