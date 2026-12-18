@@ -267,8 +267,29 @@
   50% { scale: 1.05; }
 }
 
-/* 進化・保存などのお知らせ */
-.app-shell .home-page > .feedback-message {
+/* 進化・保存などのお知らせ（ホーム以外では、スクロールしても見えるように画面の下に浮かせる） */
+.app-shell .progress-page:not(.home-page) > .feedback-message {
+  position: fixed;
+  z-index: 30;
+  bottom: 28px;
+  left: calc(50% + 118px);
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 900px) {
+  .app-shell .progress-page:not(.home-page) > .feedback-message {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    left: 50%;
+  }
+}
+
+.app-shell .progress-page > .feedback-message.error-message {
+  border-color: #e9b7ac;
+  color: #a2473a;
+}
+
+.app-shell .progress-page > .feedback-message {
   width: max-content;
   max-width: min(84%, 340px);
   box-sizing: border-box;

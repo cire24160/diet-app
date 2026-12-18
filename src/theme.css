@@ -196,10 +196,6 @@
 }
 
 /* 期間は、上の「歩数・体重」より小さく */
-.app-shell .progress-page .records-period-tabs {
-  width: min(100%, 360px);
-  margin-inline: auto;
-}
 
 .app-shell .progress-page .records-period-tab {
   min-height: 40px;
@@ -279,15 +275,6 @@
 .app-shell .progress-page :is(.mission-track, .home-hud-track) > span {
   border-radius: 999px;
   background: linear-gradient(180deg, #a5d6f8, #66aee2);
-}
-
-.app-shell .progress-page .records-chart-bar {
-  border-radius: 9px 9px 3px 3px;
-  background: linear-gradient(180deg, #a9d8f9, #68afe3);
-}
-
-.app-shell .progress-page .records-chart-line :is(polyline, circle) {
-  stroke: var(--ui-sky-edge);
 }
 
 /* ---------- キーボード操作の枠 ---------- */

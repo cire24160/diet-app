@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { getBestPointIndex, getWeightScale, summarizeRecords } from './records.ts'
 import { getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
 import { determineEvolution, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import { calculateLongestStreakDays, calculateStreakDays } from './streak.ts'
@@ -555,4 +556,50 @@ test('builds weekly missions from Monday to today only', () => {
   assert.deepEqual(missions.map(({ current }) => current), [2, 1, 11_000, 2])
   assert.deepEqual(missions.map(({ required }) => required), [5, 3, 35_000, 2])
   assert.deepEqual(missions.map(({ complete }) => complete), [false, false, false, true])
+})
+
+test('summarizes totals, this month, best day and weight for the records page', () => {
+  const summary = summarizeRecords({
+    stepRecords: [
+      { date: '2026-08-31', steps: 9_000 },
+      { date: '2026-09-01', steps: 5_000 },
+      { date: '2026-09-22', steps: 9_000 },
+      { date: '2026-09-23', steps: 4_200 },
+      { date: '2026-09-24', steps: 30_000 },
+    ],
+    weightRecords: [
+      { date: '2026-09-20', weightKg: 60.9 },
+      { date: '2026-09-01', weightKg: 63 },
+    ],
+    goal: 7_000,
+    targetWeightKg: 58,
+    today: '2026-09-23',
+  })
+  assert.equal(summary.totalSteps, 27_200)
+  assert.equal(summary.monthSteps, 18_200)
+  assert.equal(summary.stepsToGoal, 2_800)
+  assert.equal(summary.bestDay?.date, '2026-09-22')
+  assert.equal(summary.latestWeightKg, 60.9)
+  assert.equal(summary.weightChangeKg, -2.1)
+  assert.equal(summary.weightToGoalKg, 2.9)
+
+  const empty = summarizeRecords({ stepRecords: [], weightRecords: [], goal: 7_000, targetWeightKg: null, today: '2026-09-23' })
+  assert.deepEqual(
+    [empty.bestDay, empty.latestWeightKg, empty.weightChangeKg, empty.weightToGoalKg],
+    [null, null, null, null],
+  )
+})
+
+test('places the crown and scales the weight chart', () => {
+  const point = (steps, weightKg = null) => ({ date: '2026-09-23', endDate: '2026-09-23', steps, weightKg })
+  assert.equal(getBestPointIndex([point(5), point(9), point(null), point(9), point(1)]), 3)
+  assert.equal(getBestPointIndex([point(null), point(0)]), -1)
+
+  assert.equal(getWeightScale([point(1)], 58), null)
+  const scale = getWeightScale([point(null, 63), point(null, 61)], 58)
+  assert.equal(scale.showTarget, true)
+  assert.ok(scale.toPercent(58) > 0 && scale.toPercent(58) < scale.toPercent(61))
+  assert.ok(scale.toPercent(63) < 100)
+  // 目標が遠いときは線を入れず、体重の変化が見えるようにする
+  assert.equal(getWeightScale([point(null, 90)], 58).showTarget, false)
 })

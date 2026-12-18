@@ -31,8 +31,8 @@ import type { IconName } from '../../components/Icon.tsx'
 import { PROFILE_ICONS, createProfilePhoto } from './profileIcon.ts'
 import { PROFILE_ICON_IMAGES } from './profileIconImages.ts'
 import type { ProfileIconId } from './profileIcon.ts'
-import { summarizeTrend } from './trendSummary.ts'
-import type { TrendPeriod, TrendPoint } from './trendSummary.ts'
+import { RecordsOverview } from './RecordsOverview.tsx'
+import type { RecordsView } from './RecordsOverview.tsx'
 
 type CharacterReaction = 'happy' | 'jump'
 
@@ -50,7 +50,7 @@ const PAGE_CONTENT: Record<AppPage, { eyebrow: string; title: string; descriptio
   records: {
     eyebrow: 'これまでの記録',
     title: '記録',
-    description: '歩数と体重の変化を振り返りましょう。',
+    description: '',
   },
   settings: {
     eyebrow: '目標の設定',
@@ -111,52 +111,6 @@ function formatDate(date: string): string {
     month: 'numeric',
     day: 'numeric',
   })
-}
-
-const TREND_PERIOD_OPTIONS: { value: TrendPeriod; label: string; rangeLabel: string }[] = [
-  { value: 'day', label: '日別', rangeLabel: '直近7日間' },
-  { value: 'week', label: '週別', rangeLabel: '直近8週間' },
-  { value: 'month', label: '月別', rangeLabel: '直近12か月' },
-]
-
-function getWeightChartGeometry(points: readonly TrendPoint[]) {
-  const weights = points
-    .map((point) => point.weightKg)
-    .filter((weight): weight is number => weight !== null)
-  const minimum = weights.length > 0 ? Math.min(...weights) : 0
-  const maximum = weights.length > 0 ? Math.max(...weights) : 1
-  const padding = Math.max((maximum - minimum) * 0.2, 0.5)
-  const scaleMinimum = minimum - padding
-  const scaleMaximum = maximum + padding
-  const positions = points.map((point, index) => {
-    if (point.weightKg === null) {
-      return null
-    }
-
-    return {
-      x: ((index + 0.5) / points.length) * 100,
-      y: 10 + ((scaleMaximum - point.weightKg) / (scaleMaximum - scaleMinimum)) * 80,
-    }
-  })
-  const segments: string[][] = []
-  let segment: string[] = []
-
-  for (const position of positions) {
-    if (position === null) {
-      if (segment.length > 1) {
-        segments.push(segment)
-      }
-      segment = []
-      continue
-    }
-
-    segment.push(`${position.x},${position.y}`)
-  }
-  if (segment.length > 1) {
-    segments.push(segment)
-  }
-
-  return { positions, segments }
 }
 
 export function StepHistory({
@@ -237,14 +191,19 @@ export function StepHistory({
   const [recordWeight, setRecordWeight] = useState('')
   const [stepRecordDate, setStepRecordDate] = useState(getLocalDateKey())
   const [stepRecordInput, setStepRecordInput] = useState('')
-  const [recordsView, setRecordsView] = useState<'steps' | 'weight'>('steps')
-  const [recordsPeriod, setRecordsPeriod] = useState<TrendPeriod>('day')
+  const [recordsView, setRecordsView] = useState<RecordsView>('steps')
   const [showStepHistory, setShowStepHistory] = useState(false)
   const [showWeightHistory, setShowWeightHistory] = useState(false)
   const [showAllStepRecords, setShowAllStepRecords] = useState(false)
   const [showAllWeightRecords, setShowAllWeightRecords] = useState(false)
   const [storageError, setStorageError] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
+  // 保存できたお知らせは少しで消す。「…」で終わる処理中のお知らせと、エラーは残す
+  useEffect(() => {
+    if (!statusMessage || statusMessage.endsWith('…')) return
+    const timerId = window.setTimeout(() => setStatusMessage(''), 5_000)
+    return () => window.clearTimeout(timerId)
+  }, [statusMessage])
   const [hasUnclaimedLegacyData, setHasUnclaimedLegacyData] = useState(false)
   const [isImportingLegacyData, setIsImportingLegacyData] = useState(false)
   const [dataLoading, setDataLoading] = useState(() => Boolean(userId))
@@ -353,61 +312,6 @@ export function StepHistory({
         ? `目標体重を${weightGoal.startWeightKg?.toLocaleString('ja-JP')}kgより低くすると挑戦できます`
         : null
   const todayDate = getLocalDateKey()
-  const trendPoints = summarizeTrend(
-    recordsPeriod,
-    stepRecords,
-    progressData.weightRecords,
-    todayDate,
-  )
-  const chartStepScale = Math.max(
-    1,
-    ...trendPoints.map((point) => point.steps ?? 0),
-    ...(recordsPeriod === 'day' ? [goal] : []),
-  )
-  const trendStepsTotal = trendPoints.reduce((total, point) => total + (point.steps ?? 0), 0)
-  const latestTrendWeight = [...trendPoints].reverse().find((point) => point.weightKg !== null)
-  const hasTrendData = recordsView === 'steps'
-    ? trendPoints.some((point) => point.steps !== null)
-    : trendPoints.some((point) => point.weightKg !== null)
-  const weightChartGeometry = recordsView === 'weight'
-    ? getWeightChartGeometry(trendPoints)
-    : null
-  const trendPeriodOption = TREND_PERIOD_OPTIONS.find((option) => option.value === recordsPeriod)
-  const chartMetricLabel = recordsView === 'steps' ? '歩数' : '体重'
-  const chartPeriodLabel = recordsPeriod === 'day'
-    ? '日別'
-    : recordsPeriod === 'week'
-      ? '週別'
-      : '月別'
-  const chartPointData = trendPoints.map((point) => {
-    const dateLabel = recordsPeriod === 'month'
-      ? `${Number(point.date.slice(5, 7))}月`
-      : formatDate(point.date)
-    const accessibleDateLabel = recordsPeriod === 'month'
-      ? `${point.date.slice(0, 4)}年${Number(point.date.slice(5, 7))}月`
-      : recordsPeriod === 'week'
-        ? `${formatDate(point.date)}から${formatDate(point.endDate)}`
-        : formatDate(point.date)
-    const accessibleValue = recordsView === 'steps'
-      ? point.steps === null ? '記録なし' : `${point.steps.toLocaleString('ja-JP')}歩`
-      : point.weightKg === null ? '記録なし' : `${point.weightKg.toLocaleString('ja-JP')}kg`
-    const visibleValue = recordsView === 'steps'
-      ? point.steps === null
-        ? '—'
-        : point.steps >= 10_000
-          ? `${(point.steps / 1_000).toFixed(point.steps % 1_000 === 0 ? 0 : 1)}k`
-          : point.steps.toLocaleString('ja-JP')
-      : point.weightKg === null
-        ? '—'
-        : point.weightKg.toLocaleString('ja-JP')
-
-    return {
-      point,
-      dateLabel,
-      accessibleLabel: `${accessibleDateLabel}: ${accessibleValue}`,
-      visibleValue,
-    }
-  })
   const todaySteps =
     recordSummary.dailyRecords.find((record) => record.date === todayDate)?.steps ?? 0
   const hasStepRecordToday = recordSummary.dailyRecords.some((record) => record.date === todayDate)
@@ -449,7 +353,6 @@ export function StepHistory({
   const visibleStepRecords = showAllStepRecords
     ? sortedStepRecords
     : sortedStepRecords.slice(0, 3)
-  const latestWeight = sortedWeightRecords[0]
 
   const handleStepsChange = useCallback(async (stepData: StepData) => {
     if (!userId) throw new Error('プレビューでは記録を保存できません。')
@@ -1001,143 +904,15 @@ export function StepHistory({
       {storageError && <p className="feedback-message error-message" role="alert">{storageError}</p>}
       {statusMessage && <p className="feedback-message" role="status">{statusMessage}</p>}
       {page === 'records' && (
-        <p className="data-note records-note">
-          歩数は手入力です。記録はアカウントに保存されるので、ほかの端末からも見られます。
-        </p>
-      )}
-      {page === 'records' &&
-        recordsView === 'steps' &&
-        (recordSummary.ignoredRecordCount > 0 || recordSummary.duplicateDateCount > 0) && (
-          <p className="data-note records-note" role="status">
-            {recordSummary.ignoredRecordCount > 0 &&
-              `不正な日付または歩数の記録を${recordSummary.ignoredRecordCount}件除外しました。 `}
-            {recordSummary.duplicateDateCount > 0 &&
-              `同日付の重複記録${recordSummary.duplicateDateCount}件は最大歩数を集計しました。`}
-          </p>
-        )}
-      {page === 'records' && (
-        <div className="records-tabs" role="group" aria-label="表示するデータ">
-          <button
-            type="button"
-            className={recordsView === 'steps' ? 'records-tab active' : 'records-tab'}
-            aria-pressed={recordsView === 'steps'}
-            onClick={() => setRecordsView('steps')}
-          >
-            歩数
-          </button>
-          <button
-            type="button"
-            className={recordsView === 'weight' ? 'records-tab active' : 'records-tab'}
-            aria-pressed={recordsView === 'weight'}
-            onClick={() => setRecordsView('weight')}
-          >
-            体重
-          </button>
-        </div>
-      )}
-
-      {page === 'records' && (
-        <>
-          <div className="records-period-tabs" role="group" aria-label="グラフの期間">
-            {TREND_PERIOD_OPTIONS.map((option) => (
-              <button
-                type="button"
-                className={recordsPeriod === option.value ? 'records-period-tab active' : 'records-period-tab'}
-                aria-pressed={recordsPeriod === option.value}
-                key={option.value}
-                onClick={() => setRecordsPeriod(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <div className="card-perch">
-          <Buddy expression="curious" holding="clover" width={108} />
-        </div>
-        <section className="panel records-chart-panel" aria-labelledby="records-chart-title">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">TREND ANALYSIS</p>
-                <h2 id="records-chart-title">{chartMetricLabel}の推移</h2>
-              </div>
-              <span className="history-count">
-                {trendPeriodOption?.rangeLabel}
-              </span>
-            </div>
-            <p className="records-chart-total">
-              {recordsView === 'steps'
-                ? <>期間合計 <strong>{trendStepsTotal.toLocaleString('ja-JP')} 歩</strong></>
-                : <>期間内の最新記録 <strong>
-                  {latestTrendWeight
-                    ? `${latestTrendWeight.weightKg?.toLocaleString('ja-JP')} kg`
-                    : '記録なし'}
-                </strong></>}
-            </p>
-            {!hasTrendData && (
-              <p className="records-chart-empty">
-                この期間の{recordsView === 'steps' ? '歩数' : '体重'}記録はありません。
-              </p>
-            )}
-            <div
-              className={`records-chart ${recordsView === 'steps' ? 'is-steps' : 'is-weight'}`}
-              style={{ gridTemplateColumns: `repeat(${trendPoints.length}, minmax(0, 1fr))` }}
-              role="img"
-              aria-label={`${chartMetricLabel}の${chartPeriodLabel}推移。${chartPointData.map(({ accessibleLabel }) => accessibleLabel).join('、')}`}
-            >
-              {weightChartGeometry && (
-                <svg className="records-chart-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  {weightChartGeometry.segments.map((segment, index) => (
-                    <polyline
-                      key={`segment-${index}`}
-                      points={segment.join(' ')}
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  ))}
-                  {weightChartGeometry.positions.map((position, index) => position && (
-                    <circle
-                      key={`point-${index}`}
-                      cx={position.x}
-                      cy={position.y}
-                      r="1.5"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  ))}
-                </svg>
-              )}
-              {chartPointData.map(({ point, dateLabel, accessibleLabel, visibleValue }) => {
-                return (
-                  <div
-                    className="records-chart-point"
-                    key={point.date}
-                    aria-label={accessibleLabel}
-                  >
-                    <span className="records-chart-value">{visibleValue}</span>
-                    <div className="records-chart-track">
-                      {recordsView === 'steps' && point.steps !== null && point.steps > 0 && (
-                        <span
-                          className="records-chart-bar"
-                          style={{ height: `${(point.steps / chartStepScale) * 100}%` }}
-                        />
-                      )}
-                      {recordsView === 'steps' && recordsPeriod === 'day' && (
-                        <span
-                          className="records-chart-goal"
-                          style={{ bottom: `${(goal / chartStepScale) * 100}%` }}
-                        />
-                      )}
-                    </div>
-                    <span className="records-chart-label">{dateLabel}</span>
-                  </div>
-                )
-              })}
-            </div>
-            {recordsView === 'steps' && recordsPeriod === 'day' && (
-              <div className="chart-legend">
-                <span><i className="legend-line" /> 1日の目標 {goal.toLocaleString('ja-JP')} 歩</span>
-              </div>
-            )}
-          </section>
-        </>
+        <RecordsOverview
+          view={recordsView}
+          onViewChange={setRecordsView}
+          stepRecords={stepRecords}
+          weightRecords={progressData.weightRecords}
+          goal={goal}
+          targetWeightKg={progressData.targetWeightKg}
+          today={todayDate}
+        />
       )}
 
       {page === 'home' && (
@@ -1382,24 +1157,10 @@ export function StepHistory({
         <section className="panel weight-panel" aria-labelledby="weight-title">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">WEIGHT TRACKING</p>
-            <h2 id="weight-title">体重記録</h2>
+            <h2 id="weight-title">体重を記録する</h2>
           </div>
           <span className="history-count">{progressData.weightRecords.length} 日分</span>
         </div>
-        <p className="weight-current">
-          最新の記録{' '}
-          <strong>
-            {latestWeight ? `${latestWeight.weightKg.toLocaleString('ja-JP')} kg` : 'まだありません'}
-          </strong>
-          {progressData.targetWeightKg !== null && latestWeight && (
-            <span>
-              {latestWeight.weightKg === progressData.targetWeightKg
-                ? '目標体重です'
-                : `目標まで ${Math.abs(latestWeight.weightKg - progressData.targetWeightKg).toLocaleString('ja-JP')} kg`}
-            </span>
-          )}
-        </p>
         <form className="weight-entry-form" onSubmit={handleAddWeightRecord}>
           <label>
             <span>日付</span>
@@ -1473,8 +1234,7 @@ export function StepHistory({
         <section className="panel step-entry-panel" aria-labelledby="step-entry-title">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">ADD OR CORRECT</p>
-              <h2 id="step-entry-title">日付別の歩数</h2>
+              <h2 id="step-entry-title">歩数を記録・修正する</h2>
             </div>
           </div>
           <form className="weight-entry-form step-entry-form" onSubmit={handleSaveStepRecord}>
@@ -1511,13 +1271,10 @@ export function StepHistory({
       )}
 
       {page === 'records' && recordsView === 'steps' && (
-        recordSummary.dailyRecords.length === 0 ? (
-          <p className="empty-history-note">歩数の記録はまだありません。</p>
-        ) : showStepHistory ? (
+        recordSummary.dailyRecords.length === 0 ? null : showStepHistory ? (
           <section className="panel history-panel" aria-labelledby="history-title">
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">RECENT ACTIVITY</p>
                 <h2 id="history-title">日別履歴</h2>
               </div>
               <span className="history-count">{recordSummary.dailyRecords.length} 日分</span>
@@ -1547,7 +1304,7 @@ export function StepHistory({
                     </div>
                     <strong>{record.steps.toLocaleString('ja-JP')} 歩</strong>
                     <span className={achieved ? 'achievement-badge achieved' : 'achievement-badge'}>
-                      {achieved ? '達成' : 'あと少し'}
+                      {achieved ? '達成' : '記録'}
                     </span>
                   </li>
                 )
@@ -1574,6 +1331,21 @@ export function StepHistory({
             日別履歴を見る（{sortedStepRecords.length}日分）
           </button>
         )
+      )}
+      {page === 'records' &&
+        recordsView === 'steps' &&
+        (recordSummary.ignoredRecordCount > 0 || recordSummary.duplicateDateCount > 0) && (
+          <p className="data-note records-note" role="status">
+            {recordSummary.ignoredRecordCount > 0 &&
+              `不正な日付または歩数の記録を${recordSummary.ignoredRecordCount}件除外しました。 `}
+            {recordSummary.duplicateDateCount > 0 &&
+              `同日付の重複記録${recordSummary.duplicateDateCount}件は最大歩数を集計しました。`}
+          </p>
+        )}
+      {page === 'records' && (
+        <p className="data-note records-note">
+          歩数は手入力です。記録はアカウントに保存されるので、ほかの端末からも見られます。
+        </p>
       )}
     </main>
   )
