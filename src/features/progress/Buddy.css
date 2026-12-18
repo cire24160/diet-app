@@ -1,41 +1,27 @@
 /* =====================================================
-   動かないやせっち（Buddy）
+   カードのふちからのぞき込むやせっち（Buddy）
    パーツの位置は public/character/character.css と同じ（290×340 の座標）
    ===================================================== */
 .buddy {
   position: relative;
   flex: 0 0 auto;
+  /* 頭の上（芽）から、カードのふち（あごの下）まで */
+  height: calc(162px * var(--buddy-scale));
   pointer-events: none;
   user-select: none;
 }
 
-/* 表示する高さ：全身は 340、のぞき込みは頭の上（芽）から首まで */
-.buddy-sit,
-.buddy-sleep {
-  height: calc(330px * var(--buddy-scale));
-}
-
-.buddy-peek {
-  height: calc(162px * var(--buddy-scale));
-}
-
-/* のぞき込み：あごの下（カードのふちより下）は切る。単位は拡大前のキャラクター座標 */
-.buddy-peek .buddy-rig {
-  clip-path: inset(-40px -40px 166px -40px);
-}
-
 .buddy-rig {
   position: absolute;
-  top: 0;
+  top: calc(-12px * var(--buddy-scale));
   left: 0;
   width: 290px;
   height: 340px;
   transform: scale(var(--buddy-scale));
   transform-origin: 0 0;
-}
-
-.buddy-peek .buddy-rig {
-  top: calc(-12px * var(--buddy-scale));
+  /* あごはカードの後ろにもぐらせる（カードが上にかさなる）。単位は拡大前のキャラクター座標 */
+  z-index: 1;
+  clip-path: inset(-40px -40px 144px -40px);
 }
 
 .buddy-part {
@@ -44,23 +30,14 @@
   max-width: none;
 }
 
-.buddy-foot-right { left: 64px; top: 246px; width: 60px; height: 78px; }
-.buddy-foot-left { left: 146px; top: 246px; width: 63px; height: 78px; }
-.buddy-arm-right { left: 29px; top: 172px; width: 58px; height: 99px; transform-origin: 29px 12px; }
-.buddy-arm-left { left: 185px; top: 172px; width: 58px; height: 99px; transform-origin: 29px 12px; }
-.buddy-body { left: 19px; top: 145px; width: 233px; height: 148px; }
-
 .buddy-head {
   position: absolute;
-  top: 40px;
+  top: 24px;
   left: 20px;
   width: 232px;
   height: 172px;
   transform-origin: 116px 160px;
-}
-
-.buddy-peek .buddy-head {
-  top: 24px;
+  animation: buddy-sway 3.6s ease-in-out infinite;
 }
 
 .buddy-ear-right { left: -3px; top: 2px; width: 84px; height: 95px; transform-origin: 67px 11px; }
@@ -68,48 +45,66 @@
 .buddy-face { left: 0; top: 0; width: 232px; height: 172px; }
 .buddy-sprout { left: 96px; top: -29px; width: 65px; height: 36px; transform-origin: 32px 35px; }
 
-/* すわり：腕を少し開いて、ゆっくり揺れる */
-.buddy-sit .buddy-arm-right { transform: rotate(14deg); }
-.buddy-sit .buddy-arm-left { transform: rotate(-14deg); }
-
-.buddy-sit .buddy-head {
-  animation: buddy-sway 3.2s ease-in-out infinite;
+/* 手と持ちものの層：顔とおなじ座標・おなじ拡大で、切り取らない。カードより前に出す */
+.buddy-front {
+  position: absolute;
+  z-index: 4;
+  top: calc(-12px * var(--buddy-scale));
+  left: 0;
+  width: 290px;
+  height: 340px;
+  transform: scale(var(--buddy-scale));
+  transform-origin: 0 0;
 }
 
-/* うとうと：首をかしげて、耳をたらす */
-.buddy-sleep .buddy-head {
-  transform: rotate(-10deg) translateY(6px);
+/* カードのふちをつかむ手：ほっぺの下に、ふちをまたぐように置く（ふちは y=174） */
+.buddy-paw {
+  position: absolute;
+  top: 158px;
+  width: 54px;
+  height: 40px;
+  border: 4px solid #d9c6ad;
+  border-radius: 50% 50% 42% 42% / 58% 58% 42% 42%;
+  background: #fff7ea;
+  box-shadow: 0 4px 0 rgb(120 100 80 / 12%);
+}
+
+/* 指のすじ（ふちにかかった指） */
+.buddy-paw::after {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 18px;
+  height: 12px;
+  border-right: 3px solid #e3d3bd;
+  border-left: 3px solid #e3d3bd;
+  transform: translateX(-50%);
+  content: "";
+}
+
+.buddy-paw-right { left: 62px; transform: rotate(-8deg); }
+.buddy-paw-left { left: 174px; transform: rotate(8deg); }
+
+/* 手に持つもの：左手（向かって右）でつまむ */
+.buddy-holding {
+  position: absolute;
+  top: 104px;
+  left: 196px;
+  line-height: 0;
+  transform: rotate(16deg);
+}
+/* うとうと：首を少しかしげて、耳をたらす（あごはカードのふちからはなさない） */
+.buddy-sleepy .buddy-head {
   animation: buddy-doze 4s ease-in-out infinite;
 }
 
-.buddy-sleep .buddy-ear-right { transform: rotate(10deg); }
-.buddy-sleep .buddy-ear-left { transform: rotate(-10deg); }
-.buddy-sleep .buddy-arm-right { transform: rotate(-6deg); }
-.buddy-sleep .buddy-arm-left { transform: rotate(6deg); }
-
-.buddy-peek .buddy-head {
-  animation: buddy-sway 3.6s ease-in-out infinite;
-}
-
-/* のぞき込むときの手（カードのふちにかける） */
-.buddy-paw {
-  position: absolute;
-  bottom: calc(-8px * var(--buddy-scale) - 4px);
-  width: calc(46px * var(--buddy-scale) + 8px);
-  height: calc(30px * var(--buddy-scale) + 6px);
-  border: 2px solid #dccbb5;
-  border-radius: 50% 50% 44% 44%;
-  background: #fff7ea;
-  box-shadow: 0 2px 0 rgb(120 100 80 / 10%);
-}
-
-.buddy-paw-left { left: 24%; }
-.buddy-paw-right { right: 24%; }
+.buddy-sleepy .buddy-ear-right { transform: rotate(10deg); }
+.buddy-sleepy .buddy-ear-left { transform: rotate(-10deg); }
 
 .buddy-zzz {
   position: absolute;
-  top: 6%;
-  right: -4%;
+  top: 2%;
+  right: -10%;
   color: #6f86b8;
   font-size: calc(54px * var(--buddy-scale) + 8px);
   font-weight: 800;
@@ -122,24 +117,14 @@
   font-size: .7em;
 }
 
-/* すわったとき、おなかの前でクローバーを持つ */
-.buddy-clover {
-  position: absolute;
-  top: 58%;
-  left: 50%;
-  font-size: calc(70px * var(--buddy-scale) + 6px);
-  line-height: 1;
-  transform: translateX(-50%) rotate(-12deg);
-}
-
 @keyframes buddy-sway {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
 }
 
 @keyframes buddy-doze {
-  0%, 100% { transform: rotate(-10deg) translateY(6px); }
-  50% { transform: rotate(-13deg) translateY(10px); }
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(-5deg) translateY(2px); }
 }
 
 @keyframes buddy-float {

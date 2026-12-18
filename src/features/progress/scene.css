@@ -173,20 +173,7 @@
 
 /* ミッションのカードの上から、やせっちがのぞく */
 .missions-buddy {
-  z-index: 2;
   margin: 6px auto -12px;
-}
-
-/* 草原の上にすわる・ねむるやせっち */
-.scene-ground {
-  display: flex;
-  justify-content: center;
-  margin-top: 22px;
-}
-
-.records-page .scene-ground {
-  justify-content: flex-end;
-  padding-right: 8%;
 }
 
 /* 記録のタブ */
@@ -305,7 +292,6 @@
 
 /* 草原のやせっちと重ならないよう、シートの右寄りからのぞく */
 .sheet-buddy {
-  z-index: 1;
   align-self: flex-end;
   margin: 0 56px -10px 0;
 }
@@ -342,14 +328,33 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f7a58' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5 8 12l4-6 4 6 4-3.5-1.6 9.5H5.6z' fill='%23FFD86E'/%3E%3Cpath d='M5.6 18h12.8'/%3E%3Ccircle cx='12' cy='13.6' r='1' fill='%23F7A39A'/%3E%3C/svg%3E");
 }
 
-/* 記録・設定のやせっちは右下に */
-.settings-page .scene-ground {
-  justify-content: flex-end;
-  padding-right: 6%;
-}
 /* 写真ボタンのカメラ */
 .profile-photo-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* ---------- 記録・設定：最初のカードのふちから、やせっちがのぞく ---------- */
+.card-perch {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  /* 手をカードのふちにかける */
+  /* 上の吊り看板とかさならないよう間をあけ、右上の葉っぱ飾りはよける */
+  margin: 18px 76px -2px 0;
+  pointer-events: none;
+}
+/* 記録はカードの右上に「直近7日間」があるので、まんなかからのぞく */
+.records-page .card-perch {
+  justify-content: center;
+  margin-right: 0;
+}
+
+/* やせっちがのぞくカード：顔（z-index 1）より上、手（z-index 4）より下にかさねる */
+.missions-buddy + .panel,
+.card-perch + .panel,
+.sheet-buddy + .home-sheet {
+  position: relative;
+  z-index: 2;
 }

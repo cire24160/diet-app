@@ -816,6 +816,11 @@ export function StepHistory({
       </header>
 
       {page === 'settings' && (
+        <div className="card-perch">
+          <Buddy expression="sleepy" width={108} />
+        </div>
+      )}
+      {page === 'settings' && (
         <form className="panel goal-panel" onSubmit={handleSaveGoals}>
           <div className="panel-heading">
             <div>
@@ -1043,7 +1048,10 @@ export function StepHistory({
               </button>
             ))}
           </div>
-          <section className="panel records-chart-panel" aria-labelledby="records-chart-title">
+          <div className="card-perch">
+          <Buddy expression="curious" holding="clover" width={108} />
+        </div>
+        <section className="panel records-chart-panel" aria-labelledby="records-chart-title">
             <div className="panel-heading">
               <div>
                 <p className="eyebrow">TREND ANALYSIS</p>
@@ -1196,7 +1204,7 @@ export function StepHistory({
           {recordSheet !== null && (
             <div className="home-sheet-backdrop" onClick={() => setRecordSheet(null)}>
               <div className="home-sheet-stack">
-              <Buddy pose="peek" width={92} className="sheet-buddy" />
+              <Buddy expression="smile" width={92} className="sheet-buddy" />
               <section
                 className="home-sheet"
                 role="dialog"
@@ -1300,7 +1308,7 @@ export function StepHistory({
 
       {page === 'missions' && (
         <div className="missions-layout">
-          <Buddy pose="peek" width={118} className="missions-buddy" />
+          <Buddy expression="happy" width={118} className="missions-buddy" />
         <section className="panel home-missions-panel" aria-labelledby="home-missions-title">
             <div className="panel-heading">
               <h2 id="home-missions-title">今日のミッション</h2>
@@ -1656,11 +1664,6 @@ export function StepHistory({
             日別履歴を見る（{sortedStepRecords.length}日分）
           </button>
         )
-      )}
-      {(page === 'records' || page === 'settings') && (
-        <div className="scene-ground">
-          <Buddy pose={page === 'records' ? 'sit' : 'sleep'} width={page === 'records' ? 96 : 110} />
-        </div>
       )}
     </main>
   )
