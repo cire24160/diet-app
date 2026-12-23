@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useCharacterArea } from './useCharacterArea.ts'
 import { StepTracker } from '../../components/StepTracker.tsx'
 import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import {
@@ -273,6 +274,7 @@ export function StepHistory({
     weight: progressData,
   })
   const canEvolve = evolution.canEvolve
+  useCharacterArea(characterFrameRef, page === 'home' && !dataLoading && loadError === null, currentStage)
   const nextEvolutionPercent = getNextEvolutionPercent(evolution)
   const nextEvolutionRoute = evolution.nextRoute
   const nextEvolutionStage = evolution.nextStage

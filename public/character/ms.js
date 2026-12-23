@@ -521,10 +521,13 @@
   // ---------------------------------------------------------------
   var fieldMode = false;
   var fieldBaseScale = 1;
+  var DEPTH_FAR = 0.72, DEPTH_NEAR = 1.08;   // 奥・手前での大きさ
   var reduceMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 位置はステージに対する割合。y は足元の高さ（奥ほど小さく描く）
   var FIELD = { minX: 0.14, maxX: 0.86, minY: 0.56, maxY: 0.9 };
+  // セリフ・札・メニューがふさいでいる分（px）。ホーム画面から届く（yasetchi:free-area）
+  var freeArea = { top: 0, left: 0, received: false };
   var wander = {
     x: 0.5, y: 0.78, tx: 0.5, ty: 0.78,
     mode: 'rest',      // 'rest'（立ち止まる）| 'walk'（目的地へ歩く）
@@ -555,7 +558,7 @@
   }
 
   function depthOf(y) {
-    return lerp(0.72, 1.08, clamp01((y - FIELD.minY) / (FIELD.maxY - FIELD.minY)));
+    return lerp(DEPTH_FAR, DEPTH_NEAR, clamp01((y - FIELD.minY) / (FIELD.maxY - FIELD.minY)));
   }
 
   function buildFieldDecorations() {
@@ -591,6 +594,12 @@
     el.stage.appendChild(frag);
   }
 
+  // 足元から頭の芽（つぼみ・花）の先までの高さ。大きさ1倍のときの px
+  function tallness() {
+    var rigScale = parseFloat(getComputedStyle(el.rig).scale) || 1;
+    return ((stage > 1 ? 349 : 313) + 8) * STAGES[stage].scale * rigScale;
+  }
+
   function layoutField() {
     var w = el.stage.clientWidth, h = el.stage.clientHeight;
     var s = fieldBaseScale * depthOf(wander.y);
@@ -612,8 +621,9 @@
     // 画面の端からはみ出さないよう、キャラクターの幅の半分だけ内側にする
     var margin = Math.max(FIELD.minX,
       (CHAR_W * fieldBaseScale * stageScaleNow * depthOf(FIELD.maxY)) / 2 / el.stage.clientWidth + 0.02);
+    var left = freeArea.left / el.stage.clientWidth + margin;
     do {
-      tx = rand(margin, Math.max(margin, 1 - margin));
+      tx = rand(left, Math.max(left, 1 - margin));
       ty = rand(FIELD.minY, FIELD.maxY);
       tries++;
     } while (Math.hypot(tx - wander.x, (ty - wander.y) * 1.6) < 0.18 && tries < 8);
@@ -738,12 +748,19 @@
   function fitCharacter() {
     var w = el.stage.clientWidth, h = el.stage.clientHeight;
     if (fieldMode) {
-      fieldBaseScale = Math.min(h * 0.38 / CHAR_H, w * 0.46 / CHAR_W);
       // 足元が「記録する」ボタンや下のメニューに隠れない高さまでを歩く
       var bottomSpace = w <= 900 ? 172 : 96;
-      FIELD.maxY = Math.max(FIELD.minY + 0.08, Math.min(0.9, 1 - bottomSpace / h));
-      wander.y = Math.min(wander.y, FIELD.maxY);
-      wander.ty = Math.min(wander.ty, FIELD.maxY);
+      FIELD.maxY = Math.max(0.5, Math.min(0.9, 1 - bottomSpace / h));
+      // セリフの下に全身が入る大きさにする（せまくても、小さくしすぎない）
+      var tall = tallness();
+      fieldBaseScale = Math.max(0.3, Math.min(h * 0.38 / CHAR_H, w * 0.46 / CHAR_W,
+        (FIELD.maxY * h - freeArea.top) / (tall * DEPTH_NEAR)));
+      // 奥へ歩いても、頭がセリフにかからないところまで
+      FIELD.minY = Math.min(FIELD.maxY - 0.02, Math.max(
+        Math.min(0.56, FIELD.maxY - 0.08),
+        (freeArea.top + tall * fieldBaseScale * DEPTH_FAR) / h));
+      wander.y = Math.max(FIELD.minY, Math.min(wander.y, FIELD.maxY));
+      wander.ty = Math.max(FIELD.minY, Math.min(wander.ty, FIELD.maxY));
       layoutField();
       return;
     }
@@ -827,6 +844,19 @@
           typeof event.data.available === 'boolean') {
         evolutionAvailable = event.data.available;
         updateEvolutionButton();
+        return;
+      }
+      // セリフや札にかぶらない範囲
+      if (event.data && event.data.type === 'yasetchi:free-area') {
+        if (!fieldMode || !isFinite(event.data.top) || !isFinite(event.data.left)) return;
+        freeArea.top = event.data.top;
+        freeArea.left = event.data.left;
+        if (!freeArea.received) {
+          freeArea.received = true;
+          // 最初は、メニューを除いた草原のまんなかに立つ
+          wander.x = wander.tx = 0.5 + freeArea.left / 2 / el.stage.clientWidth;
+        }
+        fitCharacter();
         return;
       }
       // ホームの「進化させる」ボタンから進化を始める
