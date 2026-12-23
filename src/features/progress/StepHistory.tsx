@@ -205,6 +205,7 @@ export function StepHistory({
   const [sheetWeightInput, setSheetWeightInput] = useState('')
   const [missionsTab, setMissionsTab] = useState<MissionsTab>('today')
   const [evolutionStarting, setEvolutionStarting] = useState(false)
+  const shortcutImportStarted = useRef(false)
 
   useEffect(() => {
     if (!userId) return
@@ -362,6 +363,42 @@ export function StepHistory({
       throw error
     }
   }, [canSave, goal, sendCharacterReaction, userId])
+
+  // iPhoneのショートカットから渡された今日の歩数を取り込む（docs/steps-shortcut-guide.md）。
+  // 記録を読み込めるまでは URL に残しておき、再読み込みのあとで取り込めるようにする
+  useEffect(() => {
+    if (!canSave || shortcutImportStarted.current) return
+
+    const url = new URL(window.location.href)
+    const rawSteps = url.searchParams.get('shortcutSteps')
+    if (rawSteps === null) return
+
+    shortcutImportStarted.current = true
+    url.searchParams.delete('shortcutSteps')
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+
+    const importSteps = async (value: string) => {
+      if (!/^\d+$/.test(value)) {
+        setStorageError('ショートカットから受け取った歩数を読み取れませんでした。')
+        return
+      }
+
+      const steps = Number(value)
+      if (!Number.isSafeInteger(steps) || steps > 1_000_000) {
+        setStorageError('ショートカットから受け取った歩数が範囲外です。')
+        return
+      }
+
+      try {
+        await handleStepsChange({ date: getLocalDateKey(), steps, source: 'device' })
+        setStatusMessage(`${steps.toLocaleString('ja-JP')}歩をショートカットから取り込みました。`)
+      } catch {
+        // 保存できなかった理由は handleStepsChange が表示する
+      }
+    }
+
+    void importSteps(rawSteps)
+  }, [canSave, handleStepsChange])
 
   const persistProgressData = useCallback(async (nextData: ProgressData, message: string): Promise<boolean> => {
     if (!userId) {
