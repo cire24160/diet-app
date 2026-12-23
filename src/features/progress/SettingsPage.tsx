@@ -60,6 +60,7 @@ export function SettingsPage({
   onDraftChange,
   onSaveGameSettings,
   onOpenIconPicker,
+  onOpenHealthGuide,
   userEmail,
   onLogout,
   logoutError,
@@ -76,6 +77,7 @@ export function SettingsPage({
   onDraftChange: (change: Partial<GameSettings>) => void
   onSaveGameSettings: (event: FormEvent<HTMLFormElement>, section: GameSettingsSection) => void
   onOpenIconPicker: () => void
+  onOpenHealthGuide: () => void
   userEmail?: string
   onLogout?: () => void
   logoutError?: string
@@ -234,6 +236,11 @@ export function SettingsPage({
             <SettingLabel icon="user">ログイン中のメールアドレス</SettingLabel>
             <strong className="account-email">{userEmail ?? '—'}</strong>
             <small>記録はこのアカウントに保存されるので、ほかの端末からも見られます。</small>
+          </div>
+          <div className="goal-field health-field">
+            <SettingLabel icon="footprints">ヘルスケア連携</SettingLabel>
+            <small>iPhoneの今日の歩数を、ボタンひとつで取り込めるようにします。</small>
+            <button type="button" className="history-toggle" onClick={onOpenHealthGuide}>準備のしかたを見る</button>
           </div>
           {onLogout && (
             confirmingLogout ? (

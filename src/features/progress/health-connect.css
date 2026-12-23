@@ -1,0 +1,179 @@
+/* ヘルスケア連携（入り口と、準備の案内）。色とボタンは src/theme.css */
+
+/* ---------- 記録する画面の入り口 ---------- */
+.health-entry {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 2px solid var(--ui-line);
+  border-radius: 18px;
+  background: #fffdf8;
+}
+
+.health-entry-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ui-sky-pale);
+}
+
+.health-entry b,
+.health-entry small {
+  display: block;
+  word-break: auto-phrase;
+}
+
+.health-entry b {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.health-entry small {
+  color: var(--ui-ink-soft);
+  font-size: 13px;
+}
+
+.health-entry-link {
+  grid-column: 2 / -1;
+  justify-self: end;
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: #2f6d9f;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* リンクも、ボタンと同じ見た目にする */
+.health-entry a,
+.health-guide a {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* 余白は、まわりの枠の gap でそろえる */
+.app-shell .progress-page :is(.health-entry, .health-guide) :is(.history-toggle, .primary-button) {
+  justify-self: start;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.app-shell .progress-page .health-guide > .primary-button {
+  justify-self: stretch;
+}
+
+/* ---------- 準備の案内 ---------- */
+.health-guide {
+  display: grid;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.health-guide p {
+  margin: 0;
+}
+
+.health-note {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff1c9;
+  font-weight: 700;
+}
+
+.health-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  counter-reset: health-step;
+  list-style: none;
+}
+
+.health-steps > li {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 8px;
+  padding: 12px 12px 14px 52px;
+  border: 2px solid var(--ui-line);
+  border-radius: 18px;
+  background: #fffdf8;
+  counter-increment: health-step;
+}
+
+.health-steps > li::before {
+  position: absolute;
+  top: 9px;
+  left: 11px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ui-gold);
+  color: var(--ui-gold-ink);
+  content: counter(health-step);
+  font-weight: 700;
+}
+
+.health-steps ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health-steps ul strong {
+  display: block;
+}
+
+.health-copy {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.health-copy input {
+  min-width: 0;
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid var(--ui-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ui-ink);
+  font: inherit;
+  /* 16px より小さいと、iPhoneが押したときに画面を拡大してしまう */
+  font-size: 16px;
+}
+
+.health-copy small {
+  flex-basis: 100%;
+  color: #a2473a;
+}
+
+.health-cautions {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.3em;
+  color: var(--ui-ink-soft);
+  font-size: 14px;
+}

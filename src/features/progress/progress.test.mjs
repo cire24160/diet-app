@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getBestPointIndex, getWeightScale, summarizeRecords } from './records.ts'
+import { buildShortcutUrl, canUseShortcuts, isLocalOnlyHost, parseShortcutSteps } from './healthShortcut.ts'
 import { getCelebration, getDailyMissions, getWeekDays, getWeeklyMissions } from './missions.ts'
 import { determineEvolution, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import { calculateLongestStreakDays, calculateStreakDays } from './streak.ts'
@@ -619,4 +620,29 @@ test('celebrates only when the goal or the whole day is newly completed', () => 
   assert.equal(getCelebration(input(7_000, null), input(7_000, 60)), 'all')
   assert.equal(getCelebration(input(4_200, 60), input(7_000, 60)), 'all')
   assert.equal(getCelebration(input(7_000, 60), input(8_000, 59)), null)
+})
+
+test('reads the steps sent from an iPhone shortcut', () => {
+  assert.equal(parseShortcutSteps('8234'), 8234)
+  assert.equal(parseShortcutSteps('8,234'), 8234)
+  assert.equal(parseShortcutSteps('8234.5'), 8235)
+  assert.equal(parseShortcutSteps('８２３４ 歩'), 8234)
+  assert.equal(parseShortcutSteps('0'), 0)
+  for (const invalid of ['', '合計', '-5', '1e5', '12.3.4', '1000001']) {
+    assert.equal(parseShortcutSteps(invalid), null)
+  }
+})
+
+test('builds the shortcut address and detects where it can be used', () => {
+  assert.equal(
+    buildShortcutUrl({ origin: 'http://192.168.0.2:5180', pathname: '/' }),
+    'http://192.168.0.2:5180/?shortcutSteps=',
+  )
+  assert.equal(isLocalOnlyHost('localhost'), true)
+  assert.equal(isLocalOnlyHost('127.0.0.1'), true)
+  assert.equal(isLocalOnlyHost('192.168.0.2'), false)
+  assert.equal(canUseShortcuts({ userAgent: 'iPhone; CPU iPhone OS 18_0', maxTouchPoints: 5 }), true)
+  assert.equal(canUseShortcuts({ userAgent: 'Macintosh; Intel Mac OS X', maxTouchPoints: 5 }), true)
+  assert.equal(canUseShortcuts({ userAgent: 'Macintosh; Intel Mac OS X', maxTouchPoints: 0 }), false)
+  assert.equal(canUseShortcuts({ userAgent: 'Linux; Android 15', maxTouchPoints: 5 }), false)
 })

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useCharacterArea } from './useCharacterArea.ts'
+import { HealthConnectEntry, HealthConnectGuide } from './HealthConnect.tsx'
+import { SHORTCUT_STEPS_PARAM, parseShortcutSteps, rememberShortcutConnected } from './healthShortcut.ts'
 import { StepTracker } from '../../components/StepTracker.tsx'
 import { determineEvolution, getEvolutionStageLabel, getEvolutionStatus, getNextEvolutionPercent } from './evolution.ts'
 import {
@@ -174,6 +176,7 @@ export function StepHistory({
   const [stepGoalInput, setStepGoalInput] = useState(() => String(createDefaultProgressData().dailyStepGoal))
   const [weightGoalInput, setWeightGoalInput] = useState('')
   const [iconPickerOpen, setIconPickerOpen] = useState(false)
+  const [healthGuideOpen, setHealthGuideOpen] = useState(false)
   const [celebration, setCelebration] = useState<CelebrationKind | null>(null)
   const [gameSettingsDraft, setGameSettingsDraft] = useState<GameSettings>(
     () => ({ ...DEFAULT_GAME_SETTINGS }),
@@ -372,28 +375,24 @@ export function StepHistory({
     if (!canSave || shortcutImportStarted.current) return
 
     const url = new URL(window.location.href)
-    const rawSteps = url.searchParams.get('shortcutSteps')
+    const rawSteps = url.searchParams.get(SHORTCUT_STEPS_PARAM)
     if (rawSteps === null) return
 
     shortcutImportStarted.current = true
-    url.searchParams.delete('shortcutSteps')
+    url.searchParams.delete(SHORTCUT_STEPS_PARAM)
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
 
     const importSteps = async (value: string) => {
-      if (!/^\d+$/.test(value)) {
-        setStorageError('ショートカットから受け取った歩数を読み取れませんでした。')
-        return
-      }
-
-      const steps = Number(value)
-      if (!Number.isSafeInteger(steps) || steps > 1_000_000) {
-        setStorageError('ショートカットから受け取った歩数が範囲外です。')
+      const steps = parseShortcutSteps(value)
+      if (steps === null) {
+        setStorageError('ショートカットから歩数を読み取れませんでした。「ヘルスケア連携」で、準備のしかたを確認してください。')
         return
       }
 
       try {
         await handleStepsChange({ date: getLocalDateKey(), steps, source: 'device' })
         setStatusMessage(`${steps.toLocaleString('ja-JP')}歩をショートカットから取り込みました。`)
+        rememberShortcutConnected()
       } catch {
         // 保存できなかった理由は handleStepsChange が表示する
       }
@@ -787,6 +786,7 @@ export function StepHistory({
           onDraftChange={(change) => setGameSettingsDraft((draft) => ({ ...draft, ...change }))}
           onSaveGameSettings={(event, section) => void handleSaveGameSettings(event, section)}
           onOpenIconPicker={openIconPicker}
+          onOpenHealthGuide={() => setHealthGuideOpen(true)}
           userEmail={userEmail}
           onLogout={onLogout}
           logoutError={logoutError}
@@ -953,6 +953,7 @@ export function StepHistory({
                   </button>
                 </div>
                 {recordSheet === 'steps' ? (
+                  <>
                   <StepTracker
                     dailyGoal={goal}
                     todaySteps={todaySteps}
@@ -969,6 +970,13 @@ export function StepHistory({
                       })
                     }}
                   />
+                  <HealthConnectEntry
+                    onOpenGuide={() => {
+                      setRecordSheet(null)
+                      setHealthGuideOpen(true)
+                    }}
+                  />
+                  </>
                 ) : (
                   <form className="home-weight-form" onSubmit={handleSaveTodayWeight}>
                     <p className="record-current">
@@ -1235,7 +1243,7 @@ export function StepHistory({
         )}
       {page === 'records' && (
         <p className="data-note records-note">
-          歩数は手入力です。記録はアカウントに保存されるので、ほかの端末からも見られます。
+          歩数は、手入力かiPhoneのヘルスケアから記録できます。記録はアカウントに保存されるので、ほかの端末からも見られます。
         </p>
       )}
 
@@ -1248,6 +1256,7 @@ export function StepHistory({
           onClose={() => setIconPickerOpen(false)}
         />
       )}
+      {healthGuideOpen && <HealthConnectGuide onClose={() => setHealthGuideOpen(false)} />}
       {celebration !== null && (
         <Celebration
           kind={celebration}
